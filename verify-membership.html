@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificare membru biserică - MHO Music Academy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="public-glass-pages.css?v=20260616-glass-transparency">
+    <script src="safe-dom.js"></script>
+    <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
+    <script src="membership-verification.js?v=20260603-bilingual-membership"></script>
+</head>
+<body class="public-glass-page verify-mobile-page min-h-screen text-white">
+    <nav class="public-glass-nav text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <h1 class="verify-brand text-lg font-bold">🎵 MHO Music Academy</h1>
+                <a href="index.html" class="public-nav-link px-4 py-2 rounded-full transition">Acasă / Главная</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="public-page-shell max-w-3xl mx-auto px-4 py-10">
+        <section class="public-glass-panel rounded-[2rem] p-8 md:p-10">
+            <div class="mb-8">
+                <p class="text-xs uppercase tracking-[0.35em] text-white/70 mb-3">Verificare membru / Проверка членства</p>
+                <h2 class="verify-mobile-title text-4xl font-bold text-white mb-3">Confirmare apartenență la biserică</h2>
+                <h3 class="text-2xl font-bold text-white/90 mb-5">Подтверждение членства в церкви</h3>
+                <div class="verify-mobile-copy text-white/80 text-lg space-y-3">
+                    <p>Vă rugăm să confirmați dacă elevul este membru al bisericii menționate.</p>
+                    <p>Пожалуйста, подтвердите, является ли ученик членом указанной церкви.</p>
+                </div>
+            </div>
+
+            <div id="verificationState" class="rounded-3xl border border-white/20 bg-white/10 backdrop-blur-xl px-6 py-5 text-white/90">
+                Se verifică linkul... / Проверяется ссылка...
+            </div>
+
+            <div id="verificationCard" class="hidden mt-8 space-y-6">
+                <div class="grid gap-4 md:grid-cols-3">
+                    <div class="rounded-2xl border border-white/20 bg-white/10 px-5 py-4 backdrop-blur-xl">
+                        <div class="text-xs uppercase tracking-[0.25em] text-white/60 mb-2">Elev / Ученик</div>
+                        <div id="studentNameValue" class="text-xl font-semibold text-white"></div>
+                    </div>
+                    <div class="rounded-2xl border border-white/20 bg-white/10 px-5 py-4 backdrop-blur-xl">
+                        <div class="text-xs uppercase tracking-[0.25em] text-white/60 mb-2">Biserică / Церковь</div>
+                        <div id="churchNameValue" class="text-xl font-semibold text-white"></div>
+                    </div>
+                    <div class="rounded-2xl border border-white/20 bg-white/10 px-5 py-4 backdrop-blur-xl">
+                        <div class="text-xs uppercase tracking-[0.25em] text-white/60 mb-2">Pastor / Пастор</div>
+                        <div id="pastorNameValue" class="text-xl font-semibold text-white"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button id="confirmMembershipBtn" type="button" class="public-cta flex-1 text-white py-4 rounded-2xl font-semibold text-lg transition shadow-lg hover:shadow-xl">
+                        Confirm membru / Подтвердить
+                    </button>
+                    <button id="rejectMembershipBtn" type="button" class="flex-1 py-4 rounded-2xl font-semibold text-lg transition shadow-lg hover:shadow-xl border border-red-300/40 bg-red-500/20 text-white hover:bg-red-500/30">
+                        Nu este membru / Не является членом
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="decisionResultModal" class="hidden fixed inset-0 z-[100] items-center justify-center px-5 bg-slate-950/45 backdrop-blur-sm">
+        <div class="w-full max-w-xl rounded-[2rem] border border-white/25 bg-white/15 p-8 text-center text-white shadow-2xl backdrop-blur-2xl">
+            <div id="decisionResultIcon" class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-400/20 text-4xl">✓</div>
+            <h2 id="decisionResultTitle" class="text-3xl font-black mb-3">Răspuns transmis</h2>
+            <div id="decisionResultMessage" class="space-y-3 text-lg text-white/90"></div>
+        </div>
+    </div>
+
+    <footer class="public-glass-footer text-white py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-white/80">&copy; 2026 MHO Music Academy. Toate drepturile rezervate. / Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script type="module">
+        const stateEl = document.getElementById('verificationState');
+        const cardEl = document.getElementById('verificationCard');
+        const studentNameValue = document.getElementById('studentNameValue');
+        const churchNameValue = document.getElementById('churchNameValue');
+        const pastorNameValue = document.getElementById('pastorNameValue');
+        const confirmBtn = document.getElementById('confirmMembershipBtn');
+        const rejectBtn = document.getElementById('rejectMembershipBtn');
+        const decisionResultModal = document.getElementById('decisionResultModal');
+        const decisionResultIcon = document.getElementById('decisionResultIcon');
+        const decisionResultTitle = document.getElementById('decisionResultTitle');
+        const decisionResultMessage = document.getElementById('decisionResultMessage');
+
+        function setState(message, type = 'info') {
+            const classes = {
+                info: 'border-white/20 bg-white/10 text-white/90',
+                success: 'border-green-200/40 bg-green-500/15 text-white',
+                error: 'border-red-200/40 bg-red-500/15 text-white',
+            };
+
+            stateEl.className = `rounded-3xl px-6 py-5 backdrop-blur-xl ${classes[type] || classes.info}`;
+            stateEl.textContent = message;
+        }
+
+        function setStateBilingual(roMessage, ruMessage, type = 'info') {
+            const classes = {
+                info: 'border-white/20 bg-white/10 text-white/90',
+                success: 'border-green-200/40 bg-green-500/15 text-white',
+                error: 'border-red-200/40 bg-red-500/15 text-white',
+            };
+
+            stateEl.className = `rounded-3xl px-6 py-5 backdrop-blur-xl ${classes[type] || classes.info}`;
+            stateEl.innerHTML = `
+                <p>${window.SafeDOM.escapeHTML(roMessage)}</p>
+                <p class="mt-2 text-white/80">${window.SafeDOM.escapeHTML(ruMessage)}</p>
+            `;
+        }
+
+        function showDecisionResult(nextStatus) {
+            const isConfirmed = nextStatus === 'confirmed';
+            decisionResultIcon.textContent = isConfirmed ? '✓' : '!';
+            decisionResultIcon.className = `mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full text-4xl ${
+                isConfirmed ? 'bg-emerald-400/20 text-emerald-100' : 'bg-red-400/20 text-red-100'
+            }`;
+            decisionResultTitle.textContent = isConfirmed
+                ? 'Răspuns transmis / Ответ отправлен'
+                : 'Răspuns transmis / Ответ отправлен';
+            decisionResultMessage.innerHTML = isConfirmed
+                ? `<p>Apartenența la biserică a fost confirmată cu succes.</p><p>Членство в церкви успешно подтверждено.</p>`
+                : `<p>Ați transmis că elevul nu este membru al bisericii.</p><p>Вы сообщили, что ученик не является членом церкви.</p>`;
+            decisionResultModal.classList.remove('hidden');
+            decisionResultModal.classList.add('flex');
+            decisionResultModal.scrollIntoView({ block: 'center' });
+        }
+
+        function setButtonsDisabled(disabled) {
+            confirmBtn.disabled = disabled;
+            rejectBtn.disabled = disabled;
+            confirmBtn.classList.toggle('opacity-60', disabled);
+            rejectBtn.classList.toggle('opacity-60', disabled);
+            confirmBtn.classList.toggle('cursor-not-allowed', disabled);
+            rejectBtn.classList.toggle('cursor-not-allowed', disabled);
+        }
+
+        window.FirebaseSharedReady.then(async ({ db, serverTimestamp }) => {
+            const {
+                getDoc,
+                doc,
+                writeBatch,
+            } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+
+            const token = new URLSearchParams(window.location.search).get('token');
+            if (!token) {
+                setStateBilingual('Link invalid. Lipsește tokenul de verificare.', 'Недействительная ссылка. Отсутствует токен проверки.', 'error');
+                return;
+            }
+
+            const verificationRef = doc(db, 'membershipVerifications', token);
+            const verificationSnapshot = await getDoc(verificationRef);
+            if (!verificationSnapshot.exists()) {
+                setStateBilingual('Nu am găsit nicio înregistrare pentru acest link de verificare.', 'По этой ссылке проверки запись не найдена.', 'error');
+                return;
+            }
+
+            const verificationRecord = { id: verificationSnapshot.id, ...verificationSnapshot.data() };
+            const status = String(verificationRecord.status || 'pending').trim().toLowerCase();
+
+            studentNameValue.textContent = verificationRecord.studentFullName || 'Elev necunoscut';
+            churchNameValue.textContent = verificationRecord.churchName || 'Biserică necunoscută';
+            pastorNameValue.textContent = verificationRecord.pastorName || 'Pastor necunoscut';
+            cardEl.classList.remove('hidden');
+
+            if (status === 'confirmed') {
+                setStateBilingual('Apartenența la biserică a fost deja confirmată. Vă mulțumim!', 'Членство в церкви уже подтверждено. Благодарим вас!', 'success');
+                setButtonsDisabled(true);
+                return;
+            }
+
+            if (status === 'rejected') {
+                setStateBilingual('Această cerere a fost deja respinsă.', 'Эта заявка уже была отклонена.', 'error');
+                setButtonsDisabled(true);
+                return;
+            }
+
+            if (status === 'not_church_member') {
+                setStateBilingual('Această înregistrare nu necesită verificare de membru.', 'Эта регистрация не требует проверки членства.', 'error');
+                setButtonsDisabled(true);
+                return;
+            }
+
+            setStateBilingual('Alegeți una dintre opțiunile de mai jos pentru a finaliza verificarea.', 'Выберите один из вариантов ниже, чтобы завершить проверку.', 'info');
+
+            async function submitDecision(nextStatus) {
+                try {
+                    setButtonsDisabled(true);
+                    setStateBilingual('Se salvează răspunsul...', 'Ответ сохраняется...', 'info');
+
+                    const batch = writeBatch(db);
+                    batch.update(verificationRef, {
+                        status: nextStatus,
+                        verifiedAt: serverTimestamp(),
+                    });
+                    batch.update(doc(db, 'registrations', verificationRecord.registrationId), {
+                        membershipStatus: nextStatus,
+                        verifiedAt: serverTimestamp(),
+                        verificationToken: token,
+                    });
+                    await batch.commit();
+
+                    setStateBilingual(
+                        nextStatus === 'confirmed'
+                            ? 'Apartenența la biserică a fost confirmată cu succes.'
+                            : 'Ați transmis că elevul nu este membru al bisericii.',
+                        nextStatus === 'confirmed'
+                            ? 'Членство в церкви успешно подтверждено.'
+                            : 'Вы сообщили, что ученик не является членом церкви.',
+                        nextStatus === 'confirmed' ? 'success' : 'error'
+                    );
+                    showDecisionResult(nextStatus);
+                } catch (error) {
+                    console.error('Membership verification failed:', error);
+                    setStateBilingual(
+                        `Nu am putut salva răspunsul. ${error.message || 'Vă rugăm să încercați din nou.'}`,
+                        `Не удалось сохранить ответ. ${error.message || 'Пожалуйста, попробуйте снова.'}`,
+                        'error'
+                    );
+                    setButtonsDisabled(false);
+                }
+            }
+
+            confirmBtn.addEventListener('click', () => submitDecision('confirmed'));
+            rejectBtn.addEventListener('click', () => submitDecision('rejected'));
+        }).catch((error) => {
+            console.error('Verification page init failed:', error);
+            setStateBilingual('A apărut o eroare la inițializarea paginii.', 'Произошла ошибка при загрузке страницы.', 'error');
+        });
+    </script>
+</body>
+</html>

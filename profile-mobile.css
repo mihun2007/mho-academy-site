@@ -1,0 +1,103 @@
+@media (max-width: 768px) {
+    .profile-mobile-page {
+        overflow-x: clip;
+    }
+
+    .profile-mobile-page .public-page-shell {
+        width: 100%;
+        min-width: 0;
+        padding: 5.5rem .85rem 2rem !important;
+    }
+
+    .profile-mobile-page .public-page-shell > :first-child {
+        margin-bottom: 1.5rem !important;
+        padding-inline: .25rem !important;
+    }
+
+    .profile-mobile-page .profile-mobile-title {
+        max-width: 100%;
+        margin-bottom: .7rem !important;
+        font-size: clamp(1.9rem, 8.5vw, 2.5rem) !important;
+        line-height: 1.08 !important;
+        letter-spacing: -.035em !important;
+        overflow-wrap: normal;
+        text-wrap: wrap;
+    }
+
+    .profile-mobile-page .profile-mobile-copy {
+        max-width: 28rem !important;
+        margin-inline: auto !important;
+        font-size: 1rem !important;
+        line-height: 1.5 !important;
+        text-wrap: wrap;
+    }
+
+    .profile-mobile-page .public-page-shell > :first-child > div:last-child {
+        margin-top: 1.25rem !important;
+    }
+
+    .profile-mobile-page .profile-status-panel,
+    .profile-mobile-page .profile-settings-panel,
+    .profile-mobile-page .profile-sidebar .glass-card {
+        width: 100%;
+        min-width: 0;
+        padding: 1.25rem !important;
+        border-radius: 1.5rem !important;
+    }
+
+    .profile-mobile-page .profile-status-panel {
+        margin-bottom: 1rem !important;
+    }
+
+    .profile-mobile-page .profile-layout,
+    .profile-mobile-page .profile-layout > div,
+    .profile-mobile-page .profile-exam-list {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .profile-mobile-page .profile-layout {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 1rem !important;
+    }
+
+    .profile-mobile-page .profile-exam-list {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .profile-mobile-page .profile-status-panel h2,
+    .profile-mobile-page .profile-settings-panel h2,
+    .profile-mobile-page .profile-sidebar h2 {
+        margin-bottom: .9rem !important;
+        font-size: clamp(1.45rem, 7vw, 1.9rem) !important;
+        line-height: 1.15 !important;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-mobile-page .profile-status-panel > p {
+        margin-bottom: 1rem !important;
+        font-size: .96rem;
+        line-height: 1.5;
+    }
+
+    .profile-mobile-page #studentExamStatusList > div,
+    .profile-mobile-page .profile-exam-card,
+    .profile-mobile-page .profile-exam-info {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-mobile-page .profile-picture-row > div,
+    .profile-mobile-page #profileForm,
+    .profile-mobile-page #profileForm input {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .profile-mobile-page #uploadPictureBtn,
+    .profile-mobile-page #saveProfileBtn {
+        width: 100%;
+        max-width: 100%;
+        white-space: normal;
+    }
+}

@@ -1,2 +1,9 @@
 node_modules
-node_modules
+.netlify/
+.firebase/
+.impeccable/
+netlify-drop/
+dist/
+*.zip
+.DS_Store
+firepit-log.txt

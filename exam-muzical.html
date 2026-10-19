@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="style.css?v=20260602-cache-fix">
     <style>
         /* Exam Muzical specific styles */
         .exam-muzical-page {
@@ -317,6 +317,9 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="mobile.css?v=20260701-custom-group-picker">
+    <link rel="stylesheet" href="glass-theme.css?v=20260602-cache-fix">
+    <script src="i18n.js?v=20260603-bilingual-membership"></script>
 </head>
 <body class="exam-muzical-page">
     <header class="header">
@@ -327,19 +330,16 @@
                 </div>
                 <ul class="nav-menu">
                     <li class="nav-item">
-                        <a href="index.html" class="nav-link">Home</a>
+                        <a href="index.html" class="nav-link" data-i18n="nav-home">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a href="courses.html" class="nav-link">Courses</a>
+                        <a href="register.html" class="nav-link" data-i18n="nav-register">Register</a>
                     </li>
                     <li class="nav-item">
-                        <a href="register.html" class="nav-link">Register</a>
+                        <a href="exam.html" class="nav-link" data-i18n="nav-exam">Exam</a>
                     </li>
                     <li class="nav-item">
-                        <a href="exam.html" class="nav-link">Exam</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="exam-muzical.html" class="nav-link active">Examen Muzical</a>
+                        <a href="exam-muzical.html" class="nav-link active" data-i18n="nav-exam-muzical">Examen Muzical</a>
                     </li>
                 </ul>
                 <div class="hamburger">
@@ -354,58 +354,58 @@
     <main>
         <div class="container">
             <div class="page-header">
-                <h1>🎵 Examen Muzical</h1>
-                <p>Încarcă înregistrarea ta muzicală pentru evaluare</p>
+                <h1 data-i18n="exam-muzical-title">🎵 Examen Muzical</h1>
+                <p data-i18n="exam-muzical-desc">Încarcă înregistrarea ta muzicală pentru evaluare</p>
             </div>
 
             <form id="examMuzicalForm" class="exam-form">
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="firstName">Prenume *</label>
-                        <input type="text" id="firstName" required placeholder="Introdu prenumele tău">
+                        <label for="firstName" data-i18n="label-first-name">Prenume *</label>
+                        <input type="text" id="firstName" required placeholder="Introdu prenumele tău" data-i18n="placeholder-first-name">
                     </div>
                     
                     <div class="form-group">
-                        <label for="lastName">Nume *</label>
-                        <input type="text" id="lastName" required placeholder="Introdu numele tău">
+                        <label for="lastName" data-i18n="label-last-name">Nume *</label>
+                        <input type="text" id="lastName" required placeholder="Introdu numele tău" data-i18n="placeholder-last-name">
                     </div>
                 </div>
                 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="course">Curs *</label>
+                        <label for="course" data-i18n="label-course">Curs *</label>
                         <select id="course" required>
-                            <option value="">Selectează cursul</option>
+                            <option value="" data-i18n="select-course">Selectează cursul</option>
                             <option value="ORNI">ORNI</option>
-                            <option value="Instrumente cu coarde">Instrumente cu coarde</option>
-                            <option value="Instrumente aerofone">Instrumente aerofone</option>
-                            <option value="Dirijor de Cor">Dirijor de Cor</option>
+                            <option value="Instrumente cu coarde" data-i18n="strings-title">Instrumente cu coarde</option>
+                            <option value="Instrumente aerofone" data-i18n="aerophones-title">Instrumente aerofone</option>
+                            <option value="Dirijor de Cor" data-i18n="conductor-title">Dirijor de Cor</option>
                         </select>
                     </div>
                     
                     <div class="form-group">
-                        <label for="group">Grup *</label>
+                        <label for="group" data-i18n="label-group">Grup *</label>
                         <select id="group" required>
-                            <option value="">Selectează grupul</option>
+                            <option value="" data-i18n="select-group">Selectează grupul</option>
                             <option value="G">G</option>
                             <option value="B">B</option>
                             <option value="V">V</option>
                             <option value="A">A</option>
-                            <option value="Armonie">Armonie</option>
+                            <option value="Armonie" data-i18n="group-harmony">Armonie</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label>Încarcă înregistrarea ta muzicală *</label>
+                    <label data-i18n="label-upload-exam">Încarcă înregistrarea ta muzicală *</label>
                     <div class="file-upload-container" id="fileUploadContainer">
                         <div class="upload-icon">🎵</div>
-                        <div class="upload-text">Click pentru a încărca sau trage și plasează</div>
-                        <div class="upload-hint">Încarcă fișierul tău audio/video</div>
+                        <div class="upload-text" data-i18n="upload-exam-hint">Click pentru a încărca sau trage și plasează</div>
+                        <div class="upload-hint" data-i18n="upload-exam-subhint">Încarcă fișierul tău audio/video</div>
                         <input type="file" id="audioFile" class="file-input" accept=".mp4,.mov,.mp3,.wav" required>
                         
                         <div class="accepted-formats">
-                            <h4>Formate acceptate:</h4>
+                            <h4 data-i18n="accepted-formats-label">Formate acceptate:</h4>
                             <div class="format-list">
                                 <span class="format-tag">MP4</span>
                                 <span class="format-tag">MOV</span>
@@ -416,20 +416,20 @@
                     </div>
                     
                     <div id="filePreview" class="file-preview" style="display: none;">
-                        <h4>Fișier selectat:</h4>
+                        <h4 data-i18n="selected-file-label">Fișier selectat:</h4>
                         <div class="file-info">
                             <div class="file-details">
                                 <span class="file-name" id="fileName"></span>
                                 <span class="file-size" id="fileSize"></span>
                             </div>
-                            <button type="button" class="remove-file" onclick="removeFile()">Elimină</button>
+                            <button type="button" class="remove-file" onclick="removeFile()" data-i18n="btn-remove-file">Elimină</button>
                         </div>
                     </div>
                 </div>
 
                 <div class="submit-section">
                     <button type="submit" class="submit-btn" id="submitBtn">
-                        <span class="btn-text">Trimite Examenul</span>
+                        <span class="btn-text" data-i18n="btn-submit-exam">Trimite Examenul</span>
                     </button>
                     <div id="statusMessage" class="status-message"></div>
                 </div>
@@ -442,26 +442,24 @@
             <div class="footer-content">
                 <div class="footer-section">
                     <h3>MHO Music Academy</h3>
-                    <p>Empowering musicians through quality Christian music education and traditional learning experiences.</p>
                 </div>
                 <div class="footer-section">
-                    <h4>Quick Links</h4>
+                    <h4 data-i18n="footer-links-title">Quick Links</h4>
                     <ul>
-                        <li><a href="index.html">Home</a></li>
-                        <li><a href="courses.html">Courses</a></li>
-                        <li><a href="register.html">Register</a></li>
-                        <li><a href="exam.html">Exam</a></li>
-                        <li><a href="exam-muzical.html">Examen Muzical</a></li>
+                        <li><a href="index.html" data-i18n="nav-home">Home</a></li>
+                        <li><a href="register.html" data-i18n="nav-register">Register</a></li>
+                        <li><a href="exam.html" data-i18n="nav-exam">Exam</a></li>
+                        <li><a href="exam-muzical.html" data-i18n="nav-exam-muzical">Examen Muzical</a></li>
                     </ul>
                 </div>
                 <div class="footer-section">
-                    <h4>Contact</h4>
-                    <p>Phone: +373 69 956 831</p>
-                    <p>Phone: +373 69 597 497 - dacă aveți întrebări cu privire la înregistrări</p>
+                    <h4 data-i18n="footer-contact-title">Contact</h4>
+                    <p data-i18n="footer-contact-phone">Phone: +373 69 956 831</p>
+                    <p data-i18n="footer-exam-q">Phone: +373 69 597 497 - dacă aveți întrebări cu privire la înregistrări</p>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2024 MHO Music Academy. All rights reserved.</p>
+                <p>&copy; 2025 MHO Music Academy. <span data-i18n="footer-rights">All rights reserved.</span></p>
             </div>
         </div>
     </footer>
@@ -512,7 +510,7 @@
             // Validate file type
             const allowedTypes = ['video/mp4', 'video/quicktime', 'audio/mpeg', 'audio/wav'];
             if (!allowedTypes.includes(file.type)) {
-                showStatus('Te rog selectează un fișier valid (MP4, MOV, MP3, sau WAV)', 'error');
+                showStatus(window.i18n.t('error-invalid-file-type'), 'error');
                 return;
             }
             
@@ -572,7 +570,7 @@
                 
                 // Show loading state
                 submitBtn.disabled = true;
-                btnText.textContent = 'Se trimite...';
+                btnText.textContent = window.i18n.t('status-sending');
                 hideStatus();
                 
                 try {
@@ -585,19 +583,19 @@
 
                     // Validate required fields
                     if (!firstName || !lastName || !course || !group) {
-                        throw new Error('Te rog completează toate câmpurile obligatorii');
+                        throw new Error(window.i18n.t('error-required-fields'));
                     }
 
                     if (!file) {
-                        throw new Error('Te rog selectează un fișier audio/video');
+                        throw new Error(window.i18n.t('error-no-file'));
                     }
 
-                    showStatus('Se convertește fișierul...', 'info');
+                    showStatus(window.i18n.t('status-converting'), 'info');
 
                     // Convert file to Base64
                     const fileContent = await convertFileToBase64(file);
 
-                    showStatus('Se trimite la server...', 'info');
+                    showStatus(window.i18n.t('status-sending-server'), 'info');
 
                     // Create payload
                     const payload = {
@@ -726,29 +724,27 @@
                     const result = await response.json().catch(() => ({}));
                     
                     if (!response.ok || result.status !== 'success') {
-                        throw new Error(result.message || 'Trimiterea a eșuat');
+                        throw new Error(result.message || window.i18n.t('error-submit-failed'));
                     }
 
                     // Success!
-                    showStatus('🎉 Examenul a fost trimis cu succes! Mulțumim.', 'success');
+                    showStatus(window.i18n.t('status-exam-success'), 'success');
                     examForm.reset();
                     el("filePreview").style.display = 'none';
-                    
-                    // Log success
-                    console.log('=== EXAMEN MUZICAL TRIMIS ===');
-                    console.log('Fișier:', file.name, formatFileSize(file.size));
-                    console.log('======================');
-                    
                 } catch (error) {
                     console.error('Error submitting exam:', error);
-                    showStatus(`Eroare: ${error.message}. Te rog încearcă din nou.`, 'error');
+                    showStatus(`${window.i18n.t('error')}: ${error.message}. ${window.i18n.t('try-again')}`, 'error');
                 } finally {
                     // Reset button state
                     submitBtn.disabled = false;
-                    btnText.textContent = 'Trimite Examenul';
+                    btnText.textContent = window.i18n.t('btn-submit-exam');
                 }
             });
         });
     </script>
+    <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
+    <script src="posthog-analytics.js?v=20260530-posthog"></script>
+    <script src="mobile-menu.js?v=20260616-home-redirect"></script>
+    <script src="public-auth.js?v=20260602-teacher-allowlist"></script>
 </body>
 </html>

@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Utilizator - MHO Music Academy</title>
+    <link rel="icon" type="image/png" href="Logo MHO Academy.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            border-radius: 24px;
+        }
+        .profile-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.58fr);
+            gap: 2.5rem;
+            align-items: start;
+            max-width: 62rem;
+            margin: 0 auto;
+        }
+        .profile-sidebar {
+            display: grid;
+            gap: 1.5rem;
+        }
+        .profile-status-panel {
+            max-width: 58rem;
+            margin: 0 auto 2rem;
+        }
+        .profile-status-panel h2,
+        .profile-status-panel > p {
+            text-align: center;
+        }
+        .profile-exam-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+            gap: 1rem;
+        }
+        .profile-settings-panel {
+            padding: 1.55rem !important;
+        }
+        .profile-settings-panel h2 {
+            margin-bottom: 1.35rem !important;
+            font-size: 1.8rem !important;
+        }
+        .profile-settings-panel .mb-12 {
+            margin-bottom: 1.4rem !important;
+        }
+        .profile-settings-panel label {
+            margin-bottom: 0.7rem !important;
+            letter-spacing: 0.16em !important;
+        }
+        .profile-settings-panel p.mt-3,
+        .profile-settings-panel p.mt-5 {
+            margin-top: 0.45rem !important;
+        }
+        .profile-settings-panel .space-y-7 > :not([hidden]) ~ :not([hidden]) {
+            margin-top: 1.1rem !important;
+        }
+        .profile-settings-panel .profile-picture-row {
+            gap: 1.15rem !important;
+        }
+        .profile-settings-panel #profilePicturePreview,
+        .profile-settings-panel #profilePicturePlaceholder {
+            width: 6.25rem !important;
+            height: 6.25rem !important;
+            border-radius: 1.35rem !important;
+            font-size: 2.8rem !important;
+        }
+        .profile-settings-panel input {
+            padding: 0.85rem 1.05rem !important;
+            border-radius: 1.05rem !important;
+            font-size: 1rem !important;
+        }
+        .profile-settings-panel #uploadPictureBtn,
+        .profile-settings-panel #saveProfileBtn {
+            border-radius: 1.05rem !important;
+            padding: 0.85rem 1.2rem !important;
+            font-size: 1rem !important;
+        }
+        .profile-exam-card {
+            border-radius: 1.35rem;
+            padding: 1.1rem;
+            background: rgba(255, 255, 255, 0.54);
+            border: 1px solid rgba(255, 255, 255, 0.52);
+            box-shadow: 0 14px 34px rgba(0, 29, 57, 0.08);
+        }
+        .profile-exam-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+        .profile-exam-title {
+            overflow-wrap: anywhere;
+        }
+        .profile-exam-badge {
+            flex: 0 0 auto;
+            border-radius: 999px;
+            padding: 0.48rem 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.58);
+            font-size: 0.82rem;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+        .profile-exam-grid {
+            display: grid;
+            grid-template-columns: 0.55fr 1fr;
+            gap: 0.65rem;
+            margin-top: 0.9rem;
+        }
+        .profile-exam-info {
+            min-width: 0;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.46);
+        }
+        .profile-exam-info p {
+            overflow-wrap: anywhere;
+        }
+        .profile-required-summary {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 1.2rem;
+        }
+        .profile-required-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            min-height: 2.45rem;
+            padding: 0.6rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.52);
+            border: 1px solid rgba(255, 255, 255, 0.56);
+            color: #102943;
+            font-weight: 900;
+        }
+        .profile-exam-card.is-required-missing {
+            background: rgba(255, 244, 210, 0.68);
+        }
+        .profile-exam-card.is-required-submitted {
+            background: rgba(222, 239, 255, 0.62);
+        }
+        .profile-exam-card.is-required-reviewed {
+            background: rgba(219, 247, 230, 0.62);
+        }
+        .profile-exam-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 2.45rem;
+            margin-top: 0.9rem;
+            padding: 0.62rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.68);
+            color: #102943;
+            font-weight: 900;
+            text-decoration: none;
+        }
+        @media (max-width: 1024px) {
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+            .profile-sidebar {
+                position: static;
+            }
+        }
+        @media (max-width: 640px) {
+            .profile-exam-head,
+            .profile-exam-grid {
+                grid-template-columns: 1fr;
+            }
+            .profile-exam-head {
+                flex-direction: column;
+            }
+            .profile-settings-panel {
+                padding: 1.25rem !important;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="mobile.css?v=20260701-custom-group-picker">
+    <link rel="stylesheet" href="glass-theme.css?v=20260602-cache-fix">
+    <link rel="stylesheet" href="public-glass-pages.css?v=20260616-glass-transparency">
+    <link rel="stylesheet" href="profile-mobile.css?v=20261019-fit">
+    <script src="i18n.js?v=20260603-bilingual-membership"></script>
+    <script src="safe-dom.js"></script>
+    <script src="exam-config.js"></script>
+</head>
+<body class="public-glass-page profile-mobile-page min-h-screen">
+    <!-- Navigation -->
+    <nav class="public-glass-nav text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="profile-brand text-lg font-bold">🎵 MHO Music Academy</a>
+                </div>
+                <div class="hidden md:flex space-x-4 items-center">
+                    <a href="index.html" class="public-nav-link px-4 py-2 rounded-full transition" data-i18n="nav-home">Acasă</a>
+                    <a href="noutati.html" class="public-nav-link px-4 py-2 rounded-full transition" data-i18n="nav-news">Noutăți</a>
+                    <a href="register.html" class="public-nav-link px-4 py-2 rounded-full transition" data-i18n="nav-register">Înregistrare</a>
+                    <a href="exam.html" class="public-nav-link px-4 py-2 rounded-full transition" data-i18n="nav-exam">Examen</a>
+                    <a href="galerie.html" class="public-nav-link px-4 py-2 rounded-full transition" data-i18n="nav-gallery">Galerie</a>
+                    <a href="admin.html" class="public-nav-link px-4 py-2 rounded-full transition hidden" data-admin-link="true" data-i18n="nav-admin">Admin</a>
+                    <div id="userMenu" class="flex items-center space-x-2 ml-4 pl-4 border-l border-white/20">
+                        <a href="profile.html" id="userName" class="public-nav-link public-nav-link-active text-sm px-4 py-2 rounded-full transition"></a>
+                        <button id="logoutBtn" class="public-nav-link px-4 py-2 rounded-full transition" data-i18n="nav-logout">Deconectare</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="public-page-shell max-w-6xl mx-auto px-4 py-10">
+        <!-- Header -->
+        <div class="mb-14 text-center md:text-left px-4">
+            <h1 class="profile-mobile-title text-4xl md:text-6xl font-black text-gray-900 mb-6 tracking-tight leading-tight" data-i18n="profile-title">Profilul Meu</h1>
+            <p class="profile-mobile-copy text-lg md:text-xl text-gray-600 max-w-2xl mx-auto md:mx-0 font-medium leading-relaxed opacity-80" data-i18n="profile-desc">Gestionează datele tale personale și vezi utilizatorii online</p>
+            <div class="w-20 h-2 bg-gradient-to-r from-[#BDD8E9] via-[#7BBDE8] to-[#4E8EA2] mx-auto md:mx-0 rounded-full mt-8 shadow-sm"></div>
+        </div>
+
+        <div class="public-glass-panel glass-card profile-status-panel p-8 md:p-10 border-none shadow-2xl">
+            <h2 class="text-3xl md:text-4xl font-black text-gray-800 mb-4 tracking-tight" data-i18n="profile-my-exams">Examenele mele</h2>
+            <p class="text-gray-600 font-medium mb-6 leading-relaxed">Vezi ce ai trimis, daca a fost controlat si ce nota/comentariu ai primit.</p>
+            <div id="studentExamStatusList" class="profile-exam-list">
+                <div class="text-center text-gray-500 py-8 font-bold" data-i18n="profile-loading-exams">Se incarca examenele...</div>
+            </div>
+        </div>
+
+        <div class="profile-layout">
+            <!-- Profile Settings Card -->
+            <div>
+                <div class="public-glass-panel glass-card profile-settings-panel mb-10 border-none shadow-2xl">
+                    <h2 class="text-3xl md:text-4xl font-black text-gray-800 mb-12 text-center md:text-left tracking-tight" data-i18n="profile-settings-title">Setări Profil</h2>
+                    
+                    <!-- Status Message -->
+                    <div id="profileStatusMessage" class="hidden mb-10 p-5 rounded-3xl font-bold shadow-sm"></div>
+
+                    <!-- Profile Picture Section -->
+                    <div class="mb-12 text-center md:text-left">
+                        <label class="block text-xs font-black text-gray-400 mb-6 uppercase tracking-[0.2em]" data-i18n="label-profile-pic">
+                            Fotografie Profil
+                        </label>
+                        <div class="profile-picture-row flex flex-col md:flex-row items-center gap-10">
+                            <div class="relative group">
+                                <div class="absolute -inset-2 bg-gradient-to-r from-[#7BBDE8] to-[#0A4174] rounded-[2.5rem] opacity-20 blur-lg group-hover:opacity-40 transition duration-500"></div>
+                                <img 
+                                    id="profilePicturePreview" 
+                                    src="" 
+                                    alt="Profile Picture" 
+                                    class="relative w-36 h-36 rounded-[2rem] object-cover border-4 border-white shadow-2xl transition-all duration-500 group-hover:scale-105 group-hover:rotate-2"
+                                >
+                                <div id="profilePicturePlaceholder" class="relative w-36 h-36 rounded-[2rem] bg-gradient-to-br from-[#DCEAF3] to-[#A9CCE1] border-4 border-white flex items-center justify-center text-6xl shadow-2xl">
+                                    👤
+                                </div>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center md:items-start">
+                                <input 
+                                    type="file" 
+                                    id="profilePictureInput"
+                                    accept="image/*"
+                                    class="hidden"
+                                >
+                                <button 
+                                    type="button"
+                                    id="uploadPictureBtn"
+                                    class="public-cta text-white px-10 py-4 rounded-2xl font-black text-lg transition-all shadow-xl transform active:scale-95 w-full md:w-auto tracking-tight"
+                                    data-i18n="btn-change-pic"
+                                >
+                                    Schimbă Fotografia
+                                </button>
+                                <p class="text-xs text-gray-400 mt-5 font-bold uppercase tracking-widest opacity-60" data-i18n="hint-pic-format">JPG, PNG (max 50MB)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Name Fields -->
+                    <form id="profileForm" class="space-y-7">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+                            <div class="group">
+                                <label for="firstName" class="block text-xs font-black text-gray-400 mb-4 uppercase tracking-[0.2em] group-focus-within:text-amber-500 transition-colors" data-i18n="label-first-name-profile">
+                                    Prenume <span class="text-red-500">*</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="firstName"
+                                    required
+                                    class="w-full px-6 py-5 bg-white/50 border-2 border-gray-100 rounded-3xl focus:ring-8 focus:ring-amber-500/5 focus:border-amber-500 outline-none transition-all font-bold text-gray-800 text-lg shadow-sm"
+                                    data-i18n="placeholder-first-name"
+                                    placeholder="Introduceți prenumele"
+                                >
+                                <p class="text-[10px] text-gray-400 mt-3 font-black uppercase tracking-widest opacity-50" data-i18n="hint-modifiable">Poate fi modificat</p>
+                            </div>
+                            <div class="group">
+                                <label for="lastName" class="block text-xs font-black text-gray-400 mb-4 uppercase tracking-[0.2em] group-focus-within:text-amber-500 transition-colors" data-i18n="label-last-name-profile">
+                                    Nume <span class="text-red-500">*</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="lastName"
+                                    required
+                                    class="w-full px-6 py-5 bg-white/50 border-2 border-gray-100 rounded-3xl focus:ring-8 focus:ring-amber-500/5 focus:border-amber-500 outline-none transition-all font-bold text-gray-800 text-lg shadow-sm"
+                                    data-i18n="placeholder-last-name"
+                                    placeholder="Introduceți numele de familie"
+                                >
+                                <p class="text-[10px] text-gray-400 mt-3 font-black uppercase tracking-widest opacity-50" data-i18n="hint-modifiable">Poate fi modificat</p>
+                            </div>
+                        </div>
+
+                        <div class="text-left group">
+                            <label for="email" class="block text-xs font-black text-gray-400 mb-4 uppercase tracking-[0.2em]" data-i18n="label-email">
+                                Email
+                            </label>
+                            <input 
+                                type="email" 
+                                id="email" 
+                                readonly
+                                class="w-full px-6 py-5 bg-gray-50/50 border-2 border-gray-100 rounded-3xl text-gray-400 cursor-not-allowed font-bold text-lg opacity-70"
+                            >
+                            <p class="text-[10px] text-gray-400 mt-3 font-black uppercase tracking-widest opacity-50" data-i18n="hint-readonly">Nu poate fi modificat</p>
+                        </div>
+
+                        <button 
+                            type="submit"
+                            id="saveProfileBtn"
+                            class="public-cta w-full text-white py-6 rounded-[2rem] font-black text-xl transition-all shadow-2xl transform active:scale-[0.98] tracking-tight mt-4"
+                        >
+                            <span id="saveProfileBtnText" data-i18n="btn-save-changes">Salvează Modificările</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Online Users Card -->
+            <div class="profile-sidebar">
+                <div class="public-glass-panel glass-card p-10 border-none sticky top-28 shadow-2xl">
+                    <h2 class="text-2xl font-black text-gray-800 mb-10 flex items-center justify-center lg:justify-start gap-4 uppercase tracking-tight" data-i18n="online-users-title">
+                        <span class="relative flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                        </span>
+                        Utilizatori Online
+                    </h2>
+                    <div id="onlineUsersList" class="space-y-8">
+                        <div class="text-center text-gray-500 py-10">
+                            <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-amber-600/20 border-t-amber-600"></div>
+                            <p class="mt-6 text-[10px] font-black uppercase tracking-[0.3em] opacity-40" data-i18n="status-loading">Se încarcă...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="public-glass-footer text-white py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-6">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">MHO Music Academy</h3>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4" data-i18n="footer-links-title">Link-uri Rapide</h4>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-amber-100 hover:text-white transition" data-i18n="nav-home">Acasă</a></li>
+                        <li><a href="noutati.html" class="text-amber-100 hover:text-white transition" data-i18n="nav-news">Noutăți</a></li>
+                        <li><a href="register.html" class="text-amber-100 hover:text-white transition" data-i18n="nav-register">Înregistrare</a></li>
+                        <li><a href="exam.html" class="text-amber-100 hover:text-white transition" data-i18n="nav-exam">Examen</a></li>
+                        <li><a href="galerie.html" class="text-amber-100 hover:text-white transition" data-i18n="nav-gallery">Galerie</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4" data-i18n="footer-contact-title">Contact</h4>
+                    <p class="text-amber-100 mb-2">
+                        <a href="tel:+37369956831" class="hover:text-white transition underline">+373 69 956 831</a>
+                        <span class="text-sm block mt-1" data-i18n="footer-general-q">- pentru întrebări generale - Andrei Borinschi</span>
+                    </p>
+                    <p class="text-amber-100 mb-2">
+                        <a href="tel:+37369597497" class="hover:text-white transition underline">+373 69 597 497</a>
+                        <span class="text-sm block mt-1" data-i18n="footer-tech-assist">- pentru asistență tehnică - Mihail Borinschi</span>
+                    </p>
+                    <p class="text-amber-100">
+                        <a href="tel:+37369430494" class="hover:text-white transition underline">+373 69 430 494</a>
+                        <span class="text-sm block mt-1" data-i18n="footer-exam-q">- Oleg Șarcov - răspunzator de cursurile ORNI</span>
+                        <span class="text-sm block mt-2"><a href="tel:+37369247568" class="hover:text-white transition underline">+373 69 247 568</a> Daniel Damian - răspunzator cursurile de dirijor</span>
+                        <span class="text-sm block mt-2"><a href="tel:+37369343678" class="hover:text-white transition underline">+373 69 343 678</a> Sergiu Bazi - răspunzator cursurile Aerofone</span>
+                    </p>
+                </div>
+            </div>
+            <div class="border-t border-amber-500 pt-6 text-center">
+                <p class="text-amber-100">&copy; 2025 MHO Music Academy. <span data-i18n="footer-rights">Toate drepturile rezervate.</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { getApp, getApps, initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+        import { getAuth, onAuthStateChanged, signOut, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+        import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, serverTimestamp, onSnapshot, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+        import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js';
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAV0_Buy_KKD4TSe-1IpByCVoZFoRJQaNE",
+            authDomain: "mho-music-academy.firebaseapp.com",
+            projectId: "mho-music-academy",
+            storageBucket: "mho-music-academy.firebasestorage.app",
+            messagingSenderId: "705322739069",
+            appId: "1:705322739069:web:422b6fd0c7a08ab8921814",
+            measurementId: "G-CF5HDVT6MK"
+        };
+
+        // Initialize Firebase
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+        const teacherEmailAllowlist = [
+            'pavlik.pirau@mail.ru',
+            'nichitapalka@gmail.com',
+            'sarkovavita@gmail.com',
+            '0607elena1999@gmail.com',
+            'akkordion0404@gmail.com',
+            'pavelmanaf0@gmail.com',
+            'meradji.ser09@gmail.com',
+            'costas.christina95@gmail.com',
+            'sharkov.oleg@internet.ru',
+            'evelino4ka.069@gmail.com',
+            'stefankoalina9@gmail.com',
+            'leshnevskaya.05@mail.ru',
+        ];
+        const developerEmailAllowlist = ['samymihail2023@gmail.com'];
+
+        // DOM Elements
+        const profileForm = document.getElementById('profileForm');
+        const firstNameInput = document.getElementById('firstName');
+        const lastNameInput = document.getElementById('lastName');
+        const emailInput = document.getElementById('email');
+        const profilePictureInput = document.getElementById('profilePictureInput');
+        const profilePicturePreview = document.getElementById('profilePicturePreview');
+        const profilePicturePlaceholder = document.getElementById('profilePicturePlaceholder');
+        const uploadPictureBtn = document.getElementById('uploadPictureBtn');
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+        const saveProfileBtnText = document.getElementById('saveProfileBtnText');
+        const profileStatusMessage = document.getElementById('profileStatusMessage');
+        const onlineUsersList = document.getElementById('onlineUsersList');
+        const userName = document.getElementById('userName');
+        const mobileUserName = document.getElementById('mobileUserName');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const mobileLogoutBtn = document.getElementById('mobileLogoutBtn');
+        const studentExamStatusList = document.getElementById('studentExamStatusList');
+
+        let currentUser = null;
+        let userProfileUnsubscribe = null;
+        let onlineUsersUnsubscribe = null;
+        let presenceUnsubscribe = null;
+        let presenceHeartbeatInterval = null;
+        let presenceRefreshInterval = null;
+        let onlineRenderVersion = 0;
+        let currentUserProfile = null;
+        let onlinePresenceRows = [];
+        const onlineProfileCache = new Map();
+        let studentExamsUnsubscribe = null;
+        let studentRegistrationsUnsubscribe = null;
+        let studentAssignmentsUnsubscribe = null;
+        let studentExamRows = [];
+        let studentRegistrationRows = [];
+        let studentAssignmentRows = [];
+
+        function t(key, fallback) {
+            return window.i18n ? window.i18n.t(key) : fallback;
+        }
+
+        function tr(key, fallback, vars = {}) {
+            let value = t(key, fallback);
+            Object.entries(vars).forEach(([name, replacement]) => {
+                value = String(value).replaceAll(`{${name}}`, replacement);
+            });
+            return value;
+        }
+
+        function normalizeEmail(email) {
+            return String(email || '').trim().toLowerCase();
+        }
+
+        function profileHasAdminAccess(profile) {
+            const role = String(profile?.role || '').toLowerCase();
+            const roles = Array.isArray(profile?.roles) ? profile.roles.map((value) => String(value).toLowerCase()) : [];
+            return profile?.isAdmin === true || profile?.isTeacher === true || role === 'admin' || role === 'teacher' || roles.includes('admin') || roles.includes('teacher');
+        }
+
+        function isTeacherProfileEmail(email) {
+            const normalizedEmail = normalizeEmail(email);
+            return window.FirebaseShared?.isTeacherEmail?.(normalizedEmail) || teacherEmailAllowlist.includes(normalizedEmail);
+        }
+
+        function getOnlineUserRole(user) {
+            const email = normalizeEmail(user.profile?.email || user.email);
+            const roleProfile = user.profile || user;
+            if (developerEmailAllowlist.includes(email)) {
+                return {
+                    label: t('profile-role-developer-teacher', 'Profesor / Admin'),
+                    className: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+                };
+            }
+            if (isTeacherProfileEmail(email) || profileHasAdminAccess(roleProfile)) {
+                return {
+                    label: t('profile-role-teacher', 'Profesor'),
+                    className: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                };
+            }
+            return {
+                label: t('profile-role-student', 'Student'),
+                className: 'bg-sky-100 text-sky-800 border-sky-200',
+            };
+        }
+
+        function presenceMillis(value) {
+            if (!value) return 0;
+            if (typeof value.toMillis === 'function') return value.toMillis();
+            if (typeof value.toDate === 'function') return value.toDate().getTime();
+            const date = new Date(value);
+            return Number.isNaN(date.getTime()) ? 0 : date.getTime();
+        }
+
+        function isFreshPresence(user) {
+            if (user.isCurrentUser) return true;
+            if (user.online === false) return false;
+            const lastSeenMs = presenceMillis(user.lastSeen);
+            if (!lastSeenMs) return false;
+            return Date.now() - lastSeenMs < 2 * 60 * 1000;
+        }
+
+        function dedupeOnlineUsers(users) {
+            const byIdentity = new Map();
+            users.filter(isFreshPresence).forEach((user) => {
+                const key = normalizeEmail(user.email) || user.uid;
+                const existing = byIdentity.get(key);
+                if (!existing) {
+                    byIdentity.set(key, user);
+                    return;
+                }
+                const shouldReplace =
+                    (user.isCurrentUser && !existing.isCurrentUser) ||
+                    (!existing.photoURL && Boolean(user.photoURL)) ||
+                    (presenceMillis(user.lastSeen) > presenceMillis(existing.lastSeen));
+                if (shouldReplace) byIdentity.set(key, user);
+            });
+            return Array.from(byIdentity.values());
+        }
+
+        function sortOnlineUsers(users) {
+            return [...users].sort((a, b) => {
+                if (a.isCurrentUser && !b.isCurrentUser) return -1;
+                if (!a.isCurrentUser && b.isCurrentUser) return 1;
+                const aRole = getOnlineUserRole(a).label;
+                const bRole = getOnlineUserRole(b).label;
+                if (aRole !== bRole) return String(aRole).localeCompare(String(bRole), window.i18n?.getLanguage?.() === 'ru' ? 'ru' : 'ro');
+                return String(a.displayName || '').localeCompare(String(b.displayName || ''), window.i18n?.getLanguage?.() === 'ru' ? 'ru' : 'ro');
+            });
+        }
+
+        function presenceUserFromSnapshot(docSnapshot) {
+            const data = docSnapshot.data();
+            const cachedProfile = data.uid ? onlineProfileCache.get(data.uid) : null;
+            const profile = cachedProfile || null;
+            return {
+                uid: data.uid || docSnapshot.id,
+                displayName: profile?.name || [profile?.firstName, profile?.lastName].filter(Boolean).join(' ') || data.displayName || data.email?.split('@')[0] || window.i18n.t('unit-user'),
+                photoURL: profile?.photoURL || data.photoURL || null,
+                email: profile?.email || data.email,
+                lastSeen: data.lastSeen,
+                online: data.online,
+                role: data.role,
+                roles: data.roles,
+                isAdmin: data.isAdmin,
+                isTeacher: data.isTeacher,
+                profile,
+                isCurrentUser: (data.uid || docSnapshot.id) === currentUser?.uid,
+            };
+        }
+
+        async function hydrateOnlineProfiles(users, version) {
+            await Promise.all(users.map(async (user) => {
+                if (!user.uid || onlineProfileCache.has(user.uid)) return;
+                try {
+                    const profileSnapshot = await getDoc(doc(db, 'users', user.uid));
+                    if (profileSnapshot.exists()) onlineProfileCache.set(user.uid, profileSnapshot.data());
+                } catch (profileError) {
+                    console.warn('Could not load online user profile:', profileError);
+                }
+            }));
+            if (version !== onlineRenderVersion) return;
+            onlinePresenceRows = onlinePresenceRows.map((user) => {
+                const profile = user.uid ? onlineProfileCache.get(user.uid) : null;
+                return profile ? {
+                    ...user,
+                    displayName: profile.name || [profile.firstName, profile.lastName].filter(Boolean).join(' ') || user.displayName,
+                    photoURL: profile.photoURL || user.photoURL,
+                    email: profile.email || user.email,
+                    profile,
+                } : user;
+            });
+            renderOnlineUsers(sortOnlineUsers(dedupeOnlineUsers(onlinePresenceRows)));
+        }
+
+        function startPresenceHeartbeat() {
+            if (presenceHeartbeatInterval) clearInterval(presenceHeartbeatInterval);
+            presenceHeartbeatInterval = setInterval(() => {
+                if (!document.hidden) updatePresence(true).catch((error) => console.warn('Presence heartbeat failed:', error));
+            }, 15 * 1000);
+            if (presenceRefreshInterval) clearInterval(presenceRefreshInterval);
+            presenceRefreshInterval = setInterval(() => {
+                if (!document.hidden && onlineUsersList && onlinePresenceRows.length) {
+                    renderOnlineUsers(sortOnlineUsers(dedupeOnlineUsers(onlinePresenceRows)));
+                }
+            }, 30 * 1000);
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            profileStatusMessage.textContent = message;
+            profileStatusMessage.className = `mb-6 p-4 rounded-lg text-center font-medium ${
+                type === 'success' ? 'bg-green-100 text-green-700 border border-green-300' :
+                type === 'error' ? 'bg-red-100 text-red-700 border border-red-300' :
+                'bg-blue-100 text-blue-700 border border-blue-300'
+            }`;
+            profileStatusMessage.classList.remove('hidden');
+        }
+
+        // Hide status message
+        function hideStatus() {
+            profileStatusMessage.classList.add('hidden');
+        }
+
+        // Update online presence
+        async function updatePresence(isOnline) {
+            if (!currentUser) return;
+
+            const userPresenceRef = doc(db, 'presence', currentUser.uid);
+            const displayName = currentUser.displayName || currentUser.email.split('@')[0];
+            const photoURL = currentUserProfile?.photoURL || currentUser.photoURL || null;
+            const isTeacher = isTeacherProfileEmail(currentUser.email) || profileHasAdminAccess(currentUserProfile);
+            const isDeveloper = developerEmailAllowlist.includes(normalizeEmail(currentUser.email));
+            
+            if (isOnline) {
+                await setDoc(userPresenceRef, {
+                    uid: currentUser.uid,
+                    email: currentUser.email,
+                    displayName,
+                    photoURL,
+                    role: isDeveloper ? 'admin' : (isTeacher ? 'teacher' : 'student'),
+                    roles: isDeveloper ? ['admin', 'teacher'] : (isTeacher ? ['teacher'] : ['student']),
+                    isAdmin: isDeveloper || currentUserProfile?.isAdmin === true,
+                    isTeacher: isTeacher || currentUserProfile?.isTeacher === true,
+                    lastSeen: serverTimestamp(),
+                    online: true
+                }, { merge: true });
+            } else {
+                await setDoc(userPresenceRef, {
+                    online: false,
+                    lastSeen: serverTimestamp()
+                }, { merge: true });
+            }
+        }
+
+        // Load user profile
+        async function loadUserProfile() {
+            if (!currentUser) return;
+
+            try {
+                // Load from Firestore
+                const userDocRef = doc(db, 'users', currentUser.uid);
+                const userDoc = await getDoc(userDocRef);
+
+                if (userDoc.exists()) {
+                    const userData = userDoc.data();
+                    currentUserProfile = userData;
+                    firstNameInput.value = userData.firstName || '';
+                    lastNameInput.value = userData.lastName || userData.name || '';
+                } else {
+                    currentUserProfile = null;
+                    // If no Firestore doc, try to extract from displayName
+                    const displayName = currentUser.displayName || '';
+                    const nameParts = displayName.split(' ');
+                    firstNameInput.value = nameParts[0] || '';
+                    lastNameInput.value = nameParts.slice(1).join(' ') || '';
+                }
+
+                if (isTeacherProfileEmail(currentUser.email) && !profileHasAdminAccess(currentUserProfile)) {
+                    currentUserProfile = {
+                        ...(currentUserProfile || {}),
+                        email: currentUser.email,
+                        role: 'teacher',
+                        roles: ['teacher'],
+                        isTeacher: true,
+                    };
+                    await setDoc(userDocRef, {
+                        role: 'teacher',
+                        roles: ['teacher'],
+                        isTeacher: true,
+                        email: currentUser.email,
+                        updatedAt: serverTimestamp(),
+                    }, { merge: true });
+                }
+
+                emailInput.value = currentUser.email || '';
+
+                // Load profile picture. Prefer Firestore profile photo because the online list and sidebar use it too.
+                const profilePhotoURL = currentUserProfile?.photoURL || currentUser.photoURL || '';
+                if (profilePhotoURL) {
+                    profilePicturePreview.src = profilePhotoURL;
+                    profilePicturePreview.classList.remove('hidden');
+                    profilePicturePlaceholder.classList.add('hidden');
+                } else {
+                    profilePicturePreview.classList.add('hidden');
+                    profilePicturePlaceholder.classList.remove('hidden');
+                }
+
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                showStatus(window.i18n.t('error-load-profile'), 'error');
+            }
+        }
+
+        // Upload profile picture
+        uploadPictureBtn.addEventListener('click', () => {
+            profilePictureInput.click();
+        });
+
+        profilePictureInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Validate file
+            if (!file.type.startsWith('image/')) {
+                showStatus(window.i18n.t('error-invalid-image'), 'error');
+                return;
+            }
+
+            if (file.size > 50 * 1024 * 1024) {
+                showStatus(window.i18n.t('error-image-too-large'), 'error');
+                return;
+            }
+
+            try {
+                showStatus(window.i18n.t('status-uploading-pic'), 'info');
+                saveProfileBtn.disabled = true;
+
+                // Delete old profile picture if exists
+                if (currentUser.photoURL && currentUser.photoURL.includes('firebasestorage.googleapis.com')) {
+                    try {
+                        const oldPath = extractStoragePathFromURL(currentUser.photoURL);
+                        if (oldPath) {
+                            const oldRef = ref(storage, oldPath);
+                            await deleteObject(oldRef);
+                        }
+                    } catch (deleteError) {
+                        console.warn('Could not delete old picture:', deleteError);
+                    }
+                }
+
+                // Upload new picture
+                const timestamp = Date.now();
+                const fileName = `profile_${currentUser.uid}_${timestamp}.${file.name.split('.').pop()}`;
+                const storageRef = ref(storage, `profiles/${currentUser.uid}/${fileName}`);
+
+                await uploadBytes(storageRef, file);
+                const downloadURL = await getDownloadURL(storageRef);
+
+                // Update Firebase Auth profile
+                await updateProfile(currentUser, {
+                    photoURL: downloadURL
+                });
+
+                // Update preview
+                profilePicturePreview.src = downloadURL;
+                profilePicturePreview.classList.remove('hidden');
+                profilePicturePlaceholder.classList.add('hidden');
+
+                // Update Firestore
+                const userDocRef = doc(db, 'users', currentUser.uid);
+                await setDoc(userDocRef, {
+                    photoURL: downloadURL,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                showStatus(window.i18n.t('status-pic-updated'), 'success');
+                setTimeout(() => hideStatus(), 3000);
+
+            } catch (error) {
+                console.error('Error uploading picture:', error);
+                showStatus(`${window.i18n.t('error-upload-pic')}${error.message}`, 'error');
+            } finally {
+                saveProfileBtn.disabled = false;
+                profilePictureInput.value = '';
+            }
+        });
+
+        // Save profile form
+        profileForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideStatus();
+
+            const firstName = firstNameInput.value.trim();
+            const lastName = lastNameInput.value.trim();
+
+            if (!firstName) {
+                showStatus(window.i18n.t('error-fill-first-name'), 'error');
+                return;
+            }
+
+            if (!lastName) {
+                showStatus(window.i18n.t('error-fill-last-name'), 'error');
+                return;
+            }
+
+            try {
+                saveProfileBtn.disabled = true;
+                saveProfileBtnText.textContent = window.i18n.t('status-saving');
+
+                // Create display name
+                const displayName = `${firstName} ${lastName}`.trim();
+
+                // Update Firebase Auth display name
+                await updateProfile(currentUser, {
+                    displayName: displayName
+                });
+
+                // Update Firestore
+                const userDocRef = doc(db, 'users', currentUser.uid);
+                await setDoc(userDocRef, {
+                    uid: currentUser.uid,
+                    firstName: firstName,
+                    lastName: lastName,
+                    name: displayName,
+                    email: currentUser.email,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                // Update presence
+                await updatePresence(true);
+
+                // Update navigation
+                if (userName) userName.textContent = `👤 ${displayName}`;
+                if (mobileUserName) mobileUserName.textContent = `👤 ${displayName}`;
+
+                showStatus(window.i18n.t('status-profile-updated'), 'success');
+                setTimeout(() => hideStatus(), 3000);
+
+            } catch (error) {
+                console.error('Error saving profile:', error);
+                showStatus(`${window.i18n.t('error-save-profile')}${error.message}`, 'error');
+            } finally {
+                saveProfileBtn.disabled = false;
+                saveProfileBtnText.textContent = window.i18n.t('btn-save-changes');
+            }
+        });
+
+        // Load online users
+        function loadOnlineUsers() {
+            // Unsubscribe from previous listener
+            if (onlineUsersUnsubscribe) {
+                onlineUsersUnsubscribe();
+            }
+
+            // Query for online users
+            const onlineUsersQuery = query(
+                collection(db, 'presence'),
+                where('online', '==', true)
+            );
+
+            onlineUsersUnsubscribe = onSnapshot(onlineUsersQuery, async (snapshot) => {
+                const version = ++onlineRenderVersion;
+                onlinePresenceRows = snapshot.docs.map(presenceUserFromSnapshot);
+                renderOnlineUsers(sortOnlineUsers(dedupeOnlineUsers(onlinePresenceRows)));
+                hydrateOnlineProfiles(onlinePresenceRows, version);
+            }, (error) => {
+                console.error('Error loading online users:', error);
+                onlineUsersList.innerHTML = `<div class="text-center text-red-500 py-4 text-sm">${window.i18n.t('error-load-online-users')}</div>`;
+            });
+        }
+
+        // Render online users
+        function renderOnlineUsers(users) {
+            if (users.length === 0) {
+                onlineUsersList.innerHTML = `
+                    <div class="text-center text-gray-500 py-8">
+                        <p class="text-sm font-bold uppercase tracking-widest opacity-60" data-i18n="status-no-online-users">${window.i18n.t('status-no-online-users')}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const esc = (value) => window.SafeDOM.escapeHTML(value);
+            const safeLink = (value) => window.SafeDOM.safeURL(value);
+
+            onlineUsersList.innerHTML = users.map(user => {
+                const role = getOnlineUserRole(user);
+                return `
+                <div class="flex items-center space-x-4 p-3 rounded-2xl hover:bg-white/50 transition-all border border-transparent hover:border-white/40">
+                    <div class="relative">
+                        ${safeLink(user.photoURL) ? 
+                            `<img src="${safeLink(user.photoURL)}" alt="${esc(user.displayName)}" class="w-12 h-12 rounded-2xl object-cover shadow-md">` :
+                            `<div class="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center text-xl shadow-md">👤</div>`
+                        }
+                        <span class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <p class="text-base font-black text-gray-800 truncate">${esc(user.displayName)}</p>
+                            ${user.isCurrentUser ? `<span class="text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-full bg-white/50 text-gray-700 border border-white/60">${esc(t('profile-role-you', 'Tu'))}</span>` : ''}
+                        </div>
+                        <p class="text-xs text-gray-500 font-bold truncate opacity-60">${esc(user.email || '')}</p>
+                        <span class="inline-flex mt-2 px-3 py-1 rounded-full border text-[11px] font-black uppercase tracking-wide ${role.className}">${esc(role.label)}</span>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        function formatExamDate(timestamp) {
+            try {
+                const date = timestamp?.toDate ? timestamp.toDate() : new Date(timestamp || 0);
+                if (Number.isNaN(date.getTime())) return '-';
+                return date.toLocaleDateString(window.i18n?.getLanguage?.() === 'ru' ? 'ru-RU' : 'ro-RO', { year: 'numeric', month: 'short', day: 'numeric' });
+            } catch (error) {
+                return '-';
+            }
+        }
+
+        function deadlineEndDate(deadline, extensionDays = 0) {
+            if (!deadline) return null;
+            const date = new Date(`${deadline}T23:59:59`);
+            if (Number.isNaN(date.getTime())) return null;
+            date.setDate(date.getDate() + Number(extensionDays || 0));
+            return date;
+        }
+
+        function formatDeadlineDate(date) {
+            if (!date) return '';
+            return date.toLocaleDateString(window.i18n?.getLanguage?.() === 'ru' ? 'ru-RU' : 'ro-RO', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        function deadlineState(assignments = []) {
+            const dates = assignments
+                .map((item) => deadlineEndDate(item.deadline, item.extensionDays))
+                .filter(Boolean)
+                .sort((a, b) => b - a);
+            if (!dates.length) return { hasDeadline: false, expired: false, text: '' };
+            const deadline = dates[0];
+            const now = new Date();
+            const diffMs = deadline - now;
+            const daysLeft = Math.ceil(diffMs / (24 * 60 * 60 * 1000));
+            if (diffMs < 0) {
+                return {
+                    hasDeadline: true,
+                    expired: true,
+                    text: tr('profile-deadline-expired', `Termen expirat pe ${formatDeadlineDate(deadline)}`, { date: formatDeadlineDate(deadline) }),
+                };
+            }
+            const count = Math.max(0, daysLeft);
+            return {
+                hasDeadline: true,
+                expired: false,
+                text: count === 0
+                    ? tr('profile-deadline-today', `Termen astazi (${formatDeadlineDate(deadline)})`, { date: formatDeadlineDate(deadline) })
+                    : tr('profile-deadline-days-left', `Mai ai ${count} zile pana la termen (${formatDeadlineDate(deadline)})`, { count, date: formatDeadlineDate(deadline) }),
+            };
+        }
+
+        function normalizeText(value) {
+            return String(value || '').trim().toLowerCase();
+        }
+
+        function examIsTheory(exam) {
+            return exam.submissionType === 'theory' || String(exam.instrumentSlug || '').includes('teorie') || normalizeText(exam.instrument) === 'teorie';
+        }
+
+        function courseLabel(course) {
+            return window.MHO_EXAM_HELPERS?.courseLabel(course) || course || 'Curs';
+        }
+
+        function inferInstrumentSlug(registration) {
+            if (registration.instrumentSlug) return registration.instrumentSlug;
+            const course = registration.courseType || registration.course || '';
+            const instrumentName = normalizeText(registration.instrument || registration.voice || registration.selectedInstrument || '');
+            if (!course || !instrumentName) return '';
+            const items = window.MHO_EXAM_HELPERS?.instrumentsForCourse?.(course) || [];
+            const match = items.find((item) => normalizeText(item.instrument) === instrumentName || normalizeText(item.slug) === instrumentName);
+            return match?.slug || '';
+        }
+
+        function groupMatchesRequirement(requirementGroup, examGroup) {
+            const required = normalizeText(requirementGroup);
+            const submitted = normalizeText(examGroup);
+            if (!required || !submitted) return false;
+            return submitted.includes(required) || required.includes(submitted);
+        }
+
+        function examMatchesRequirement(exam, requirement, requireGroupMatch = false) {
+            const sameCourse = normalizeText(exam.course || exam.courseType) === normalizeText(requirement.course);
+            if (!sameCourse) return false;
+            const sameType = requirement.type === 'theory' ? examIsTheory(exam) : !examIsTheory(exam);
+            if (!sameType) return false;
+            if (requirement.type === 'practice' && requirement.instrumentSlug) {
+                const sameInstrument = normalizeText(exam.instrumentSlug) === normalizeText(requirement.instrumentSlug);
+                if (!sameInstrument) return false;
+            }
+            if (!requireGroupMatch) return true;
+            const examGroup = exam.session || exam.group || '';
+            return groupMatchesRequirement(requirement.group, examGroup);
+        }
+
+        function assignmentsForRequirement(requirement, assignments) {
+            if (requirement.type !== 'practice') return [];
+            return assignments.filter((item) => {
+                const sameCourse = normalizeText(item.course) === normalizeText(requirement.course);
+                const sameInstrument = normalizeText(item.instrumentSlug) === normalizeText(requirement.instrumentSlug);
+                const sameSession = groupMatchesRequirement(requirement.group, item.session || '');
+                return sameCourse && sameInstrument && sameSession;
+            });
+        }
+
+        function buildExamRequirements(registrations, exams, assignments = []) {
+            const registrationMap = new Map();
+            registrations.forEach((registration) => {
+                const course = registration.courseType || registration.course || '';
+                if (!course) return;
+                const group = registration.studentGroup || registration.group || '';
+                const instrumentSlug = inferInstrumentSlug(registration);
+                const instrument = registration.instrument || registration.voice || '';
+                const key = `${course}|${group}|${instrumentSlug}`;
+                if (!registrationMap.has(key)) registrationMap.set(key, { course, group, instrumentSlug, instrument, registration });
+            });
+
+            const requirements = [];
+            registrationMap.forEach(({ course, group, instrumentSlug, instrument }) => {
+                const base = {
+                    course,
+                    courseLabel: courseLabel(course),
+                    group,
+                    instrumentSlug,
+                    instrument,
+                };
+                requirements.push({
+                    ...base,
+                    type: 'theory',
+                    title: `${t('download-exam-title', 'Examen de teorie')} - ${courseLabel(course)}`,
+                    actionHref: `exam/teorie-${String(course).toLowerCase()}.html`,
+                });
+                requirements.push({
+                    ...base,
+                    type: 'practice',
+                    title: `${t('admin-exams-performance', 'Interpretare')} - ${instrument || courseLabel(course)}`,
+                    actionHref: 'exam.html',
+                });
+            });
+
+            return requirements.map((requirement) => {
+                const matching = exams.find((exam) => examMatchesRequirement(exam, requirement, true)) ||
+                    exams.find((exam) => examMatchesRequirement(exam, requirement, false));
+                const matchingAssignments = assignmentsForRequirement(requirement, assignments);
+                const deadline = deadlineState(matchingAssignments);
+                return {
+                    ...requirement,
+                    exam: matching || null,
+                    assignments: matchingAssignments,
+                    deadline,
+                    status: !matching ? 'missing' : (matching.reviewed === true || matching.status === 'reviewed' ? 'reviewed' : 'submitted'),
+                };
+            });
+        }
+
+        function renderStudentExamStatuses(exams, registrations = []) {
+            const esc = (value) => window.SafeDOM.escapeHTML(value);
+            if (!studentExamStatusList) return;
+            const requirements = buildExamRequirements(registrations, exams, studentAssignmentRows);
+            const requirementKeys = new Set(requirements.map((item) => {
+                const exam = item.exam;
+                return exam ? exam.id : `${item.course}|${item.group}|${item.type}`;
+            }));
+            const extraExams = exams.filter((exam) => !requirementKeys.has(exam.id));
+            const totalRequired = requirements.length;
+            const doneRequired = requirements.filter((item) => item.status === 'submitted' || item.status === 'reviewed').length;
+            const reviewedRequired = requirements.filter((item) => item.status === 'reviewed').length;
+
+            if (!requirements.length && !extraExams.length) {
+                studentExamStatusList.innerHTML = `<div class="text-center text-gray-500 py-8 font-bold">${t('profile-no-exams', 'Nu avem inca inscrieri sau examene legate de contul tau.')}</div>`;
+                return;
+            }
+
+            const summary = totalRequired ? `
+                <div class="profile-required-summary md:col-span-2 lg:col-span-3">
+                    <span class="profile-required-pill">${tr('profile-required-count', `Examene necesare: ${totalRequired}`, { count: totalRequired })}</span>
+                    <span class="profile-required-pill">${tr('profile-submitted-count', `Trimise: ${doneRequired}`, { count: doneRequired })}</span>
+                    <span class="profile-required-pill">${tr('profile-reviewed-count', `Controlate: ${reviewedRequired}`, { count: reviewedRequired })}</span>
+                </div>
+            ` : '';
+
+            const requiredMarkup = requirements.map((item) => {
+                const exam = item.exam || {};
+                const isMissing = item.status === 'missing';
+                const reviewed = item.status === 'reviewed';
+                const submitted = item.status === 'submitted';
+                const badgeClass = reviewed ? 'bg-green-100 text-green-800' : submitted ? 'bg-blue-100 text-blue-800' : 'bg-yellow-100 text-yellow-800';
+                const expired = isMissing && item.deadline?.expired;
+                const badgeText = reviewed ? t('profile-status-reviewed', 'Controlat') : submitted ? t('profile-status-pending', 'In asteptare') : expired ? t('profile-status-expired', 'Termen expirat') : t('profile-status-missing', 'De dat');
+                const grade = exam.grade ? esc(exam.grade) : (isMissing ? '-' : t('profile-no-grade', 'Fara nota'));
+                const note = exam.teacherNote ? esc(exam.teacherNote) : (expired ? t('profile-expired-note', 'Termenul pentru acest examen a expirat.') : isMissing ? t('profile-must-submit', 'Trebuie trimis examenul.') : t('profile-no-comment', 'Fara comentariu'));
+                const meta = [item.courseLabel, item.type === 'theory' ? t('common-theory', 'Teorie') : t('common-practice', 'Interpretare'), item.group].filter(Boolean).join(' / ');
+                const deadlineMarkup = item.deadline?.hasDeadline ? `<p class="text-sm text-gray-700 font-black mt-2">${esc(item.deadline.text)}</p>` : '';
+                return `
+                    <div class="profile-exam-card ${reviewed ? 'is-required-reviewed' : submitted ? 'is-required-submitted' : 'is-required-missing'}">
+                        <div class="profile-exam-head">
+                            <div class="min-w-0">
+                                <p class="text-xs uppercase tracking-[0.18em] font-black text-blue-700">${esc(meta || t('nav-exam', 'Examen'))}</p>
+                                <h3 class="profile-exam-title text-lg font-black text-gray-900 mt-1 leading-tight">${esc(item.title)}</h3>
+                                <p class="text-sm text-gray-600 font-bold mt-1">${isMissing ? t('profile-status-not-submitted', 'Status: nu a fost trimis inca') : `${t('profile-sent', 'Trimis')}: ${esc(formatExamDate(exam.timestamp || exam.createdAt))}`}</p>
+                                ${deadlineMarkup}
+                            </div>
+                            <span class="profile-exam-badge ${badgeClass}">${badgeText}</span>
+                        </div>
+                        <div class="profile-exam-grid">
+                            <div class="profile-exam-info">
+                                <p class="text-xs uppercase tracking-widest text-gray-500 font-black">${t('profile-grade', 'Nota')}</p>
+                                <p class="text-lg font-black text-gray-900">${grade}</p>
+                            </div>
+                            <div class="profile-exam-info">
+                                <p class="text-xs uppercase tracking-widest text-gray-500 font-black">${t('profile-teacher-comment', 'Comentariu profesor')}</p>
+                                <p class="text-sm font-bold text-gray-800">${note}</p>
+                            </div>
+                        </div>
+                        ${isMissing && !expired ? `<a class="profile-exam-action" href="${esc(item.actionHref)}">${t('profile-go-exam', 'Mergi la examen')}</a>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            const extraMarkup = extraExams.map((exam) => {
+                const reviewed = exam.reviewed === true || exam.status === 'reviewed';
+                const badgeClass = reviewed ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800';
+                const badgeText = reviewed ? t('profile-status-reviewed', 'Controlat') : t('profile-status-pending', 'In asteptare');
+                const grade = exam.grade ? esc(exam.grade) : t('profile-no-grade', 'Fara nota');
+                const note = exam.teacherNote ? esc(exam.teacherNote) : t('profile-no-comment', 'Fara comentariu');
+                const meta = [exam.courseLabel || exam.course, exam.instrument, exam.session || exam.group].filter(Boolean).join(' / ');
+                return `
+                    <div class="profile-exam-card ${reviewed ? 'is-required-reviewed' : 'is-required-submitted'}">
+                        <div class="profile-exam-head">
+                            <div class="min-w-0">
+                                <p class="text-xs uppercase tracking-[0.18em] font-black text-blue-700">${esc(meta || t('nav-exam', 'Examen'))}</p>
+                                <h3 class="profile-exam-title text-lg font-black text-gray-900 mt-1 leading-tight">${esc(exam.examTitle || exam.title || t('profile-submitted-exam', 'Examen trimis'))}</h3>
+                                <p class="text-sm text-gray-600 font-bold mt-1">${t('profile-sent', 'Trimis')}: ${esc(formatExamDate(exam.timestamp || exam.createdAt))}</p>
+                            </div>
+                            <span class="profile-exam-badge ${badgeClass}">${badgeText}</span>
+                        </div>
+                        <div class="profile-exam-grid">
+                            <div class="profile-exam-info">
+                                <p class="text-xs uppercase tracking-widest text-gray-500 font-black">${t('profile-grade', 'Nota')}</p>
+                                <p class="text-lg font-black text-gray-900">${grade}</p>
+                            </div>
+                            <div class="profile-exam-info">
+                                <p class="text-xs uppercase tracking-widest text-gray-500 font-black">${t('profile-teacher-comment', 'Comentariu profesor')}</p>
+                                <p class="text-sm font-bold text-gray-800">${note}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            studentExamStatusList.innerHTML = summary + requiredMarkup + extraMarkup;
+        }
+
+        function loadStudentExamStatuses() {
+            if (!currentUser || !studentExamStatusList) return;
+            if (studentExamsUnsubscribe) studentExamsUnsubscribe();
+            const examsQuery = query(collection(db, 'exams'), where('userId', '==', currentUser.uid));
+            studentExamsUnsubscribe = onSnapshot(examsQuery, (snapshot) => {
+                const rows = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+                rows.sort((a, b) => {
+                    const aDate = a.timestamp?.toDate ? a.timestamp.toDate() : new Date(a.timestamp || a.createdAt || 0);
+                    const bDate = b.timestamp?.toDate ? b.timestamp.toDate() : new Date(b.timestamp || b.createdAt || 0);
+                    return bDate - aDate;
+                });
+                studentExamRows = rows;
+                renderStudentExamStatuses(studentExamRows, studentRegistrationRows);
+            }, (error) => {
+                console.error('Error loading student exams:', error);
+                studentExamStatusList.innerHTML = `<div class="text-center text-red-600 py-8 font-bold">${t('profile-load-status-error', 'Nu am putut incarca statusul examenelor.')}</div>`;
+            });
+        }
+
+        function loadStudentCourseRegistrations() {
+            if (!currentUser || !studentExamStatusList) return;
+            if (studentRegistrationsUnsubscribe) studentRegistrationsUnsubscribe();
+            const registrationsQuery = query(collection(db, 'registrations'), where('userId', '==', currentUser.uid));
+            studentRegistrationsUnsubscribe = onSnapshot(registrationsQuery, (snapshot) => {
+                studentRegistrationRows = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+                renderStudentExamStatuses(studentExamRows, studentRegistrationRows);
+            }, (error) => {
+                console.error('Error loading student registrations:', error);
+                renderStudentExamStatuses(studentExamRows, studentRegistrationRows);
+            });
+        }
+
+        function loadStudentAssignments() {
+            if (!studentExamStatusList) return;
+            if (studentAssignmentsUnsubscribe) studentAssignmentsUnsubscribe();
+            studentAssignmentsUnsubscribe = onSnapshot(query(collection(db, 'examAssignments')), (snapshot) => {
+                studentAssignmentRows = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+                renderStudentExamStatuses(studentExamRows, studentRegistrationRows);
+            }, (error) => {
+                console.error('Error loading exam assignments:', error);
+                studentAssignmentRows = [];
+                renderStudentExamStatuses(studentExamRows, studentRegistrationRows);
+            });
+        }
+
+        window.addEventListener('mho:language-change', () => {
+            renderStudentExamStatuses(studentExamRows, studentRegistrationRows);
+        });
+
+        // Helper function to extract storage path from URL
+        function extractStoragePathFromURL(url) {
+            if (!url || !url.includes('firebasestorage.googleapis.com')) {
+                return null;
+            }
+            try {
+                const urlObj = new URL(url);
+                const pathMatch = urlObj.pathname.match(/\/o\/(.+)/);
+                if (pathMatch) {
+                    let storagePath = decodeURIComponent(pathMatch[1]);
+                    storagePath = storagePath.split('?')[0];
+                    return storagePath;
+                }
+            } catch (urlError) {
+                console.warn('Could not parse storage URL:', urlError);
+            }
+            return null;
+        }
+
+        // Handle authentication state
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                // Not authenticated, redirect to login
+                window.location.href = 'login.html';
+                return;
+            }
+
+            currentUser = user;
+
+            // Update navigation
+            const displayName = user.displayName || user.email.split('@')[0];
+            if (userName) userName.textContent = `👤 ${displayName}`;
+            if (mobileUserName) mobileUserName.textContent = `👤 ${displayName}`;
+
+            // Load profile
+            await loadUserProfile();
+
+            // Set online presence
+            await updatePresence(true);
+            startPresenceHeartbeat();
+
+            // Load online users
+            loadOnlineUsers();
+
+            // Load student exam status
+            loadStudentExamStatuses();
+            loadStudentCourseRegistrations();
+            loadStudentAssignments();
+
+            // Update presence on page visibility change
+            document.addEventListener('visibilitychange', async () => {
+                if (!document.hidden) {
+                    await updatePresence(true);
+                }
+            });
+
+            // Update presence before page unload
+            window.addEventListener('pagehide', () => {
+                updatePresence(false).catch(() => {});
+            });
+        });
+
+        // Logout functionality
+        async function handleLogout() {
+            try {
+                // Set offline before logout
+                if (currentUser) {
+                    await updatePresence(false);
+                }
+                if (studentExamsUnsubscribe) studentExamsUnsubscribe();
+                if (studentRegistrationsUnsubscribe) studentRegistrationsUnsubscribe();
+                if (studentAssignmentsUnsubscribe) studentAssignmentsUnsubscribe();
+                if (onlineUsersUnsubscribe) onlineUsersUnsubscribe();
+                if (presenceHeartbeatInterval) clearInterval(presenceHeartbeatInterval);
+                if (presenceRefreshInterval) clearInterval(presenceRefreshInterval);
+                await signOut(auth);
+                window.location.href = 'index.html';
+            } catch (error) {
+                console.error('Logout error:', error);
+                alert(window.i18n.t('error-logout'));
+            }
+        }
+
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', handleLogout);
+        }
+        if (mobileLogoutBtn) {
+            mobileLogoutBtn.addEventListener('click', handleLogout);
+        }
+
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        if (mobileMenuBtn) {
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+    </script>
+    <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
+    <script src="posthog-analytics.js?v=20260530-posthog"></script>
+    <script src="mobile-menu.js?v=20260616-home-redirect"></script>
+    <script src="public-auth.js?v=20260602-teacher-allowlist"></script>
+</body>
+</html>

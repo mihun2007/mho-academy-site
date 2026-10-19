@@ -1,0 +1,622 @@
+// Global navigation: desktop sidebar + compact drawer on small screens.
+(() => {
+  if (window.__mhoNavigationInitialized) return;
+  window.__mhoNavigationInitialized = true;
+
+  const getT = () => (window.i18n ? window.i18n.t : (key) => key);
+  const lang = () => (window.i18n?.getLanguage?.() === 'ru' ? 'ru' : 'ro');
+  const rootPrefix = window.location.pathname.includes('/exam/') ? '../' : '';
+  const pageName = window.location.pathname.split('/').pop() || 'index.html';
+  const currentSection = (() => {
+    if (pageName.startsWith('admin')) return 'admin.html';
+    if (pageName.startsWith('materiale')) return 'materiale.html';
+    if (pageName.startsWith('exam') || window.location.pathname.includes('/exam/')) return 'exam.html';
+    return pageName;
+  })();
+
+  const withRoot = (href) => `${rootPrefix}${href}`;
+  const label = (key, fallbackRo, fallbackRu = fallbackRo) => {
+    const translated = getT()(key);
+    return translated === key ? (lang() === 'ru' ? fallbackRu : fallbackRo) : translated;
+  };
+  let navigationUser = null;
+
+  const getLinks = () => [
+    { href: 'dashboard.html', label: label('nav-dashboard', 'Dashboard', 'Панель'), mark: 'D', authOnly: true },
+    { href: 'index.html', label: label('nav-home', 'Acasa', 'Главная'), mark: 'A', guestOnly: true },
+    { href: 'noutati.html', label: label('nav-news', 'Noutati', 'Новости'), mark: 'N' },
+    { href: 'register.html', label: label('nav-register', 'Inregistrare', 'Регистрация'), mark: 'I' },
+    { href: 'materiale.html', label: label('nav-materials', 'Materiale', 'Материалы'), mark: 'M' },
+    { href: 'exam.html', label: label('nav-exam', 'Examen', 'Экзамен'), mark: 'E' },
+    { href: 'galerie.html', label: label('nav-gallery', 'Galerie', 'Галерея'), mark: 'G' },
+    { href: 'admin.html', label: label('nav-admin', 'Admin', 'Админ'), mark: 'Ad', admin: true },
+  ];
+
+  function isActive(link) {
+    return currentSection === link.href;
+  }
+
+  function avatarText(user) {
+    const source = user?.displayName || user?.email || 'MHO';
+    return source.trim().slice(0, 1).toUpperCase();
+  }
+
+  function shortUserName(user) {
+    if (!user) return label('nav-login', 'Autentificare', 'Войти');
+    return user.displayName || user.email?.split('@')[0] || 'Profil';
+  }
+
+  function isPublicHomePage() {
+    const normalizedPath = window.location.pathname.replace(/\/+$/, '');
+    return normalizedPath === '' ||
+      normalizedPath.endsWith('/index.html') ||
+      normalizedPath === rootPrefix.replace(/\/+$/, '');
+  }
+
+  function redirectHomeForLoggedUser(user) {
+    if (!user || !isPublicHomePage()) return false;
+    const target = withRoot('dashboard.html');
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (current.includes('dashboard.html')) return false;
+    window.location.replace(target);
+    return true;
+  }
+
+  const style = document.createElement('style');
+  style.textContent = `
+    body.mho-sidebar-enabled {
+      padding-left: 18.5rem !important;
+    }
+    body.mho-sidebar-enabled > nav:not(.mho-sidebar):not(.global-menu-drawer),
+    body.mho-sidebar-enabled nav.public-glass-nav,
+    body.mho-sidebar-enabled nav.glass-nav {
+      display: none !important;
+    }
+    .mho-sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 70;
+      width: 18.5rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: linear-gradient(180deg, rgba(0,29,57,.84), rgba(10,65,116,.74));
+      border-right: 1px solid rgba(255,255,255,.22);
+      box-shadow: 18px 0 60px rgba(0,29,57,.24);
+      backdrop-filter: blur(28px) saturate(1.25);
+      -webkit-backdrop-filter: blur(28px) saturate(1.25);
+    }
+    .mho-sidebar-brand {
+      display: grid;
+      grid-template-columns: 2.8rem 1fr;
+      gap: .8rem;
+      align-items: center;
+      min-height: 4rem;
+      padding: .7rem .65rem .95rem;
+      color: #f4fbff;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,.16);
+    }
+    .mho-sidebar-logo {
+      width: 2.8rem;
+      height: 2.8rem;
+      border-radius: 1rem;
+      display: inline-grid;
+      place-items: center;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.25);
+      font-weight: 950;
+      color: #fff;
+    }
+    .mho-sidebar-brand strong {
+      display: block;
+      color: #fff;
+      font-size: 1.05rem;
+      line-height: 1.15;
+      font-weight: 950;
+    }
+    .mho-sidebar-brand span:last-child {
+      display: block;
+      margin-top: .15rem;
+      color: rgba(232,246,255,.72);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .mho-sidebar-links {
+      display: grid;
+      gap: .45rem;
+      padding-top: .35rem;
+    }
+    .mho-sidebar-link {
+      display: grid;
+      grid-template-columns: 2.25rem 1fr;
+      align-items: center;
+      gap: .75rem;
+      min-height: 3.2rem;
+      padding: .55rem .72rem;
+      border-radius: 1rem;
+      color: rgba(244,251,255,.86);
+      text-decoration: none;
+      font-weight: 900;
+      border: 1px solid transparent;
+      transition: background .18s ease, transform .18s ease, border-color .18s ease;
+    }
+    .mho-sidebar-link:hover {
+      transform: translateX(2px);
+      background: rgba(189,216,233,.14);
+      border-color: rgba(255,255,255,.16);
+    }
+    .mho-sidebar-link.active {
+      color: #fff;
+      background: rgba(189,216,233,.22);
+      border-color: rgba(255,255,255,.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 12px 28px rgba(0,29,57,.2);
+    }
+    .mho-sidebar-link.hidden,
+    .global-menu-link.hidden {
+      display: none !important;
+    }
+    .mho-sidebar-mark {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: .85rem;
+      display: inline-grid;
+      place-items: center;
+      background: rgba(255,255,255,.13);
+      border: 1px solid rgba(255,255,255,.16);
+      font-size: .82rem;
+      font-weight: 950;
+    }
+    .mho-sidebar-bottom {
+      margin-top: auto;
+      display: grid;
+      gap: .75rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255,255,255,.16);
+    }
+    .mho-sidebar-profile {
+      display: grid;
+      grid-template-columns: 2.65rem 1fr;
+      gap: .75rem;
+      align-items: center;
+      padding: .72rem;
+      border-radius: 1.1rem;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.18);
+      color: #fff;
+      text-decoration: none;
+      min-width: 0;
+    }
+    .mho-sidebar-avatar {
+      width: 2.65rem;
+      height: 2.65rem;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
+      overflow: hidden;
+      color: #fff;
+      font-weight: 950;
+      background: linear-gradient(135deg, #7BBDE8, #0A4174);
+      border: 2px solid rgba(255,255,255,.58);
+    }
+    .mho-sidebar-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .mho-sidebar-user {
+      min-width: 0;
+    }
+    .mho-sidebar-user strong,
+    .mho-sidebar-user span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mho-sidebar-user strong {
+      color: #fff;
+      font-size: .95rem;
+      font-weight: 950;
+    }
+    .mho-sidebar-user span {
+      color: rgba(232,246,255,.7);
+      font-size: .78rem;
+      font-weight: 750;
+    }
+    .mho-sidebar-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: .55rem;
+      align-items: center;
+    }
+    .mho-sidebar-auth,
+    .mho-sidebar-logout,
+    .mho-sidebar-lang button {
+      min-height: 2.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.2);
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      font-weight: 900;
+      padding: .55rem .8rem;
+      text-decoration: none;
+    }
+    .mho-sidebar-logout {
+      display: none;
+      cursor: pointer;
+    }
+    .mho-sidebar-auth.is-hidden,
+    .mho-sidebar-profile.is-hidden {
+      display: none;
+    }
+    .mho-sidebar-logout.is-visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mho-sidebar-lang {
+      display: inline-flex;
+      gap: .35rem;
+    }
+    .mho-sidebar-lang button {
+      min-width: 2.45rem;
+      padding: .45rem .55rem;
+      cursor: pointer;
+    }
+    .mho-sidebar-lang button.active {
+      background: rgba(232,246,255,.9);
+      color: #0A4174;
+    }
+    @media (max-width: 1023px) {
+      body.mho-sidebar-enabled {
+        padding-left: 0 !important;
+      }
+      .mho-sidebar {
+        display: none;
+      }
+      body.mho-sidebar-enabled > nav:not(.mho-sidebar):not(.global-menu-drawer),
+      body.mho-sidebar-enabled nav.public-glass-nav,
+      body.mho-sidebar-enabled nav.glass-nav {
+        display: none !important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+  document.body.classList.add('mho-sidebar-enabled');
+
+  const sidebar = document.createElement('nav');
+  sidebar.className = 'mho-sidebar';
+  sidebar.setAttribute('aria-label', 'Navigare principala');
+  sidebar.innerHTML = `
+    <a class="mho-sidebar-brand" href="${withRoot('index.html')}">
+      <span class="mho-sidebar-logo">MHO</span>
+      <span>
+        <strong>MHO Music Academy</strong>
+        <span>Platforma cursuri</span>
+      </span>
+    </a>
+    <div class="mho-sidebar-links" id="mhoSidebarLinks"></div>
+    <div class="mho-sidebar-bottom">
+      <a class="mho-sidebar-profile is-hidden" id="mhoSidebarProfile" href="${withRoot('profile.html')}">
+        <span class="mho-sidebar-avatar" id="mhoSidebarAvatar">U</span>
+        <span class="mho-sidebar-user">
+          <strong id="mhoSidebarName">Profil</strong>
+          <span id="mhoSidebarEmail">Contul tau</span>
+        </span>
+      </a>
+      <div class="mho-sidebar-actions">
+        <a class="mho-sidebar-auth" id="mhoSidebarLogin" href="${withRoot('login.html')}">${label('nav-login', 'Autentificare', 'Войти')}</a>
+        <button class="mho-sidebar-logout" id="mhoSidebarLogout" type="button">${label('nav-logout', 'Deconectare', 'Выйти')}</button>
+        <span class="mho-sidebar-lang">
+          <button type="button" data-set-lang="ro">RO</button>
+          <button type="button" data-set-lang="ru">RU</button>
+        </span>
+      </div>
+    </div>
+  `;
+  document.body.prepend(sidebar);
+
+  const sidebarLinks = sidebar.querySelector('#mhoSidebarLinks');
+  const sidebarBrand = sidebar.querySelector('.mho-sidebar-brand');
+  const sidebarProfile = sidebar.querySelector('#mhoSidebarProfile');
+  const sidebarAvatar = sidebar.querySelector('#mhoSidebarAvatar');
+  const sidebarName = sidebar.querySelector('#mhoSidebarName');
+  const sidebarEmail = sidebar.querySelector('#mhoSidebarEmail');
+  const sidebarLogin = sidebar.querySelector('#mhoSidebarLogin');
+  const sidebarLogout = sidebar.querySelector('#mhoSidebarLogout');
+
+  function renderSidebarLinks() {
+    sidebarLinks.innerHTML = '';
+    getLinks().forEach((link) => {
+      if (link.authOnly && !navigationUser) return;
+      if (link.guestOnly && navigationUser) return;
+      const a = document.createElement('a');
+      a.href = withRoot(link.href);
+      a.className = `mho-sidebar-link${isActive(link) ? ' active' : ''}${link.admin ? ' hidden' : ''}`;
+      if (link.admin) a.dataset.adminLink = 'true';
+      a.innerHTML = `<span class="mho-sidebar-mark">${link.mark}</span><span>${link.label}</span>`;
+      sidebarLinks.appendChild(a);
+    });
+    sidebar.querySelectorAll('[data-set-lang]').forEach((button) => {
+      button.classList.toggle('active', button.dataset.setLang === lang());
+    });
+    sidebarLogin.textContent = label('nav-login', 'Autentificare', 'Войти');
+    sidebarLogout.textContent = label('nav-logout', 'Deconectare', 'Выйти');
+  }
+
+  renderSidebarLinks();
+
+  sidebar.addEventListener('click', (event) => {
+    const langButton = event.target.closest('[data-set-lang]');
+    if (!langButton) return;
+    window.i18n?.setLanguage?.(langButton.dataset.setLang);
+    renderSidebarLinks();
+    window.__updateMobileMenuLabels?.();
+  });
+
+  // Compact drawer for small screens.
+  const toggle = document.createElement('button');
+  toggle.className = 'global-menu-toggle';
+  toggle.setAttribute('aria-label', label('menu-toggle-label', 'Deschide meniul', 'Открыть меню'));
+  toggle.innerHTML = '<span class="line"></span><span class="line"></span><span class="line"></span>';
+
+  const drawer = document.createElement('nav');
+  drawer.className = 'global-menu-drawer';
+  drawer.setAttribute('aria-label', label('menu-drawer-label', 'Meniu', 'Меню'));
+  drawer.innerHTML = `
+    <div class="drawer-header">
+      <div class="drawer-logo"><span>MHO</span> Academy</div>
+      <div class="flex mt-4 gap-2 justify-center lang-switcher-mobile">
+        <button class="px-3 py-1 rounded text-sm font-bold bg-white/20 text-white" data-set-lang="ro">RO</button>
+        <button class="px-3 py-1 rounded text-sm font-bold bg-white/20 text-white" data-set-lang="ru">RU</button>
+      </div>
+    </div>
+    <div class="drawer-links" id="mhoDrawerLinks"></div>
+  `;
+  const drawerLinks = drawer.querySelector('#mhoDrawerLinks');
+
+  function renderDrawerLinks() {
+    toggle.setAttribute('aria-label', label('menu-toggle-label', 'Deschide meniul', 'Открыть меню'));
+    drawer.setAttribute('aria-label', label('menu-drawer-label', 'Meniu', 'Меню'));
+    drawerLinks.innerHTML = '';
+    getLinks().forEach((link) => {
+      if (link.authOnly && !navigationUser) return;
+      if (link.guestOnly && navigationUser) return;
+      const a = document.createElement('a');
+      a.href = withRoot(link.href);
+      a.className = `global-menu-link${isActive(link) ? ' active' : ''}${link.admin ? ' hidden' : ''}`;
+      if (link.admin) a.dataset.adminLink = 'true';
+      a.innerHTML = `<span style="margin-right: 12px; font-size: 1rem; font-weight: 900;">${link.mark}</span> ${link.label}`;
+      drawerLinks.appendChild(a);
+    });
+    const profile = document.createElement('a');
+    profile.href = withRoot('profile.html');
+    profile.className = `global-menu-link${currentSection === 'profile.html' ? ' active' : ''}`;
+    profile.innerHTML = `<span style="margin-right: 12px; font-size: 1rem; font-weight: 900;">P</span> ${label('nav-profile', 'Profil', 'Профиль')}`;
+    drawerLinks.appendChild(profile);
+  }
+
+  window.__updateMobileMenuLabels = () => {
+    renderSidebarLinks();
+    renderDrawerLinks();
+  };
+  renderDrawerLinks();
+
+  const overlay = document.createElement('div');
+  overlay.className = 'global-menu-overlay';
+  const open = () => {
+    toggle.classList.add('active');
+    drawer.classList.add('open');
+    overlay.classList.add('visible');
+    document.body.style.overflow = 'hidden';
+    document.body.style.touchAction = 'none';
+  };
+  const close = () => {
+    toggle.classList.remove('active');
+    drawer.classList.remove('open');
+    overlay.classList.remove('visible');
+    document.body.style.overflow = '';
+    document.body.style.touchAction = '';
+  };
+
+  toggle.addEventListener('click', (event) => {
+    event.stopPropagation();
+    drawer.classList.contains('open') ? close() : open();
+  });
+  drawer.addEventListener('click', (event) => {
+    const langButton = event.target.closest('[data-set-lang]');
+    if (langButton) {
+      window.i18n?.setLanguage?.(langButton.dataset.setLang);
+      window.__updateMobileMenuLabels?.();
+      return;
+    }
+    if (event.target.closest('a')) close();
+  });
+  overlay.addEventListener('click', close);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close();
+  });
+  document.body.appendChild(toggle);
+  document.body.appendChild(drawer);
+  document.body.appendChild(overlay);
+
+  window.addEventListener('mho:language-change', () => {
+    renderSidebarLinks();
+    renderDrawerLinks();
+  });
+
+  function updateSidebarProfile(user, profile = null) {
+    if (user) {
+      sidebarProfile.classList.remove('is-hidden');
+      sidebarLogin.classList.add('is-hidden');
+      sidebarLogout.classList.add('is-visible');
+      sidebarName.textContent = profile?.name || [profile?.firstName, profile?.lastName].filter(Boolean).join(' ') || shortUserName(user);
+      sidebarEmail.textContent = profile?.email || user.email || label('nav-profile', 'Profil', 'Профиль');
+      const photoURL = profile?.photoURL || user.photoURL || '';
+      if (photoURL) {
+        sidebarAvatar.innerHTML = `<img src="${photoURL}" alt="">`;
+      } else {
+        sidebarAvatar.textContent = avatarText(user);
+      }
+      return;
+    }
+
+    sidebarProfile.classList.add('is-hidden');
+    sidebarLogin.classList.remove('is-hidden');
+    sidebarLogout.classList.remove('is-visible');
+    sidebarAvatar.textContent = 'U';
+    sidebarName.textContent = 'Profil';
+    sidebarEmail.textContent = 'Contul tau';
+  }
+
+  function updateAuthUI(user) {
+    navigationUser = user || null;
+    if (sidebarBrand) sidebarBrand.href = withRoot(user ? 'dashboard.html' : 'index.html');
+    updateSidebarProfile(user, null);
+    renderSidebarLinks();
+    renderDrawerLinks();
+  }
+
+  async function createSharedFallback() {
+    const firebaseConfig = {
+      apiKey: 'AIzaSyAV0_Buy_KKD4TSe-1IpByCVoZFoRJQaNE',
+      authDomain: 'mho-music-academy.firebaseapp.com',
+      projectId: 'mho-music-academy',
+      storageBucket: 'mho-music-academy.firebasestorage.app',
+      messagingSenderId: '705322739069',
+      appId: '1:705322739069:web:422b6fd0c7a08ab8921814',
+      measurementId: 'G-CF5HDVT6MK',
+    };
+    const teacherEmailAllowlist = [
+      'pavlik.pirau@mail.ru',
+      'nichitapalka@gmail.com',
+      'sarkovavita@gmail.com',
+      '0607elena1999@gmail.com',
+      'akkordion0404@gmail.com',
+      'pavelmanaf0@gmail.com',
+      'meradji.ser09@gmail.com',
+      'costas.christina95@gmail.com',
+      'sharkov.oleg@internet.ru',
+      'evelino4ka.069@gmail.com',
+      'stefankoalina9@gmail.com',
+      'leshnevskaya.05@mail.ru',
+    ];
+    const isTeacherEmail = (email) => teacherEmailAllowlist.includes(String(email || '').trim().toLowerCase());
+    const [appModule, authModule, firestoreModule] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),
+    ]);
+    const app = appModule.getApps().length ? appModule.getApp() : appModule.initializeApp(firebaseConfig);
+    const auth = authModule.getAuth(app);
+    const db = firestoreModule.getFirestore(app);
+    const userHasAdminAccess = (profile, userEmail = '') => {
+      const email = profile?.email || userEmail;
+      if (isTeacherEmail(email)) return true;
+      if (!profile) return false;
+      const role = typeof profile.role === 'string' ? profile.role.toLowerCase() : '';
+      const roles = Array.isArray(profile.roles) ? profile.roles.map((value) => String(value).toLowerCase()) : [];
+      return profile.isAdmin === true || profile.isTeacher === true || role === 'admin' || role === 'teacher' || roles.includes('admin') || roles.includes('teacher');
+    };
+    const getUserProfile = async (uid) => {
+      const snapshot = await firestoreModule.getDoc(firestoreModule.doc(db, 'users', uid));
+      return snapshot.exists() ? snapshot.data() : null;
+    };
+    const updatePresence = async (isOnline, user = auth.currentUser) => {
+      if (!user) return;
+      const ref = firestoreModule.doc(db, 'presence', user.uid);
+      if (isOnline) {
+        await firestoreModule.setDoc(ref, {
+          uid: user.uid,
+          email: user.email || '',
+          displayName: user.displayName || user.email?.split('@')[0] || '',
+          photoURL: user.photoURL || null,
+          lastSeen: firestoreModule.serverTimestamp(),
+          online: true,
+        }, { merge: true });
+      } else {
+        await firestoreModule.updateDoc(ref, {
+          online: false,
+          lastSeen: firestoreModule.serverTimestamp(),
+        }).catch(() => {});
+      }
+    };
+    return {
+      auth,
+      onAuthStateChanged: authModule.onAuthStateChanged,
+      signOut: authModule.signOut,
+      getUserProfile,
+      updatePresence,
+      userHasAdminAccess,
+      isTeacherEmail,
+    };
+  }
+
+  async function refreshAdminLinks(user, shared) {
+    const adminLinks = Array.from(document.querySelectorAll('[data-admin-link="true"]'));
+    if (!user || !shared?.getUserProfile || !shared?.userHasAdminAccess) {
+      adminLinks.forEach((link) => link.classList.add('hidden'));
+      return;
+    }
+    try {
+      const profile = await shared.getUserProfile(user.uid);
+      const canAccessAdmin = shared.userHasAdminAccess(profile, user.email);
+      adminLinks.forEach((link) => link.classList.toggle('hidden', !canAccessAdmin));
+    } catch (error) {
+      console.error('Failed to update admin links:', error);
+      adminLinks.forEach((link) => link.classList.add('hidden'));
+    }
+  }
+
+  const sharedReady = window.FirebaseSharedReady || createSharedFallback();
+  if (sharedReady) {
+    sharedReady
+      .then((shared) => {
+        shared.onAuthStateChanged(shared.auth, async (user) => {
+          if (redirectHomeForLoggedUser(user)) return;
+          updateAuthUI(user);
+          if (!user) {
+            refreshAdminLinks(user, shared);
+            return;
+          }
+          try {
+            const profile = await shared.getUserProfile(user.uid);
+            updateSidebarProfile(user, profile);
+            const canAccessAdmin = shared.userHasAdminAccess(profile, user.email);
+            window.MHOAnalytics?.identify?.(user.uid, {
+              email: user.email || '',
+              role: profile?.role || (canAccessAdmin ? 'teacher' : 'student'),
+              isAdmin: profile?.isAdmin === true || profile?.role === 'admin',
+              isTeacher: profile?.isTeacher === true || profile?.role === 'teacher',
+            });
+            document.querySelectorAll('[data-admin-link="true"]').forEach((link) => link.classList.toggle('hidden', !canAccessAdmin));
+          } catch (error) {
+            console.error('Failed to update navigation auth state:', error);
+            window.MHOAnalytics?.identify?.(user.uid, {
+              email: user.email || '',
+              role: 'student',
+            });
+            refreshAdminLinks(user, shared);
+          }
+        });
+        sidebarLogout.addEventListener('click', async () => {
+          const user = shared.auth.currentUser;
+          if (user && shared.updatePresence) await shared.updatePresence(false, user).catch(() => {});
+          window.MHOAnalytics?.reset?.();
+          await shared.signOut(shared.auth);
+          window.location.href = withRoot('index.html');
+        });
+      })
+      .catch(() => {
+        updateAuthUI(null);
+        refreshAdminLinks(null, null);
+      });
+  } else {
+    updateAuthUI(null);
+    refreshAdminLinks(null, null);
+  }
+})();

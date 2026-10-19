@@ -1,0 +1,31 @@
+/* Mobile geometry only. Preserve the existing palette, glass and copy. */
+@media(max-width:768px){
+.news-mobile-page .news-shell{width:100%;padding:80px 16px 28px!important}
+.news-mobile-page .news-page-header{margin-bottom:30px!important;padding-top:0!important;text-align:left!important}
+.news-mobile-page .news-back-link{justify-content:flex-start!important;max-width:100%;font-size:14px!important;line-height:1.5!important;margin-bottom:16px!important;white-space:normal}
+.news-mobile-page .news-back-link svg{flex-shrink:0;width:18px!important;height:18px!important}
+.news-mobile-page .news-mobile-title,html[lang="ru"] .news-mobile-page .news-mobile-title{font-size:clamp(30px,8.5vw,38px)!important;line-height:1.12!important;letter-spacing:-.025em!important;margin-bottom:14px!important;overflow-wrap:normal;text-wrap:balance}
+.news-mobile-page .news-mobile-copy{font-size:16px!important;line-height:1.7!important;text-wrap:pretty;max-width:100%!important;margin:0!important}
+.news-mobile-page .news-shell>.mb-16{margin-bottom:30px!important}
+.news-mobile-page .news-shell>.mb-16>.flex.items-center.gap-3.mb-8{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;text-align:left!important;margin-bottom:16px!important}
+.news-mobile-page .news-shell>.mb-16>.flex>span{font-size:24px!important;flex-shrink:0}
+.news-mobile-page .news-section-title,html[lang="ru"] .news-mobile-page .news-section-title{font-size:clamp(22px,6.2vw,27px)!important;line-height:1.2!important;letter-spacing:-.02em!important;text-align:left!important;min-width:0}
+.news-mobile-page #announcementsEmpty,.news-mobile-page #emptyState{width:100%!important;max-width:none!important;padding:24px 20px!important;border-radius:24px!important;margin:0!important;min-height:0!important}
+.news-mobile-page #announcementsEmpty .w-20,.news-mobile-page #emptyState .w-20{width:52px!important;height:52px!important;margin-bottom:14px!important}
+.news-mobile-page #announcementsEmpty .text-4xl,.news-mobile-page #emptyState .text-4xl{font-size:28px!important}
+.news-mobile-page #announcementsEmpty h3,.news-mobile-page #emptyState h3{font-size:22px!important;line-height:1.3!important;margin-bottom:10px!important;letter-spacing:-.02em;text-wrap:balance}
+.news-mobile-page #announcementsEmpty p,.news-mobile-page #emptyState p{font-size:15px!important;line-height:1.7!important;text-wrap:pretty}
+.news-mobile-page #announcementsGrid,.news-mobile-page #seminarsGrid{grid-template-columns:minmax(0,1fr)!important;gap:16px!important}
+.news-mobile-page .announcement-card,.news-mobile-page .seminar-card,html[lang="ru"] .news-mobile-page .announcement-card,html[lang="ru"] .news-mobile-page .seminar-card{width:100%!important;min-width:0!important;margin:0!important;padding:20px!important;border-radius:24px!important}
+.news-mobile-page .announcement-card h3,.news-mobile-page .seminar-card h3,html[lang="ru"] .news-mobile-page .announcement-card h3,html[lang="ru"] .news-mobile-page .seminar-card h3{font-size:20px!important;line-height:1.35!important;overflow-wrap:anywhere}
+.news-mobile-page .announcement-card p,.news-mobile-page .seminar-card p{font-size:15px!important;line-height:1.7!important;overflow-wrap:anywhere}
+.news-mobile-page .announcement-card svg,.news-mobile-page .seminar-card svg{flex-shrink:0}
+.news-mobile-page .announcement-card a,.news-mobile-page .seminar-card a,.news-mobile-page .seminar-card button{min-height:48px!important;white-space:normal!important;font-size:15px!important;line-height:1.5!important;padding:12px 14px!important}
+.news-mobile-page .global-menu-toggle{width:48px!important;height:48px!important;top:16px!important;right:16px!important;border-radius:14px!important}
+.news-mobile-page #registrationModal{padding:12px!important}
+.news-mobile-page #registrationModal>div{width:100%!important;max-height:calc(100dvh - 24px)!important}
+.news-mobile-page #registrationModal>div>.p-6{padding:20px!important}
+.news-mobile-page #registrationModal h2{font-size:22px!important;line-height:1.3!important}
+.news-mobile-page #closeModal{min-width:44px;min-height:44px;flex-shrink:0}
+.news-mobile-page #registrationModal input,.news-mobile-page #registrationModal textarea{min-width:0;font-size:16px!important}
+}

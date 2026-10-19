@@ -286,13 +286,6 @@ document.addEventListener("DOMContentLoaded", () => {
             updateDownloadLink(""); // hide download
             el("theoryPreview").style.display = 'none';
             el("performancePreview").style.display = 'none';
-            
-            // Log success
-            console.log('=== EXAM SUBMISSION SUCCESS ===');
-            console.log('Theory File:', theory.name, formatFileSize(theory.size));
-            console.log('Performance File:', performance.name, formatFileSize(performance.size));
-            console.log('======================');
-            
         } catch (err) {
             console.error('Exam submission error:', err);
             showStatus(`Error: ${err.message}. Please try again.`, 'error');

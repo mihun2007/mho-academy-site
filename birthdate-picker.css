@@ -1,0 +1,20 @@
+.register-page .register-panel #birthDateDisplay{padding-right:16px!important}
+.register-page .mho-calendar-trigger{position:absolute;right:8px;top:3px;width:44px;height:44px;display:grid;place-items:center;color:#173f60;border-radius:10px}
+.register-page .mho-calendar{flex:0 0 100%;width:100%;max-width:350px;padding:16px;background:linear-gradient(145deg,rgba(196,225,242,.97),rgba(111,166,204,.96));backdrop-filter:blur(28px);border:1px solid rgba(255,255,255,.6);border-radius:20px;box-shadow:0 16px 38px rgba(0,29,57,.22);color:#001d39}
+.register-page .mho-calendar[hidden]{display:none}
+.register-page .mho-calendar-head{display:flex;gap:6px;align-items:center;margin-bottom:14px}
+.register-page .mho-calendar-head strong{text-transform:capitalize;font-size:16px;flex:1}
+.register-page .register-panel .mho-calendar input.mho-calendar-year{width:72px!important;min-height:40px!important;height:40px;padding:6px!important;font-size:16px!important;border-radius:8px!important;text-align:center}
+.register-page .mho-calendar-head button{width:36px;height:40px;border-radius:8px;font-size:26px;line-height:1}
+.register-page .mho-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.register-page .mho-calendar-grid .mho-weekday{text-align:center;font-size:11px;font-weight:700;padding:8px 0;color:#284865!important}
+.register-page .mho-day{aspect-ratio:1;min-width:0;min-height:34px;font-size:14px;font-weight:600;border-radius:9px;color:#001d39!important}
+.register-page .mho-day.outside{opacity:.42}.register-page .mho-day:disabled{opacity:.25;cursor:default}
+.register-page .mho-day:not(:disabled):hover,.register-page .mho-calendar-head button:hover{background:rgba(255,255,255,.4)}
+.register-page .mho-day.selected{background:#0a4174;color:white!important}
+.register-page .mho-calendar-foot{display:flex;justify-content:space-between;margin-top:12px;padding-top:8px;border-top:1px solid rgba(255,255,255,.35)}
+.register-page .mho-calendar-foot button{min-height:40px;padding:6px 10px;font-size:13px;font-weight:700;color:#0a4174}
+@media(min-width:769px){.register-page .mho-calendar{position:absolute;top:calc(100% + 8px);left:0;z-index:50}.register-page .mho-calendar-trigger{top:2px}}
+@media(max-width:768px){.register-page .mho-calendar{order:3;max-width:none}.register-page .mho-calendar-grid{gap:2px}}
+
+.register-page .register-panel #mhoCalendarYear{width:72px!important;min-height:40px!important;height:40px!important;padding:6px!important;border-radius:8px!important;font-size:16px!important}

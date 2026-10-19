@@ -1,0 +1,41 @@
+/* Mobile layout only: retain content, glass palette and form behavior. */
+@media(max-width:768px){
+.register-page .public-page-shell.register-shell{width:100%;padding:80px 12px 28px!important;overflow:visible}
+.register-page .register-panel{width:100%!important;margin:0!important;padding:24px 20px!important;border-radius:24px!important}
+.register-page .register-panel h2,html[lang="ru"] .register-page .register-panel h2{font-size:clamp(26px,7.5vw,32px)!important;line-height:1.16!important;letter-spacing:-.02em!important;margin-bottom:12px!important;overflow-wrap:normal}
+.register-page .register-panel>p.text-gray-600,html[lang="ru"] .register-page .register-panel>p.text-gray-600{font-size:15px!important;line-height:1.7!important;margin-bottom:24px!important}
+.register-page #registrationForm{min-width:0}
+.register-page #registrationForm> :not([hidden])~ :not([hidden]){margin-top:20px}
+.register-page .register-panel .grid{grid-template-columns:minmax(0,1fr)!important;gap:20px!important}
+.register-page .register-panel label{font-size:14px!important;line-height:1.5!important;margin-bottom:8px!important;overflow-wrap:normal}
+.register-page .register-panel input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),.register-page .register-panel select,.register-page .register-panel textarea{box-sizing:border-box;width:100%!important;min-width:0!important;min-height:50px!important;border-radius:14px!important;font-size:16px!important;line-height:1.5!important;padding:12px 14px!important}
+.register-page .register-panel select{padding-right:38px!important;text-overflow:ellipsis}
+.register-page .register-panel textarea{min-height:100px!important}
+.register-page .register-panel input[type="checkbox"],.register-page .register-panel input[type="radio"]{width:20px!important;height:20px!important;min-height:20px!important;padding:0!important;border-radius:5px!important;flex-shrink:0}
+.register-page .register-panel .birthdate-picker-shell{min-width:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.register-page .register-panel #birthDateDisplay{padding-right:40px!important}
+.register-page .birthdate-trigger-icon{top:25px!important;transform:translateY(-50%)}
+.register-page .register-panel #ageBadge{position:static!important;transform:none!important;margin-left:auto;font-size:12px!important;padding:4px 10px!important;min-height:28px}
+.register-page #ageBadge svg{width:16px;height:16px}
+.register-page .birthdate-picker{left:0!important;right:0!important;width:100%!important;max-width:100%!important;padding:14px!important;box-sizing:border-box}
+.register-page .birthdate-picker-header{gap:8px!important;align-items:flex-start!important}
+.register-page .birthdate-picker-title{font-size:16px!important}
+.register-page .birthdate-selected-preview,.register-page .birthdate-picker-footer span{font-size:12px!important;line-height:1.5!important}
+.register-page .birthdate-wheel-columns{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)!important;gap:6px!important}
+.register-page .birthdate-quick-btn{min-width:44px!important;min-height:44px!important;padding:8px!important;font-size:13px!important}
+.register-page .birthdate-wheel-item{font-size:14px!important}
+.register-page .register-panel button[type="submit"]{min-height:52px!important;padding:13px 16px!important;border-radius:14px!important;font-size:16px!important;line-height:1.5!important;white-space:normal}
+.register-page .register-panel .text-xs{line-height:1.5!important}
+.register-page .global-menu-toggle{width:48px!important;height:48px!important;top:16px!important;right:16px!important;border-radius:14px!important}
+.register-page #successModal{padding:14px!important}
+.register-page #successModal>div{width:100%!important;max-height:calc(100dvh - 28px);overflow-y:auto;padding:24px 20px!important}
+.register-page #successModal h3{font-size:26px!important;line-height:1.2!important}
+}
+@media(max-width:768px){
+.register-page .global-menu-drawer:not(.open){visibility:hidden}
+.register-page .global-menu-drawer.open{visibility:visible}
+.register-page{overflow-x:clip}
+}
+@media(max-width:768px){
+html:has(body.register-page){overflow-x:clip}
+}
