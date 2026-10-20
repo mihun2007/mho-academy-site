@@ -273,10 +273,6 @@ function createFolderStructure() {
       mainFolder.createFolder(group);
     });
     
-    // Log the main folder ID (you'll need this for the script)
-    console.log("Main folder ID: " + mainFolder.getId());
-    console.log("Main folder URL: " + mainFolder.getUrl());
-    
     return mainFolder.getId();
     
   } catch (error) {
@@ -362,11 +358,6 @@ if (registrationForm) {
             registrationForm.reset();
             alert('Registration submitted successfully! Your information has been saved to Google Sheets.');
             
-            // Log the submitted data for debugging
-            console.log('=== REGISTRATION SENT TO GOOGLE SHEETS ===');
-            console.log('Form Data:', formData);
-            console.log('Calculated Age:', age);
-            console.log('==========================================');
         })
         .catch(error => {
             console.error("Error submitting registration:", error);

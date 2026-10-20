@@ -1,0 +1,63 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isTeacherEmail() {
+      return isSignedIn() && request.auth.token.email in [
+        'pavlik.pirau@mail.ru',
+        'nichitapalka@gmail.com',
+        'sarkovavita@gmail.com',
+        '0607elena1999@gmail.com',
+        'akkordion0404@gmail.com',
+        'pavelmanaf0@gmail.com',
+        'meradji.ser09@gmail.com',
+        'costas.christina95@gmail.com'
+      ];
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        request.auth.token.teacher == true ||
+        isTeacherEmail()
+      );
+    }
+
+    match /gallery/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /profiles/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    match /exams/{allPaths=**} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    match /theory_exams/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /theory_submissions/{allPaths=**} {
+      allow read, write: if true;
+    }
+
+    match /course_materials/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
+

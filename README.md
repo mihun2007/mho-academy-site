@@ -1,128 +1,70 @@
-# Cursuri MHO - Music Course Platform
+# MHO Music Academy
 
-A modern responsive website for music course registration with Supabase integration.
+Website-ul oficial rulează acum ca aplicație statică HTML + Firebase. Repo-ul nu mai folosește ramura React/Vite sau integrarea Supabase; sursa de adevăr este setul de pagini HTML din rădăcina proiectului.
 
-## 🚀 **Quick Start**
+## Stack și structură
 
-### **Option 1: Using Supabase (Recommended)**
-1. Include the Supabase client in your HTML:
-```html
-<script src="supabaseClient-vanilla.js"></script>
-```
+- Frontend: pagini HTML statice, Tailwind CDN, JavaScript vanilla
+- Backend: Firebase Auth, Firestore, Firebase Storage
+- Deploy: Netlify, cu publish direct din rădăcina repo-ului
+- Fișiere cheie:
+  - `index.html`, `register.html`, `exam.html`, `noutati.html`, `galerie.html`
+  - `admin.html` și paginile `admin-*.html`
+  - `firebase-shared.js` pentru config și helperi comuni Firebase
+  - `admin-gate.js` pentru protejarea paginilor admin
+  - `safe-dom.js` pentru escapare și validare de URL-uri înainte de randare
 
-2. Use Supabase functions in your JavaScript:
-```javascript
-// Wait for Supabase to be ready
-window.addEventListener('supabaseReady', function() {
-  // Save registration
-  window.supabaseFunctions.saveRegistration({
-    firstName: 'John',
-    lastName: 'Doe',
-    dateOfBirth: '1990-01-01',
-    church: 'St. Mary Church',
-    servantName: 'Father Smith',
-    servantPhone: '+1234567890'
-  });
-  
-  // Get all registrations
-  window.supabaseFunctions.getRegistrations().then(result => {
-    if (result.success) {
-      console.log('Registrations:', result.data);
-    }
-  });
-});
-```
-
-### **Option 2: Direct Supabase Usage**
-```javascript
-// Use Supabase directly
-const { data, error } = await window.supabase
-  .from('registrations')
-  .select('*');
-```
-
-## 🗄️ **Database Setup**
-
-Create these tables in your Supabase project:
-
-### **Registrations Table**
-```sql
-CREATE TABLE registrations (
-  id BIGSERIAL PRIMARY KEY,
-  first_name TEXT NOT NULL,
-  last_name TEXT NOT NULL,
-  date_of_birth DATE NOT NULL,
-  church TEXT NOT NULL,
-  servant_name TEXT NOT NULL,
-  servant_phone TEXT NOT NULL,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-```
-
-### **Exams Table**
-```sql
-CREATE TABLE exams (
-  id BIGSERIAL PRIMARY KEY,
-  first_name TEXT NOT NULL,
-  last_name TEXT NOT NULL,
-  course TEXT NOT NULL,
-  group_name TEXT NOT NULL,
-  theory_file_url TEXT,
-  performance_file_url TEXT,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-```
-
-## 🔧 **Development**
+## Rulare locală
 
 ```bash
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
-# or
-python3 -m http.server 8000
+npm run serve
 ```
 
-## 📁 **File Structure**
+Serverul local implicit este [http://localhost:8000](http://localhost:8000).
 
-- `index.html` - Homepage
-- `courses.html` - Course listings
-- `register.html` - Registration form
-- `exam.html` - Exam submission
-- `exam-muzical.html` - Musical exam
-- `admin.html` - Admin dashboard
-- `supabaseClient.js` - ES6 module version
-- `supabaseClient-vanilla.js` - Vanilla JS version
-- `supabase-example.js` - Usage examples
+## Deploy
 
-## 🌐 **Supabase Configuration**
+- Netlify publică directorul rădăcină, conform [netlify.toml](/Users/mihunborinschi/Documents/MihunCode/Cursuri%20MHO/netlify.toml:1)
+- Nu există pas de build obligatoriu
+- Nu publica `dist/`; acesta este doar artefact local vechi și nu mai reprezintă produsul oficial
 
-- **Project URL**: `https://nfughcexzavqbnpqumca.supabase.co`
-- **API Key**: Configured in client files
-- **Database**: PostgreSQL with real-time subscriptions
+## Firebase necesar
 
-## 🔒 **Security**
+Proiectul presupune existența următoarelor servicii:
 
-- Row Level Security (RLS) enabled by default
-- Anonymous access for public operations
-- Consider adding authentication for admin features
+- Firebase Auth pentru utilizatori și profesori
+- Firestore pentru:
+  - `users`
+  - `presence`
+  - `registrations`
+  - `exams`
+  - `seminars`
+  - `seminarRegistrations`
+  - `courseAnnouncements`
+  - `gallery`
+- Firebase Storage pentru:
+  - `gallery/...`
+  - `profiles/...`
+  - `exams/...`
 
-## 🚀 **Future React/Next.js Migration**
+## Model de autorizare
 
-When you're ready to migrate to React/Next.js:
+- Utilizatorii obișnuiți au profil în `users/{uid}` cu `role: "student"` în mod implicit
+- Profesorii / administratorii trebuie să aibă unul dintre următoarele câmpuri setate în documentul lor:
+  - `role: "admin"` sau `role: "teacher"`
+  - `roles: ["admin"]` sau `roles: ["teacher"]`
+  - `isAdmin: true`
+  - `isTeacher: true`
+- Accesul la `admin.html` și `admin-*.html` se face doar pentru conturi autentificate care trec verificarea de mai sus
 
-1. Use `supabaseClient.js` (ES6 module)
-2. Import: `import { supabase } from './supabaseClient'`
-3. Use in components: `const { data } = await supabase.from('table').select()`
+## Reguli Firebase
 
-## 📞 **Support**
+- Reguli Firestore propuse: [firestore.rules](/Users/mihunborinschi/Documents/MihunCode/Cursuri%20MHO/firestore.rules:1)
+- Reguli Storage propuse: [storage.rules](/Users/mihunborinschi/Documents/MihunCode/Cursuri%20MHO/storage.rules:1)
+- CORS Storage: [FIREBASE_STORAGE_CORS_SETUP.md](/Users/mihunborinschi/Documents/MihunCode/Cursuri%20MHO/FIREBASE_STORAGE_CORS_SETUP.md:1)
 
-For Supabase issues, check the [Supabase Documentation](https://supabase.com/docs).
+## Observații operaționale
 
-
-
-
-
-
+- Linkurile publice către admin sunt ascunse din navigație și meniul mobil
+- Randarea datelor persistate trebuie să folosească `SafeDOM` când conținutul intră în `innerHTML`
+- Dacă se dorește o migrare viitoare la framework, aceasta trebuie făcută într-un proiect separat sau într-o ramură dedicată, nu reamestecată în această aplicație
