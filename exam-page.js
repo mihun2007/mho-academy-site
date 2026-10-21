@@ -1,7 +1,8 @@
 import { getApp, getApps, initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getAuth } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-import { getFirestore, collection, addDoc, doc, getDoc, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { getFirestore, collection, addDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import { getStorage, ref, uploadBytesResumable, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js';
+import { loadPracticalAssignments, assignmentDeadlineEnd } from './exam-practical-shared.js';
 
 const config = window.MHO_EXAM_PAGE;
 const firebaseConfig = window.MHO_EXAM_FIREBASE_CONFIG;
@@ -394,23 +395,11 @@ function showCenteredSuccess(title, message) {
   overlay.classList.remove('hidden');
 }
 
-function assignmentId(course, instrumentSlug, session) {
-  return `${safeSegment(course)}_${safeSegment(instrumentSlug)}_${safeSegment(session)}`;
-}
-
 function formatDeadline(value) {
   if (!value) return '';
   const date = new Date(`${value}T12:00:00`);
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleDateString(window.i18n?.getLanguage?.() === 'ru' ? 'ru-RU' : 'ro-RO', { day: 'numeric', month: 'long', year: 'numeric' });
-}
-
-function assignmentDeadlineEnd(item) {
-  if (!item?.deadline) return null;
-  const date = new Date(`${item.deadline}T23:59:59`);
-  if (Number.isNaN(date.getTime())) return null;
-  date.setDate(date.getDate() + Number(item.extensionDays || 0));
-  return date;
 }
 
 function formatDeadlineDateTime(date) {
@@ -471,14 +460,19 @@ function setExamClosedState(state) {
   performanceFileInput.disabled = closed;
   scalesFileInput.disabled = closed;
   submitBtn.disabled = closed;
-  submitBtnText.textContent = closed ? tr('exam-closed-button', 'Termen expirat') : t('btn-submit-exam', 'Trimite examenul');
-  if (closed) showStatus(selectedAssignmentState.message, 'error');
+  submitBtnText.textContent = selectedAssignmentState.pending
+    ? tr('exam-flow-checking-deadline', 'Se verifică termenul...')
+    : selectedAssignmentState.unverified
+      ? tr('exam-flow-unverified-deadline', 'Trimiterea este indisponibilă')
+      : closed ? tr('exam-closed-button', 'Termen expirat') : t('btn-submit-exam', 'Trimite examenul');
+  if (closed) showStatus(selectedAssignmentState.message, selectedAssignmentState.pending ? 'info' : 'error');
+  else if (document.body.classList.contains('scm-exam-flow')) hideStatus();
 }
 
 function materialLinkForSession(session) {
-  const url = new URL('materiale-curs.html', window.location.origin);
+  const url = new URL('materiale.html', window.location.origin);
   url.searchParams.set('course', config.course);
-  url.searchParams.set('folder', config.instrumentSlug);
+  url.searchParams.set('instrument', config.instrumentSlug);
   url.searchParams.set('session', session);
   return url.toString();
 }
@@ -496,16 +490,12 @@ async function loadAssignmentForSelectedSession() {
   assignmentDeadline.classList.add('hidden');
   assignmentBox.classList.remove('hidden');
   resetAssignmentCollapse();
+  if (document.body.classList.contains('scm-exam-flow')) {
+    setExamClosedState({ expired: true, pending: true, message: tr('exam-flow-checking-deadline', 'Se verifică termenul examenului...') });
+  }
 
   try {
-    const snapshot = await getDocs(collection(db, 'examAssignments'));
-    let assignments = snapshot.docs
-      .map((doc) => ({ id: doc.id, ...doc.data() }))
-      .filter((item) => item.course === config.course && item.instrumentSlug === config.instrumentSlug && item.session === session);
-    if (!assignments.length) {
-      const legacySnapshot = await getDoc(doc(db, 'examAssignments', assignmentId(config.course, config.instrumentSlug, session)));
-      assignments = legacySnapshot.exists() ? [{ id: legacySnapshot.id, ...legacySnapshot.data() }] : [];
-    }
+    const assignments = await loadPracticalAssignments(db, config.course, config.instrumentSlug, session);
     if (!assignments.length) {
       assignmentTitle.textContent = tr('exam-assignment-empty-title', 'Nu exista inca sarcina publicata');
       assignmentMessage.textContent = tr('exam-assignment-empty-message', 'Profesorul nu a publicat inca o cerinta speciala pentru acest curs.');
@@ -519,7 +509,6 @@ async function loadAssignmentForSelectedSession() {
       session,
       assignmentCount: assignments.length,
     });
-    assignments.sort((a, b) => (b.updatedAt?.seconds || b.createdAt?.seconds || 0) - (a.updatedAt?.seconds || a.createdAt?.seconds || 0));
     const deadlineState = effectiveAssignmentState(assignments);
     setExamClosedState(deadlineState);
     assignmentTitle.textContent = assignments.length === 1 ? (assignments[0].title || tr('exam-assignment-title-single', `Sarcina pentru ${config.instrument}`, { instrument: config.instrument })) : tr('exam-assignment-title-many', `Sarcini pentru ${config.instrument}`, { instrument: config.instrument });
@@ -541,7 +530,9 @@ async function loadAssignmentForSelectedSession() {
     console.error('Failed to load exam assignment:', error);
     assignmentTitle.textContent = tr('exam-assignment-load-error-title', 'Nu am putut incarca sarcina');
     assignmentMessage.textContent = tr('exam-assignment-load-error-message', 'Incearca sa reincarci pagina sau contacteaza profesorul.');
-    setExamClosedState({ expired: false, message: '' });
+    setExamClosedState(document.body.classList.contains('scm-exam-flow')
+      ? { expired: true, unverified: true, message: tr('exam-flow-deadline-error', 'Nu am putut verifica termenul. Reîncarcă pagina.') }
+      : { expired: false, message: '' });
   }
 }
 
@@ -683,7 +674,9 @@ form.addEventListener('submit', async (event) => {
     showStatus(t('error-exam-submit', 'Eroare la trimiterea examenului. Incearca din nou.'), 'error');
   } finally {
     submitBtn.disabled = Boolean(selectedAssignmentState.expired);
-    submitBtnText.textContent = selectedAssignmentState.expired ? tr('exam-closed-button', 'Termen expirat') : t('btn-submit-exam', 'Trimite examenul');
+    submitBtnText.textContent = selectedAssignmentState.unverified
+      ? tr('exam-flow-unverified-deadline', 'Trimiterea este indisponibilă')
+      : selectedAssignmentState.expired ? tr('exam-closed-button', 'Termen expirat') : t('btn-submit-exam', 'Trimite examenul');
   }
 });
 

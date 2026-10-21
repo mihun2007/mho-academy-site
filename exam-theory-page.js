@@ -1,7 +1,8 @@
 import { getApp, getApps, initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getAuth } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-import { getFirestore, addDoc, collection, getDocs, orderBy, query, where } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { getFirestore, addDoc, collection } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import { getStorage, getDownloadURL, ref, uploadBytesResumable } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js';
+import { findTheoryExams as findSharedTheoryExams, downloadTheoryExam } from './exam-theory-shared.js';
 
 const config = window.MHO_THEORY_PAGE;
 const firebaseConfig = window.MHO_EXAM_FIREBASE_CONFIG;
@@ -493,40 +494,7 @@ function showCenteredSuccess(title, message) {
   overlay.classList.remove('hidden');
 }
 
-async function getTheoryDocs(filters) {
-  const constraints = [where('course', '==', config.course)];
-  Object.entries(filters).forEach(([field, value]) => constraints.push(where(field, '==', value)));
-  try {
-    return await getDocs(query(collection(db, 'theory_exams'), ...constraints, orderBy('createdAt', 'desc')));
-  } catch (error) {
-    return await getDocs(query(collection(db, 'theory_exams'), ...constraints));
-  }
-}
-
-async function findTheoryExams(session, group) {
-  let snapshot;
-  const searches = [
-    { session, group },
-    { theorySession: session, group },
-    { group: `${session} - ${group}` },
-    { group: session },
-    { group },
-    { session },
-  ];
-
-  for (const filters of searches) {
-    snapshot = await getTheoryDocs(filters);
-    if (!snapshot.empty) break;
-  }
-
-  const exams = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-  exams.sort((a, b) => {
-    const aDate = a.createdAt?.toDate ? a.createdAt.toDate() : new Date(a.createdAt || 0);
-    const bDate = b.createdAt?.toDate ? b.createdAt.toDate() : new Date(b.createdAt || 0);
-    return bDate - aDate;
-  });
-  return exams;
-}
+const findTheoryExams = (session, group) => findSharedTheoryExams(db, config.course, session, group);
 
 function renderDownloadResults(exams, session, group) {
   const countText = exams.length === 1
@@ -740,15 +708,7 @@ downloadResultList.addEventListener('click', async (event) => {
   downloadText.textContent = t('status-downloading', 'Se descarca...');
 
   try {
-    const response = await fetch(exam.fileURL);
-    if (!response.ok) throw new Error('Failed to download file');
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = exam.fileName || 'examen-teorie.pdf';
-    link.click();
-    URL.revokeObjectURL(url);
+    await downloadTheoryExam(exam);
     downloadText.textContent = t('status-downloaded', 'Descarcat');
     window.MHOAnalytics?.capture?.('theory_exam_downloaded', {
       course: config.course,
@@ -803,15 +763,7 @@ resultList.addEventListener('click', async (event) => {
   downloadText.textContent = t('status-downloading', 'Se descarca...');
 
   try {
-    const response = await fetch(fileUrl);
-    if (!response.ok) throw new Error('Failed to download file');
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = exam.fileName || 'examen-teorie.pdf';
-    link.click();
-    URL.revokeObjectURL(url);
+    await downloadTheoryExam(exam);
     downloadText.textContent = t('status-downloaded', 'Descarcat');
     window.MHOAnalytics?.capture?.('theory_exam_downloaded', {
       course: config.course,

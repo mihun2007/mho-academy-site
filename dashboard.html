@@ -390,7 +390,7 @@
                     ...item,
                     type: 'theory',
                     title: `${t('download-exam-title', 'Examen de teorie')} - ${courseLabel(item.course)}`,
-                    actionHref: `exam/teorie-${normalize(item.course)}.html`,
+                    actionHref: `exam.html?course=${encodeURIComponent(item.course)}&instrument=__theory__`,
                 });
                 requirements.push({
                     ...item,

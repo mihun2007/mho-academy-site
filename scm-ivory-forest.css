@@ -1,0 +1,465 @@
+/* SCM Ivory & Forest. Opt in with body.scm-interior; no rules apply to the homepage. */
+body.scm-interior {
+  --scm-bg: #F8F7F3;
+  --scm-surface: #FFFFFF;
+  --scm-primary: #254C43;
+  --scm-primary-hover: #1B3B34;
+  --scm-accent: #D8B98A;
+  --scm-text: #242B29;
+  --scm-muted: #68736F;
+  --scm-border: #E6E8E4;
+  --scm-soft: #E8F1ED;
+  --scm-error: #9B242C;
+  --scm-error-soft: #FFF1F1;
+  --scm-success: #216142;
+  --scm-success-soft: #EAF5ED;
+  --scm-info: #285A70;
+  --scm-info-soft: #ECF5F8;
+  --scm-warning: #79511E;
+  --scm-warning-soft: #FFF5E7;
+  color: var(--scm-text);
+  background: var(--scm-bg) !important;
+  font-family: Inter, system-ui, sans-serif !important;
+  line-height: 1.5;
+  min-height: 100vh;
+  color-scheme: light;
+}
+
+body.scm-interior::before,
+body.scm-interior::after,
+body.scm-interior .public-page-shell::before,
+body.scm-interior .public-page-shell::after {
+  display: none !important;
+  content: none !important;
+}
+
+body.scm-interior *,
+body.scm-interior *::before,
+body.scm-interior *::after { box-sizing: border-box; }
+
+body.scm-interior ::selection { background: var(--scm-soft); color: var(--scm-primary); }
+body.scm-interior :where(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid var(--scm-primary);
+  outline-offset: 3px;
+}
+
+body.scm-interior .scm-form-section {
+  min-width: 0;
+  border-top: 1px solid var(--scm-border);
+  padding-top: 24px;
+  display: grid;
+  gap: 20px;
+}
+body.scm-interior .scm-section-heading {
+  color: var(--scm-primary);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -.015em;
+  margin: 0;
+}
+
+body.scm-interior :where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  background: var(--scm-surface);
+  border: 1px solid #B9C5BF;
+  border-radius: 10px;
+  color: var(--scm-text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  padding: 10px 14px;
+  box-shadow: none;
+  accent-color: var(--scm-primary);
+}
+body.scm-interior :where(input, select, textarea)::placeholder { color: #68736F; opacity: 1; }
+body.scm-interior :where(input, select, textarea):hover { border-color: var(--scm-primary); }
+body.scm-interior :where(input, select, textarea):focus-visible {
+  border-color: var(--scm-primary);
+  box-shadow: 0 0 0 3px rgba(37, 76, 67, .16);
+}
+body.scm-interior :where(input, select, textarea):disabled {
+  background: #F1F2EF;
+  color: var(--scm-muted);
+  cursor: not-allowed;
+}
+body.scm-interior :where(input, select, textarea)[aria-invalid="true"],
+body.scm-interior :where(input, select, textarea):user-invalid {
+  border-color: var(--scm-error);
+  background-color: var(--scm-error-soft);
+}
+body.scm-interior :where(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--scm-primary);
+  flex: none;
+}
+
+/* Register page: overrides the older public glass styles without affecting their other consumers. */
+body.scm-registration #mainNav {
+  background: var(--scm-primary) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, .15) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.scm-registration #mainNav :where(h1, a, button, span) { color: #FFF !important; }
+body.scm-registration #mainNav .public-nav-link-active,
+body.scm-registration #mainNav .public-nav-link:hover {
+  background: rgba(255, 255, 255, .14) !important;
+}
+body.scm-registration .mho-sidebar {
+  background: var(--scm-primary) !important;
+  border-right: 1px solid rgba(255,255,255,.16) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.scm-registration .mho-sidebar :where(.mho-sidebar-link, .mho-sidebar-mark, .mho-sidebar-auth, .mho-sidebar-logout, .mho-sidebar-lang button) {
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+body.scm-registration .mho-sidebar-link.active { background: rgba(255,255,255,.16) !important; }
+body.scm-registration .mho-sidebar-avatar { background: #3B6B5F !important; }
+body.scm-registration .mho-sidebar-lang button.active { color: var(--scm-primary) !important; }
+body.scm-registration .global-menu-drawer {
+  background: var(--scm-primary) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.scm-registration .global-menu-drawer .drawer-header { border-color: rgba(255,255,255,.2) !important; }
+body.scm-registration .global-menu-drawer .drawer-logo { color: #FFF !important; }
+body.scm-registration .global-menu-drawer .global-menu-link {
+  color: #FFF !important;
+  border-radius: 10px !important;
+}
+body.scm-registration .global-menu-drawer .global-menu-link:hover,
+body.scm-registration .global-menu-drawer .global-menu-link.active {
+  color: #FFF !important;
+  background: rgba(255,255,255,.16) !important;
+  padding-left: 1.25rem !important;
+}
+body.scm-registration .global-menu-drawer button[data-set-lang] {
+  color: #FFF !important;
+  background: rgba(255,255,255,.12) !important;
+  border-color: rgba(255,255,255,.24) !important;
+}
+body.scm-registration .global-menu-drawer button[data-set-lang].active {
+  color: var(--scm-primary) !important;
+  background: #FFF !important;
+}
+body.scm-registration .global-menu-toggle,
+body.scm-registration .global-menu-toggle.active {
+  background: var(--scm-surface) !important;
+  border: 1px solid var(--scm-border) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 12px rgba(36,43,41,.08) !important;
+  backdrop-filter: none !important;
+}
+body.scm-registration .global-menu-toggle .line { background: var(--scm-primary) !important; }
+body.scm-registration #mainContent.register-shell {
+  width: min(100% - 32px, 880px);
+  max-width: 880px;
+  padding: 48px 0 64px !important;
+  overflow: visible;
+}
+body.scm-registration .register-panel {
+  background: var(--scm-surface) !important;
+  border: 1px solid var(--scm-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 34px rgba(36, 43, 41, .045) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 40px 44px !important;
+  overflow: visible;
+}
+body.scm-registration .register-panel::before { display: none !important; content: none !important; }
+body.scm-registration .register-panel > * { position: relative; z-index: 1; }
+body.scm-registration .register-panel > h2 {
+  color: var(--scm-text) !important;
+  font-size: clamp(1.75rem, 3vw, 2.125rem) !important;
+  font-weight: 650 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -.025em !important;
+  margin: 0 0 8px !important;
+}
+body.scm-registration .register-panel > p {
+  color: var(--scm-muted) !important;
+  font-size: 1rem !important;
+  line-height: 1.6 !important;
+  margin: 0 0 30px !important;
+  max-width: 65ch;
+}
+body.scm-registration #registrationForm { display: grid; gap: 28px; margin: 0; }
+body.scm-registration #registrationForm > * { margin-top: 0 !important; }
+body.scm-registration #registrationForm .scm-form-section > .grid { gap: 16px 20px; }
+body.scm-registration #scm-course-heading + .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.scm-registration #scm-course-heading + .grid > :last-child { grid-column: 1 / -1; }
+body.scm-registration #registrationForm .scm-form-section > div,
+body.scm-registration #registrationForm .scm-form-section .grid > div { min-width: 0; }
+body.scm-registration #registrationForm label {
+  display: block;
+  color: var(--scm-text) !important;
+  font-size: .875rem !important;
+  font-weight: 600 !important;
+  line-height: 1.45 !important;
+  margin-bottom: 7px !important;
+}
+body.scm-registration #registrationForm label .text-red-500 { color: var(--scm-error) !important; }
+body.scm-registration .register-panel :where(input:not([type="checkbox"]):not([type="hidden"]), select, textarea) {
+  background: var(--scm-surface) !important;
+  border: 1px solid #B9C5BF !important;
+  border-radius: 10px !important;
+  color: var(--scm-text) !important;
+  min-height: 48px !important;
+  padding: 10px 14px !important;
+  font-size: 1rem !important;
+  line-height: 1.5 !important;
+  box-shadow: none !important;
+}
+body.scm-registration .register-panel :where(input, textarea)::placeholder { color: var(--scm-muted) !important; }
+body.scm-registration .register-panel select {
+  padding-right: 38px !important;
+  text-overflow: ellipsis;
+}
+body.scm-registration .register-panel textarea { min-height: 96px !important; resize: vertical; }
+body.scm-registration .register-panel :where(input, select, textarea):focus-visible {
+  border-color: var(--scm-primary) !important;
+  box-shadow: 0 0 0 3px rgba(37, 76, 67, .16) !important;
+}
+body.scm-registration .register-panel :where(input, select, textarea):disabled {
+  background: #F1F2EF !important;
+  color: var(--scm-muted) !important;
+}
+body.scm-registration .register-panel :where(input, select, textarea):user-invalid {
+  border-color: var(--scm-error) !important;
+  background: var(--scm-error-soft) !important;
+}
+body.scm-registration .register-panel .date-input-success { border-color: var(--scm-success) !important; }
+body.scm-registration .birthdate-picker-shell { z-index: 30; }
+body.scm-registration .birthdate-picker { z-index: 80; }
+body.scm-registration .register-panel #birthDateDisplay { padding-right: 60px !important; }
+body.scm-registration .register-panel #ageBadge {
+  background: var(--scm-success-soft) !important;
+  border: 1px solid #B6D9C3 !important;
+  color: var(--scm-success) !important;
+  box-shadow: none !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+}
+body.scm-registration .register-panel #ageBadge span { color: inherit !important; }
+body.scm-registration #ageError { color: var(--scm-error) !important; font-weight: 600; }
+body.scm-registration #registrationForm .space-y-6 > * + * { margin-top: 16px !important; }
+body.scm-registration #registrationForm .border-sky-100 {
+  background: var(--scm-soft) !important;
+  border-color: #CBDCD2 !important;
+  border-radius: 12px !important;
+  padding: 20px !important;
+}
+body.scm-registration #registrationForm #dirijorMemberWrapper > div {
+  background: var(--scm-soft) !important;
+  border-color: #CBDCD2 !important;
+  border-radius: 10px !important;
+}
+body.scm-registration #registrationForm #dirijorMemberWrapper input[type="checkbox"] {
+  width: 20px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  accent-color: var(--scm-primary);
+}
+body.scm-registration #registrationForm #dirijorMemberWrapper label { margin-bottom: 0 !important; }
+body.scm-registration #registrationForm label[for="studentGroup"] button {
+  min-width: 28px;
+  min-height: 28px;
+  color: var(--scm-primary) !important;
+  background: var(--scm-soft) !important;
+}
+body.scm-registration #registrationForm label[for="studentGroup"] .bg-gray-800,
+body.scm-registration #registrationForm label[for="studentGroup"] .bg-gray-800 * {
+  color: #FFF !important;
+  background: var(--scm-primary) !important;
+}
+body.scm-registration #registrationForm #submitBtn {
+  min-height: 52px;
+  width: 100%;
+  border: 1px solid var(--scm-primary) !important;
+  border-radius: 10px !important;
+  background: var(--scm-primary) !important;
+  color: #FFF !important;
+  box-shadow: none !important;
+  font-size: 1rem !important;
+  font-weight: 650 !important;
+  line-height: 1.5 !important;
+  padding: 12px 20px !important;
+}
+body.scm-registration #registrationForm #submitBtn span { color: #FFF !important; }
+body.scm-registration #registrationForm #submitBtn:hover:not(:disabled) { background: var(--scm-primary-hover) !important; }
+body.scm-registration #registrationForm #submitBtn:disabled { opacity: .58; cursor: not-allowed; }
+body.scm-registration #statusMessage {
+  border-radius: 10px !important;
+  text-align: left !important;
+  font-size: .9375rem;
+  font-weight: 600 !important;
+  line-height: 1.5;
+  margin-bottom: 24px !important;
+}
+body.scm-registration #statusMessage.bg-red-100 { background: var(--scm-error-soft) !important; color: var(--scm-error) !important; border-color: #E8B9BB !important; }
+body.scm-registration #statusMessage.bg-green-100 { background: var(--scm-success-soft) !important; color: var(--scm-success) !important; border-color: #B6D9C3 !important; }
+body.scm-registration #statusMessage.bg-blue-100 { background: var(--scm-info-soft) !important; color: var(--scm-info) !important; border-color: #BDD8E2 !important; }
+body.scm-registration .mho-calendar {
+  background: var(--scm-surface) !important;
+  backdrop-filter: none !important;
+  border-color: var(--scm-border) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 30px rgba(36, 43, 41, .12) !important;
+  color: var(--scm-text) !important;
+}
+body.scm-registration .mho-calendar .mho-weekday { color: var(--scm-muted) !important; }
+body.scm-registration .mho-calendar .mho-day { color: var(--scm-text) !important; }
+body.scm-registration .mho-calendar .mho-day.selected { color: #FFF !important; background: var(--scm-primary) !important; }
+body.scm-registration .mho-calendar .mho-day:not(:disabled):hover { background: var(--scm-soft) !important; }
+body.scm-registration .mho-calendar .mho-day.selected:hover { background: var(--scm-primary-hover) !important; }
+body.scm-registration .mho-calendar-foot { border-color: var(--scm-border) !important; }
+body.scm-registration .mho-calendar-foot button,
+body.scm-registration .mho-calendar-trigger { color: var(--scm-primary) !important; }
+body.scm-registration #successModal { background: rgba(24, 36, 31, .60) !important; backdrop-filter: none !important; }
+body.scm-registration #successModal > div {
+  background: var(--scm-surface) !important;
+  border: 1px solid var(--scm-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 60px rgba(19, 31, 25, .16) !important;
+  padding: 32px !important;
+}
+body.scm-registration #successModal h3 { color: var(--scm-text) !important; font-size: 1.625rem !important; font-weight: 650 !important; }
+body.scm-registration #successModal p { color: var(--scm-muted) !important; font-size: 1rem !important; }
+body.scm-registration #successModal a.bg-amber-600,
+body.scm-registration #successModal a.bg-green-600 {
+  background: var(--scm-primary) !important;
+  color: #FFF !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+body.scm-registration .public-glass-footer {
+  background: var(--scm-primary) !important;
+  border-top: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  margin-top: 0 !important;
+}
+body.scm-registration .public-glass-footer :where(h3, h4, p, a, span) { color: #FFF !important; }
+body.scm-registration .public-glass-footer .border-t { border-color: rgba(255,255,255,.22) !important; }
+
+@media (max-width: 768px) {
+  body.scm-registration #mainContent.register-shell {
+    width: min(100% - 24px, 640px);
+    padding: 24px 0 40px !important;
+  }
+  body.scm-registration .register-panel { padding: 24px 20px !important; border-radius: 14px !important; }
+  body.scm-registration #registrationForm { gap: 24px; }
+  body.scm-registration #registrationForm .scm-form-section { gap: 18px; padding-top: 20px; }
+  body.scm-registration #registrationForm .scm-form-section .grid { grid-template-columns: minmax(0, 1fr) !important; gap: 18px !important; }
+  body.scm-registration .register-panel #birthDateDisplay { padding-right: 50px !important; }
+  body.scm-registration .register-panel #ageBadge { margin-left: 0 !important; }
+  body.scm-registration .mho-calendar { max-width: 100% !important; }
+  body.scm-registration #successModal > div { padding: 24px !important; }
+}
+
+/* Registration mobile refinement. The desktop rules above remain unchanged. */
+@media (max-width: 767px) {
+  body.scm-registration #mainContent.register-shell {
+    width: min(100% - 16px, 640px);
+    padding: 12px 0 32px !important;
+  }
+  body.scm-registration .register-panel {
+    width: 100% !important;
+    padding: 16px !important;
+    border-radius: 12px !important;
+  }
+  body.scm-registration .register-panel > h2,
+  html[lang="ru"] body.scm-registration .register-panel > h2 {
+    font-size: 26px !important;
+    line-height: 1.18 !important;
+    letter-spacing: -.02em !important;
+    /* 44px menu + 20px breathing room, including at 360px. */
+    padding-right: 64px;
+    margin-bottom: 6px !important;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  body.scm-registration .register-panel > p.text-gray-600,
+  html[lang="ru"] body.scm-registration .register-panel > p.text-gray-600 {
+    color: var(--scm-muted) !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    margin-bottom: 16px !important;
+  }
+  body.scm-registration #registrationForm { gap: 0; }
+  body.scm-registration #registrationForm .scm-form-section {
+    gap: 16px;
+    padding-top: 12px;
+  }
+  body.scm-registration #registrationForm .scm-form-section + .scm-form-section {
+    margin-top: 12px !important;
+  }
+  body.scm-registration #registrationForm .scm-section-heading {
+    font-size: 17px !important;
+    line-height: 1.3 !important;
+  }
+  body.scm-registration #registrationForm .scm-form-section .grid {
+    gap: 16px !important;
+  }
+  body.scm-registration #registrationForm .space-y-6 > * + * {
+    margin-top: 16px !important;
+  }
+  body.scm-registration #registrationForm label,
+  html[lang="ru"] body.scm-registration #registrationForm label {
+    font-size: 13.5px !important;
+    line-height: 1.4 !important;
+    margin-bottom: 6px !important;
+  }
+  body.scm-registration #registrationForm :where(input:not([type="checkbox"]):not([type="hidden"]):not(.mho-calendar-year), select, textarea),
+  html[lang="ru"] body.scm-registration #registrationForm :where(input:not([type="checkbox"]):not([type="hidden"]):not(.mho-calendar-year), select, textarea) {
+    min-height: 46px !important;
+    border-radius: 10px !important;
+    padding: 9px 12px !important;
+    font-size: 16px !important;
+    line-height: 1.5 !important;
+  }
+  body.scm-registration #registrationForm :where(input:not([type="checkbox"]):not([type="hidden"]):not(.mho-calendar-year), select) {
+    height: 46px !important;
+  }
+  body.scm-registration #registrationForm select { padding-right: 36px !important; }
+  body.scm-registration #registrationForm textarea {
+    min-height: 82px !important;
+    padding-block: 10px !important;
+  }
+  body.scm-registration #registrationForm .border-sky-100 { padding: 16px !important; }
+  body.scm-registration #registrationForm #submitBtn {
+    min-height: 48px !important;
+    margin-top: 20px !important;
+    padding: 11px 16px !important;
+    border-radius: 10px !important;
+    font-size: 16px !important;
+  }
+  body.scm-registration .global-menu-toggle,
+  body.scm-registration .global-menu-toggle.active {
+    width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    top: 12px !important;
+    right: 12px !important;
+    border-radius: 10px !important;
+  }
+  body.scm-registration #registrationForm label[for="studentGroup"] button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.scm-interior *, body.scm-interior *::before, body.scm-interior *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

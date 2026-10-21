@@ -22,302 +22,18 @@
     </style>
     <link rel="stylesheet" href="mobile.css?v=20260701-custom-group-picker">
     <link rel="stylesheet" href="glass-theme.css?v=20260602-cache-fix">
-    <style>
-        .news-page {
-            background:
-                radial-gradient(circle at 16% 12%, rgba(123, 189, 232, 0.48), transparent 26rem),
-                radial-gradient(circle at 88% 8%, rgba(78, 142, 162, 0.54), transparent 28rem),
-                radial-gradient(circle at 52% 74%, rgba(10, 65, 116, 0.72), transparent 34rem),
-                linear-gradient(145deg, #BDD8E9 0%, #7BBDE8 18%, #49769F 42%, #0A4174 68%, #001D39 100%) !important;
-            background-attachment: fixed;
-            min-height: 100vh;
-        }
-
-        .news-page::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            background:
-                linear-gradient(115deg, rgba(255, 255, 255, 0.28), transparent 24%, rgba(255, 255, 255, 0.08) 46%, transparent 70%),
-                radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.25), transparent 34rem);
-            mix-blend-mode: soft-light;
-            z-index: -1;
-        }
-
-        .news-shell {
-            color: #eaf6fc;
-        }
-
-        .news-shell,
-        .news-shell h1,
-        .news-shell h2,
-        .news-shell p,
-        .news-shell a,
-        .news-shell span,
-        .news-shell label {
-            color: #eaf6fc !important;
-        }
-
-        .news-page-header h1,
-        .news-page-header p,
-        .news-page-header a,
-        .news-section-title,
-        .news-shell .flex.items-center.gap-3 span,
-        .news-shell .flex.items-center.gap-3 h2,
-        #announcementsLoading p,
-        #loadingState p {
-            color: #eaf6fc !important;
-        }
-
-        #announcementsLoading,
-        #loadingState,
-        #announcementsLoading *,
-        #loadingState * {
-            color: #eaf6fc !important;
-        }
-
-        .news-page-header a:hover {
-            color: #ffffff !important;
-        }
-
-        .news-page-header h1,
-        .news-section-title {
-            text-shadow: 0 10px 30px rgba(0, 29, 57, 0.24);
-        }
-
-        .news-page-header p {
-            max-width: 46rem;
-            line-height: 1.7;
-            color: rgba(231, 242, 251, 0.88) !important;
-        }
-
-        .news-shell {
-            position: relative;
-            overflow: hidden;
-        }
-
-        .news-shell::before,
-        .news-shell::after {
-            content: "";
-            position: absolute;
-            width: 26rem;
-            height: 26rem;
-            border-radius: 999px;
-            filter: blur(30px);
-            opacity: 0.26;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .news-shell::before {
-            top: 8rem;
-            left: -10rem;
-            background: #7BBDE8;
-        }
-
-        .news-shell::after {
-            right: -11rem;
-            top: 24rem;
-            background: #4E8EA2;
-        }
-
-        .news-shell > * {
-            position: relative;
-            z-index: 1;
-        }
-
-        #announcementsLoading,
-        #loadingState {
-            background: rgba(186, 204, 219, 0.14);
-            border: 1px solid rgba(189, 216, 233, 0.18);
-            border-radius: 28px;
-            box-shadow: 0 24px 60px rgba(0, 16, 34, 0.18);
-            backdrop-filter: blur(22px) saturate(1.08);
-            -webkit-backdrop-filter: blur(22px) saturate(1.08);
-        }
-
-        #announcementsEmpty,
-        #announcementsEmpty *,
-        #emptyState,
-        #emptyState *,
-        #announcementsGrid > *,
-        #announcementsGrid > * *,
-        #seminarsGrid > *,
-        #seminarsGrid > * *,
-        #registrationModal .bg-white,
-        #registrationModal .bg-white * {
-            color: #001d39 !important;
-        }
-
-        #announcementsEmpty,
-        #emptyState,
-        #announcementsGrid > *,
-        #seminarsGrid > *,
-        #registrationModal .bg-white {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(189, 216, 233, 0.14)) !important;
-            border: 1px solid rgba(255, 255, 255, 0.34) !important;
-            box-shadow:
-                0 24px 70px rgba(0, 29, 57, 0.28),
-                inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
-            backdrop-filter: blur(30px) saturate(1.22);
-            -webkit-backdrop-filter: blur(30px) saturate(1.22);
-            position: relative;
-            overflow: hidden;
-        }
-
-        #announcementsGrid > *,
-        #seminarsGrid > * {
-            border-radius: 1.75rem !important;
-            overflow: hidden;
-            transform: translateY(0);
-            transition:
-                transform 240ms ease,
-                box-shadow 240ms ease,
-                border-color 240ms ease,
-                background 240ms ease !important;
-        }
-
-        #announcementsEmpty::before,
-        #emptyState::before,
-        #announcementsGrid > *::before,
-        #seminarsGrid > *::before,
-        #registrationModal .bg-white::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(130deg, rgba(255, 255, 255, 0.38), transparent 32%, rgba(255, 255, 255, 0.08));
-            opacity: 0.82;
-            pointer-events: none;
-        }
-
-        #announcementsGrid > *:hover,
-        #seminarsGrid > *:hover {
-            transform: translateY(-6px);
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.3), rgba(189, 216, 233, 0.18)) !important;
-            box-shadow:
-                0 32px 90px rgba(0, 29, 57, 0.34),
-                inset 0 1px 0 rgba(255, 255, 255, 0.46) !important;
-            border-color: rgba(123, 189, 232, 0.32) !important;
-        }
-
-        #announcementsGrid .border-l-4,
-        #seminarsGrid .border-l-4 {
-            border-left-width: 5px !important;
-        }
-
-        #announcementsGrid .text-gray-700,
-        #announcementsGrid .text-gray-600,
-        #seminarsGrid .text-gray-700,
-        #seminarsGrid .text-gray-600,
-        #registrationModal .text-gray-700,
-        #registrationModal .text-gray-600,
-        #registrationModal .text-gray-400 {
-            color: #17324d !important;
-        }
-
-        #announcementsGrid .text-gray-800,
-        #seminarsGrid .text-gray-800,
-        #registrationModal .text-gray-800 {
-            color: #102943 !important;
-        }
-
-        #announcementsGrid .bg-gray-50,
-        #seminarsGrid .bg-gray-50 {
-            background: rgba(189, 216, 233, 0.16) !important;
-            border: 1px solid rgba(255, 255, 255, 0.24) !important;
-        }
-
-        #announcementsGrid .bg-amber-100,
-        #announcementsGrid .bg-green-100,
-        #announcementsGrid .bg-blue-100,
-        #announcementsGrid .bg-purple-100,
-        #announcementsGrid .bg-pink-100,
-        #announcementsGrid .bg-gray-100,
-        #seminarsGrid .bg-amber-100,
-        #seminarsGrid .bg-green-100,
-        #seminarsGrid .bg-blue-100,
-        #seminarsGrid .bg-purple-100,
-        #seminarsGrid .bg-pink-100,
-        #seminarsGrid .bg-gray-100 {
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
-        }
-
-        #announcementsGrid .text-white,
-        #seminarsGrid .text-white,
-        #registrationModal .text-white,
-        #announcementsGrid .bg-gradient-to-r,
-        #seminarsGrid .bg-gradient-to-r,
-        #registrationModal .bg-gradient-to-r {
-            color: #f7fcff !important;
-        }
-
-        #registrationModal {
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-        }
-
-        #seminarInfo {
-            background: rgba(189, 216, 233, 0.16) !important;
-            border: 1px solid rgba(255, 255, 255, 0.22) !important;
-            border-radius: 1rem !important;
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-        }
-
-        #registrationModal input,
-        #registrationModal textarea {
-            background: rgba(239, 245, 249, 0.84) !important;
-            color: #16314b !important;
-            border: 1px solid rgba(123, 189, 232, 0.24) !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58);
-        }
-
-        #registrationModal input::placeholder,
-        #registrationModal textarea::placeholder {
-            color: #6b8ea9 !important;
-        }
-
-        html[lang="ru"] .news-mobile-title {
-            font-size: clamp(2.75rem, 5.7vw, 4.35rem);
-            line-height: 1.04;
-            letter-spacing: -0.035em;
-        }
-
-        html[lang="ru"] .news-section-title {
-            line-height: 1.12;
-            text-wrap: balance;
-        }
-
-        html[lang="ru"] #announcementsGrid > *,
-        html[lang="ru"] #seminarsGrid > * {
-            min-width: 0;
-        }
-
-        html[lang="ru"] #announcementsGrid a,
-        html[lang="ru"] #seminarsGrid a,
-        html[lang="ru"] #seminarsGrid button,
-        html[lang="ru"] #registrationModal button {
-            white-space: normal;
-            line-height: 1.32;
-            text-align: center;
-        }
-
-        html[lang="ru"] #registrationModal h2 {
-            line-height: 1.18;
-        }
-    </style>
-    <link rel="stylesheet" href="news-mobile.css?v=20261016">
+    <link rel="stylesheet" href="scm-ivory-forest.css?v=20261020">
+    <link rel="stylesheet" href="scm-news.css?v=20261020">
     <script src="i18n.js?v=20260603-bilingual-membership"></script>
     <script src="safe-dom.js"></script>
 </head>
-<body class="news-page news-mobile-page min-h-screen">
+<body class="news-page news-mobile-page scm-interior scm-news min-h-screen">
     <!-- Navigation -->
     <nav class="bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-lg">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <div class="flex items-center">
-                    <h1 class="news-brand text-lg font-bold">🎵 MHO Music Academy</h1>
+                    <span class="news-brand text-lg font-bold">MHO Music Academy</span>
                 </div>
                 <div class="hidden md:flex space-x-4 items-center">
                     <a href="index.html" class="hover:bg-amber-700 px-4 py-2 rounded-lg transition" data-i18n="nav-home">Acasă</a>
@@ -332,76 +48,54 @@
     </nav>
 
     <!-- Main Content -->
-    <div class="news-shell max-w-7xl mx-auto px-4 py-8">
-        <!-- Header -->
-        <div class="news-page-header mb-12 text-center md:text-left">
-            <a href="index.html" class="news-back-link inline-flex items-center text-amber-600 hover:text-amber-800 mb-6 transition font-medium">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                </svg>
-                <span data-i18n="back-to-home">Înapoi la pagina principală</span>
-            </a>
-            <h1 class="news-mobile-title text-4xl md:text-5xl font-extrabold text-gray-900 mb-4" data-i18n="news-title">Noutăți și Seminare</h1>
-            <p class="news-mobile-copy text-lg text-gray-600 max-w-2xl mx-auto md:mx-0" data-i18n="news-desc">Vedeți cele mai recente seminare și evenimente organizate de MHO Music Academy</p>
-        </div>
+    <main class="news-shell">
+        <header class="news-page-header">
+            <div class="news-utility-row">
+                <a href="index.html" class="news-back-link">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M5 12h15"/></svg>
+                    <span data-i18n="back-to-home">Înapoi la pagina principală</span>
+                </a>
+            </div>
+            <p class="news-context" data-news-copy="context">MHO MUSIC ACADEMY / COMUNITATE</p>
+            <h1 class="news-mobile-title" data-i18n="news-title">Noutăți și Seminare</h1>
+            <p class="news-mobile-copy" data-i18n="news-desc">Vedeți cele mai recente seminare și evenimente organizate de MHO Music Academy</p>
+        </header>
 
-        <!-- Announcements Section -->
-        <div class="mb-16">
-            <div class="flex items-center gap-3 mb-8 justify-center md:justify-start">
-                <span class="text-3xl">📢</span>
-                <h2 class="news-section-title text-3xl font-bold text-gray-800" data-i18n="announcements-title">Anunțuri Cursuri</h2>
-            </div>
-            <div id="announcementsLoading" class="text-center py-8">
-                <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-                <p class="mt-4 text-gray-600 text-sm" data-i18n="status-loading-announcements">Se încarcă anunțurile...</p>
-            </div>
-            
-            <div id="announcementsEmpty" class="hidden bg-white rounded-3xl shadow-xl p-16 text-center max-w-2xl mx-auto border border-amber-100 mb-16">
-                <div class="bg-amber-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <span class="text-4xl">📢</span>
+        <section class="news-content" aria-label="Noutăți și Seminare" data-news-aria="feed">
+            <div class="news-toolbar">
+                <div class="news-segments" role="group" aria-label="Filtrează noutățile" data-news-aria="filters">
+                    <button type="button" class="news-segment is-active" data-news-filter="all" aria-pressed="true" data-news-copy="all">Toate</button>
+                    <button type="button" class="news-segment" data-news-filter="announcements" aria-pressed="false" data-news-copy="announcements">Anunțuri</button>
+                    <button type="button" class="news-segment" data-news-filter="seminars" aria-pressed="false" data-news-copy="seminars">Seminare</button>
                 </div>
-                <h3 class="text-2xl font-bold text-gray-800 mb-2" data-i18n="no-announcements">Nu există anunțuri active</h3>
-                <p class="text-gray-600" data-i18n="no-announcements-desc">Momentan nu sunt anunțuri noi pentru cursuri. Reveniți curând!</p>
             </div>
 
-            <div id="announcementsGrid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <!-- Announcement cards will be dynamically inserted here -->
-            </div>
-        </div>
-
-        <!-- Seminars Section -->
-        <div class="mb-16">
-            <div class="flex items-center gap-3 mb-8 justify-center md:justify-start">
-                <span class="text-3xl">🗓️</span>
-                <h2 class="news-section-title text-3xl font-bold text-gray-800" data-i18n="seminars-title">Seminare și Evenimente</h2>
-            </div>
-            
-            <div id="loadingState" class="text-center py-12">
-                <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"></div>
-                <p class="mt-4 text-gray-600" data-i18n="status-loading-seminars">Se încarcă seminarele...</p>
-            </div>
-            
-            <div id="emptyState" class="hidden bg-white rounded-3xl shadow-xl p-16 text-center max-w-2xl mx-auto border border-orange-100 mb-16">
-                <div class="bg-orange-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <span class="text-4xl">📅</span>
-                </div>
-                <h3 class="text-2xl font-bold text-gray-800 mb-2" data-i18n="no-seminars">Nu există seminare</h3>
-                <p class="text-gray-600" data-i18n="no-seminars-desc">Momentan nu sunt seminare programate. Vă rugăm să reveniți mai târziu.</p>
+            <div id="newsFeedback" class="news-feedback" role="status" aria-live="polite">
+                <svg class="news-feedback-icon" aria-hidden="true" viewBox="0 0 48 48" fill="none"><rect x="8" y="10" width="32" height="29" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M15 18h18M15 24h18M15 30h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M16 8v4M32 8v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <h2 id="newsFeedbackTitle" data-news-copy="loadingTitle">Se încarcă noutățile</h2>
+                <p id="newsFeedbackDescription" data-news-copy="loadingDescription">Pregătim cele mai recente informații pentru dumneavoastră.</p>
             </div>
 
-            <div id="seminarsGrid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <!-- Seminar cards will be dynamically inserted here -->
-            </div>
-        </div>
-    </div>
+            <section id="announcementsGroup" class="news-group hidden" aria-labelledby="announcementsHeading">
+                <div class="news-group-heading"><h2 id="announcementsHeading" data-i18n="announcements-title">Anunțuri Cursuri</h2></div>
+                <div id="announcementsGrid" class="news-list"></div>
+            </section>
+            <section id="seminarsGroup" class="news-group hidden" aria-labelledby="seminarsHeading">
+                <div class="news-group-heading"><h2 id="seminarsHeading" data-i18n="seminars-title">Seminare și Evenimente</h2></div>
+                <div id="seminarsGrid" class="news-list"></div>
+            </section>
+            <div id="announcementsLoading" class="hidden" aria-hidden="true"></div>
+            <div id="loadingState" class="hidden" aria-hidden="true"></div>
+        </section>
+    </main>
 
     <!-- Registration Modal -->
-    <div id="registrationModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div id="registrationModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="seminarRegistrationTitle" tabindex="-1">
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div class="p-6">
                 <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-2xl font-bold text-gray-800" data-i18n="modal-seminar-reg-title">Înregistrare la Seminar</h2>
-                    <button id="closeModal" class="text-gray-400 hover:text-gray-600 transition">
+                    <h2 id="seminarRegistrationTitle" class="text-2xl font-bold text-gray-800" data-i18n="modal-seminar-reg-title">Înregistrare la Seminar</h2>
+                    <button id="closeModal" type="button" aria-label="Inchide" data-i18n-aria-label="common-close" class="text-gray-400 hover:text-gray-600 transition">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -413,7 +107,7 @@
                     <p id="modalSeminarDates" class="text-sm text-gray-600"></p>
                 </div>
 
-                <div id="registrationStatusMessage" class="hidden mb-4 p-4 rounded-lg"></div>
+                <div id="registrationStatusMessage" class="hidden mb-4 p-4 rounded-lg" role="status" aria-live="polite"></div>
 
                 <form id="seminarRegistrationForm" class="space-y-4">
                     <div>
@@ -544,7 +238,6 @@
 
         // DOM Elements
         const loadingState = document.getElementById('loadingState');
-        const emptyState = document.getElementById('emptyState');
         const seminarsGrid = document.getElementById('seminarsGrid');
         const registrationModal = document.getElementById('registrationModal');
         const closeModal = document.getElementById('closeModal');
@@ -553,11 +246,112 @@
         const modalSeminarTitle = document.getElementById('modalSeminarTitle');
         const modalSeminarDates = document.getElementById('modalSeminarDates');
         const announcementsLoading = document.getElementById('announcementsLoading');
-        const announcementsEmpty = document.getElementById('announcementsEmpty');
         const announcementsGrid = document.getElementById('announcementsGrid');
+        const newsFeedback = document.getElementById('newsFeedback');
+        const newsFeedbackTitle = document.getElementById('newsFeedbackTitle');
+        const newsFeedbackDescription = document.getElementById('newsFeedbackDescription');
+        const announcementsGroup = document.getElementById('announcementsGroup');
+        const seminarsGroup = document.getElementById('seminarsGroup');
+        const filterButtons = [...document.querySelectorAll('[data-news-filter]')];
+        const pageCopy = {
+            ro: {
+                context: 'MHO MUSIC ACADEMY / COMUNITATE', all: 'Toate', announcements: 'Anunțuri', seminars: 'Seminare',
+                feed: 'Noutăți și seminare', filters: 'Filtrează noutățile', footerLinks: 'Link-uri rapide',
+                footerContext: 'Platformă educațională', loadingTitle: 'Se încarcă noutățile',
+                loadingDescription: 'Pregătim cele mai recente informații pentru dumneavoastră.',
+                emptyAllTitle: 'Nimic nou momentan', emptyAllDescription: 'Anunțurile și seminarele vor apărea aici când sunt disponibile.',
+                emptyAnnouncementsTitle: 'Nu există anunțuri active', emptyAnnouncementsDescription: 'Reveniți curând pentru anunțuri despre cursuri.',
+                emptySeminarsTitle: 'Nu există seminare', emptySeminarsDescription: 'Reveniți curând pentru seminarele viitoare.',
+                errorTitle: 'Noutățile nu pot fi încărcate', errorDescription: 'Încercați din nou puțin mai târziu.',
+                descriptionLabel: 'Descriere', dateLabel: 'Data', periodLabel: 'Perioada',
+                locationLabel: 'Locația desfășurării', readMore: 'Citește mai mult', readLess: 'Arată mai puțin'
+            },
+            ru: {
+                context: 'MHO MUSIC ACADEMY / СООБЩЕСТВО', all: 'Все', announcements: 'Объявления', seminars: 'Семинары',
+                feed: 'Новости и семинары', filters: 'Фильтр новостей', footerLinks: 'Быстрые ссылки',
+                footerContext: 'Образовательная платформа', loadingTitle: 'Загружаем новости',
+                loadingDescription: 'Подготавливаем актуальную информацию для вас.',
+                emptyAllTitle: 'Пока ничего нового', emptyAllDescription: 'Объявления и семинары появятся здесь, когда будут доступны.',
+                emptyAnnouncementsTitle: 'Активных объявлений нет', emptyAnnouncementsDescription: 'Загляните сюда позже за новостями о курсах.',
+                emptySeminarsTitle: 'Семинаров нет', emptySeminarsDescription: 'Загляните сюда позже, чтобы узнать о новых семинарах.',
+                errorTitle: 'Не удалось загрузить новости', errorDescription: 'Пожалуйста, попробуйте позже.',
+                descriptionLabel: 'Описание', dateLabel: 'Дата', periodLabel: 'Период',
+                locationLabel: 'Место проведения', readMore: 'Читать дальше', readLess: 'Свернуть'
+            }
+        };
+        const copy = () => pageCopy[window.i18n?.getLanguage?.() || document.documentElement.lang] || pageCopy.ro;
+        let activeFilter = 'all';
+        let currentAnnouncements = null;
+        let currentSeminars = null;
+        let announcementsError = false;
+        let seminarsError = false;
+
+        function updatePageCopy() {
+            const labels = copy();
+            document.querySelectorAll('[data-news-copy]').forEach(el => { el.textContent = labels[el.dataset.newsCopy]; });
+            document.querySelectorAll('[data-news-aria]').forEach(el => { el.setAttribute('aria-label', labels[el.dataset.newsAria]); });
+            syncNewsView();
+        }
+
+        function syncNewsView() {
+            const showAnnouncements = activeFilter !== 'seminars' && (currentAnnouncements?.length || 0) > 0;
+            const showSeminars = activeFilter !== 'announcements' && (currentSeminars?.length || 0) > 0;
+            announcementsGroup.classList.toggle('hidden', !showAnnouncements);
+            seminarsGroup.classList.toggle('hidden', !showSeminars);
+            filterButtons.forEach(button => {
+                const selected = button.dataset.newsFilter === activeFilter;
+                button.classList.toggle('is-active', selected);
+                button.setAttribute('aria-pressed', String(selected));
+            });
+            const pending = activeFilter === 'announcements' ? currentAnnouncements === null && !announcementsError
+                : activeFilter === 'seminars' ? currentSeminars === null && !seminarsError
+                : (currentAnnouncements === null && !announcementsError) || (currentSeminars === null && !seminarsError);
+            const missing = !showAnnouncements && !showSeminars;
+            newsFeedback.classList.toggle('hidden', !missing);
+            if (!missing) return;
+            const labels = copy();
+            const error = activeFilter === 'announcements' ? announcementsError
+                : activeFilter === 'seminars' ? seminarsError : announcementsError || seminarsError;
+            const heading = pending ? labels.loadingTitle : error ? labels.errorTitle
+                : activeFilter === 'announcements' ? labels.emptyAnnouncementsTitle
+                : activeFilter === 'seminars' ? labels.emptySeminarsTitle : labels.emptyAllTitle;
+            const description = pending ? labels.loadingDescription : error ? labels.errorDescription
+                : activeFilter === 'announcements' ? labels.emptyAnnouncementsDescription
+                : activeFilter === 'seminars' ? labels.emptySeminarsDescription : labels.emptyAllDescription;
+            newsFeedbackTitle.textContent = heading;
+            newsFeedbackDescription.textContent = description;
+            newsFeedback.classList.toggle('is-loading', pending);
+        }
+
+        filterButtons.forEach(button => button.addEventListener('click', () => {
+            activeFilter = button.dataset.newsFilter;
+            syncNewsView();
+        }));
+        document.querySelector('.news-content').addEventListener('click', (event) => {
+            const button = event.target.closest('[data-news-expand]');
+            if (!button) return;
+            const description = document.getElementById(button.getAttribute('aria-controls'));
+            const expanded = button.getAttribute('aria-expanded') !== 'true';
+            description.classList.toggle('is-collapsed', !expanded);
+            button.setAttribute('aria-expanded', String(expanded));
+            button.textContent = expanded ? copy().readLess : copy().readMore;
+        });
+        window.addEventListener('mho:language-change', () => {
+            updatePageCopy();
+            if (currentAnnouncements !== null) renderAnnouncements(currentAnnouncements);
+            if (currentSeminars !== null) renderSeminars(currentSeminars);
+        });
+        updatePageCopy();
+        document.addEventListener('DOMContentLoaded', updatePageCopy);
+        const footerContacts = document.querySelector('.news-footer-contacts');
+        const compactFooter = window.matchMedia('(max-width: 768px)');
+        const syncFooterContacts = () => { footerContacts.open = !compactFooter.matches; };
+        syncFooterContacts();
+        compactFooter.addEventListener('change', syncFooterContacts);
 
         let currentSeminar = null;
         let currentSeminarDetails = null;
+        let modalTrigger = null;
 
         // Format date range
         function formatDateRange(startDate, endDate) {
@@ -580,28 +374,8 @@
             }
         }
 
-        // Truncate description
-        function truncateDescription(description, maxLength = 200) {
-            if (!description) return '';
-            if (description.length <= maxLength) return description;
-            return description.substring(0, maxLength) + '...';
-        }
-
         const esc = (value) => window.SafeDOM.escapeHTML(value);
         const safeLink = (value) => window.SafeDOM.safeURL(value);
-
-        // Get type badge color
-        function getTypeBadgeColor(type) {
-            const colors = {
-                'ORNI': 'bg-amber-100 text-amber-800',
-                'Coarde': 'bg-green-100 text-green-800',
-                'Aerofone': 'bg-blue-100 text-blue-800',
-                'Dirijor': 'bg-purple-100 text-purple-800',
-                'Vioriști': 'bg-pink-100 text-pink-800',
-                'General': 'bg-gray-100 text-gray-800'
-            };
-            return colors[type] || colors['General'];
-        }
 
         function getCourseLabel(type) {
             return window.i18n ? window.i18n.t(getCourseKey(type)) : (type || 'General');
@@ -633,141 +407,96 @@
             }
         }
 
-        // Render announcements
+        // Render the already-loaded data; filtering only changes the visible groups.
         function renderAnnouncements(announcements) {
-            if (announcements.length === 0) {
-                announcementsLoading.classList.add('hidden');
-                announcementsEmpty.classList.remove('hidden');
-                announcementsGrid.classList.add('hidden');
-                return;
-            }
-
+            currentAnnouncements = announcements;
             announcementsLoading.classList.add('hidden');
-            announcementsEmpty.classList.add('hidden');
-            announcementsGrid.classList.remove('hidden');
-
-            announcementsGrid.innerHTML = announcements.map(announcement => {
-                const date = formatAnnouncementDate(announcement.date);
-                const badgeColor = getTypeBadgeColor(announcement.course);
+            announcementsGrid.innerHTML = announcements.map((announcement, index) => {
                 const courseKey = getCourseKey(announcement.course || 'General');
                 const courseLabel = getCourseLabel(announcement.course || 'General');
-                const location = announcement.location || window.i18n.t('location-unspecified');
-                const locationI18n = announcement.location ? '' : ' data-i18n="location-unspecified"';
-
+                const title = announcement.title || courseLabel;
+                const date = announcement.date ? formatAnnouncementDate(announcement.date) : '';
+                const location = announcement.location || '';
+                const descriptionId = `announcement-description-${index}`;
+                const hasLongDescription = (announcement.description || '').length > 180;
                 return `
-                    <div class="announcement-card bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-300 border-l-4 border-amber-500 flex flex-col h-full">
-                        <div class="mb-4">
-                            <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full ${badgeColor}" data-i18n="${courseKey}">
-                                ${esc(courseLabel)}
-                            </span>
-                        </div>
-                        <div class="space-y-3 mb-4">
-                            <div class="flex items-center text-gray-700">
-                                <svg class="w-5 h-5 mr-2 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                                <span class="text-sm font-bold">${date}</span>
+                    <article class="news-entry announcement-card">
+                        <div class="news-entry-body">
+                            <div class="news-entry-meta">
+                                <span class="news-entry-type" data-news-copy="announcements">${copy().announcements}</span>
+                                ${announcement.title ? `<span class="news-entry-course" data-i18n="${courseKey}">${esc(courseLabel)}</span>` : ''}
+                                ${date ? `<span class="news-entry-date"><span data-news-copy="dateLabel">${copy().dateLabel}</span>: ${esc(date)}</span>` : ''}
                             </div>
-                            <div class="flex items-center text-gray-600">
-                                <svg class="w-5 h-5 mr-2 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                </svg>
-                                <span class="text-sm"${locationI18n}>${esc(location)}</span>
-                            </div>
+                            <h3>${esc(title)}</h3>
+                            ${announcement.description ? `<div class="news-entry-description-block">
+                                <span class="news-detail-label" data-news-copy="descriptionLabel">${copy().descriptionLabel}</span>
+                                <p id="${descriptionId}" class="news-entry-description${hasLongDescription ? ' is-collapsed' : ''}">${esc(announcement.description)}</p>
+                                ${hasLongDescription ? `<button type="button" class="news-description-toggle" data-news-expand aria-expanded="false" aria-controls="${descriptionId}">${copy().readMore}</button>` : ''}
+                            </div>` : ''}
+                            ${location ? `<div class="news-entry-location">
+                                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8.5c0 4.1-6 9-6 9s-6-4.9-6-9a6 6 0 1 1 12 0Z"/><circle cx="10" cy="8.5" r="2"/></svg>
+                                <span><span class="news-detail-label" data-news-copy="locationLabel">${copy().locationLabel}</span><span class="news-detail-value">${esc(location)}</span></span>
+                            </div>` : ''}
                         </div>
-                        <p class="text-gray-600 text-sm mb-6 leading-relaxed flex-grow">${esc(announcement.description || '')}</p>
-                        <a 
-                            href="register.html" 
-                            class="inline-flex items-center justify-center w-full bg-gradient-to-r from-amber-600 to-orange-600 text-white py-3 px-4 rounded-xl font-bold hover:from-amber-700 hover:to-orange-700 transition shadow-md hover:shadow-lg transform active:scale-95"
-                        >
-                            <span data-i18n="btn-register-course">Înregistrează-te la Curs</span>
-                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                            </svg>
+                        <a href="register.html" class="news-entry-action news-entry-action-primary">
+                            <span data-i18n="btn-register-course">${window.i18n.t('btn-register-course')}</span>
+                            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12m-5-5 5 5-5 5"/></svg>
                         </a>
-                    </div>
+                    </article>
                 `;
             }).join('');
+            syncNewsView();
         }
 
-        // Render seminar cards
         function renderSeminars(seminars) {
-            if (seminars.length === 0) {
-                loadingState.classList.add('hidden');
-                emptyState.classList.remove('hidden');
-                seminarsGrid.classList.add('hidden');
-                return;
-            }
-
+            currentSeminars = seminars;
             loadingState.classList.add('hidden');
-            emptyState.classList.add('hidden');
-            seminarsGrid.classList.remove('hidden');
-
-            seminarsGrid.innerHTML = seminars.map(seminar => {
-                const dates = formatDateRange(seminar.startDate, seminar.endDate);
-                const description = truncateDescription(seminar.description);
-                const badgeColor = getTypeBadgeColor(seminar.type);
+            seminarsGrid.innerHTML = seminars.map((seminar, index) => {
+                const dates = seminar.startDate && seminar.endDate ? formatDateRange(seminar.startDate, seminar.endDate)
+                    : seminar.startDate ? formatAnnouncementDate(seminar.startDate) : '';
+                const description = seminar.description || '';
+                const descriptionId = `seminar-description-${index}`;
+                const hasLongDescription = description.length > 180;
                 const courseKey = getCourseKey(seminar.type || 'General');
                 const courseLabel = getCourseLabel(seminar.type || 'General');
                 const seminarTitle = seminar.title || window.i18n.t('seminar-no-title');
-                const location = seminar.location || window.i18n.t('location-unspecified');
-                const locationI18n = seminar.location ? '' : ' data-i18n="location-unspecified"';
                 const titleEscaped = esc(seminarTitle);
                 const datesEscaped = esc(dates);
-
+                const link = safeLink(seminar.link);
                 return `
-                    <div class="seminar-card bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-300 border-l-4 border-orange-500 flex flex-col h-full">
-                        <div class="mb-4">
-                            <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full ${badgeColor}" data-i18n="${courseKey}">
-                                ${esc(courseLabel)}
-                            </span>
-                        </div>
-                        <h3 class="text-xl font-bold text-gray-800 mb-4 leading-tight">${esc(seminarTitle)}</h3>
-                        <div class="space-y-3 mb-6">
-                            <div class="flex items-center text-gray-700">
-                                <svg class="w-5 h-5 mr-2 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                                <span class="text-sm font-bold">${dates}</span>
+                    <article class="news-entry seminar-card">
+                        <div class="news-entry-body">
+                            <div class="news-entry-meta">
+                                <span class="news-entry-type" data-news-copy="seminars">${copy().seminars}</span>
+                                <span class="news-entry-course" data-i18n="${courseKey}">${esc(courseLabel)}</span>
+                                ${dates ? `<span class="news-entry-date"><span data-news-copy="periodLabel">${copy().periodLabel}</span>: ${datesEscaped}</span>` : ''}
                             </div>
-                            <div class="flex items-center text-gray-600">
-                                <svg class="w-5 h-5 mr-2 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                </svg>
-                                <span class="text-sm font-medium"${locationI18n}>${esc(location)}</span>
-                            </div>
+                            <h3>${titleEscaped}</h3>
+                            ${description ? `<div class="news-entry-description-block">
+                                <span class="news-detail-label" data-news-copy="descriptionLabel">${copy().descriptionLabel}</span>
+                                <p id="${descriptionId}" class="news-entry-description${hasLongDescription ? ' is-collapsed' : ''}">${esc(description)}</p>
+                                ${hasLongDescription ? `<button type="button" class="news-description-toggle" data-news-expand aria-expanded="false" aria-controls="${descriptionId}">${copy().readMore}</button>` : ''}
+                            </div>` : ''}
+                            ${seminar.location ? `<div class="news-entry-location">
+                                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8.5c0 4.1-6 9-6 9s-6-4.9-6-9a6 6 0 1 1 12 0Z"/><circle cx="10" cy="8.5" r="2"/></svg>
+                                <span><span class="news-detail-label" data-news-copy="locationLabel">${copy().locationLabel}</span><span class="news-detail-value">${esc(seminar.location)}</span></span>
+                            </div>` : ''}
                         </div>
-                        <p class="text-gray-600 text-sm mb-6 leading-relaxed flex-grow">${esc(description)}</p>
-                        <div class="mt-auto space-y-3">
-                            <button 
-                                data-seminar-id="${seminar.id}"
+                        <div class="news-entry-actions">
+                            <button type="button"
+                                data-seminar-id="${esc(seminar.id)}"
                                 data-seminar-title="${titleEscaped}"
                                 data-seminar-dates="${datesEscaped}"
                                 data-seminar-course="${esc(seminar.course || seminar.type || 'General')}"
-                                class="register-seminar-btn inline-flex items-center justify-center w-full bg-gradient-to-r from-amber-600 to-orange-600 text-white py-3 px-4 rounded-xl font-bold hover:from-amber-700 hover:to-orange-700 transition shadow-md hover:shadow-lg transform active:scale-95"
-                            >
+                                class="register-seminar-btn news-entry-action news-entry-action-primary">
                                 <span data-i18n="btn-register-seminar">${window.i18n.t('btn-register-seminar')}</span>
-                                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
+                                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12m-5-5 5 5-5 5"/></svg>
                             </button>
-                            ${safeLink(seminar.link) ? `
-                                <a href="${safeLink(seminar.link)}" target="_blank" rel="noopener noreferrer"
-                                   class="inline-flex items-center justify-center w-full bg-gray-50 text-gray-700 py-3 px-4 rounded-xl font-bold hover:bg-gray-100 transition border border-gray-200">
-                                    <span data-i18n="btn-view-details">${window.i18n.t('btn-view-details')}</span>
-                                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                    </svg>
-                                </a>
-                            ` : ''}
+                            ${link ? `<a href="${link}" target="_blank" rel="noopener noreferrer" class="news-entry-action news-entry-action-secondary"><span data-i18n="btn-view-details">${window.i18n.t('btn-view-details')}</span></a>` : ''}
                         </div>
-                    </div>
+                    </article>
                 `;
             }).join('');
-
-            // Add event listeners to registration buttons
             document.querySelectorAll('.register-seminar-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const seminarId = btn.getAttribute('data-seminar-id');
@@ -777,6 +506,7 @@
                     openRegistrationModal(seminarId, title, dates, course);
                 });
             });
+            syncNewsView();
         }
 
         // Show status message
@@ -791,6 +521,7 @@
 
         // Open registration modal
         function openRegistrationModal(seminarId, title, dates, course) {
+            modalTrigger = document.activeElement;
             currentSeminar = seminarId;
             currentSeminarDetails = {
                 course: course || 'General',
@@ -801,13 +532,35 @@
             registrationModal.classList.remove('hidden');
             registrationStatusMessage.classList.add('hidden');
             seminarRegistrationForm.reset();
+            document.getElementById('regFirstName').focus();
         }
+
+        function restoreModalFocus() {
+            if (modalTrigger?.isConnected) modalTrigger.focus();
+            modalTrigger = null;
+        }
+
+        registrationModal.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeModal.click();
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            const focusable = [...registrationModal.querySelectorAll('button, input, textarea, a[href]')].filter(el => !el.disabled && el.getClientRects().length);
+            if (!focusable.length) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        });
 
         // Close modal
         closeModal.addEventListener('click', () => {
             registrationModal.classList.add('hidden');
             currentSeminar = null;
             currentSeminarDetails = null;
+            restoreModalFocus();
         });
 
         // Close modal when clicking outside
@@ -816,6 +569,7 @@
                 registrationModal.classList.add('hidden');
                 currentSeminar = null;
                 currentSeminarDetails = null;
+                restoreModalFocus();
             }
         });
 
@@ -861,6 +615,7 @@
                     registrationModal.classList.add('hidden');
                     currentSeminar = null;
                     currentSeminarDetails = null;
+                    restoreModalFocus();
                 }, 2000);
             } catch (error) {
                 console.error('Error registering for seminar:', error);
@@ -895,12 +650,9 @@
 
         function handleAnnouncementsError(error) {
             console.error('Error fetching announcements:', error);
-            announcementsLoading.innerHTML = `
-                <div class="text-center py-8">
-                    <div class="text-red-600 text-xl mb-2">❌</div>
-                    <p class="text-gray-600 text-sm">${window.i18n.t('error-loading-announcements')}</p>
-                </div>
-            `;
+            announcementsError = true;
+            announcementsLoading.classList.add('hidden');
+            syncNewsView();
         }
 
         onSnapshot(query(collection(db, 'courseAnnouncements'), orderBy('createdAt', 'desc')), (snapshot) => {
@@ -931,12 +683,9 @@
             renderSeminars(seminars);
         }, (error) => {
             console.error('Error fetching seminars:', error);
-            loadingState.innerHTML = `
-                <div class="text-center py-12">
-                    <div class="text-red-600 text-xl mb-2">❌</div>
-                    <p class="text-gray-600">${window.i18n.t('error-loading-seminars')}</p>
-                </div>
-            `;
+            seminarsError = true;
+            loadingState.classList.add('hidden');
+            syncNewsView();
         });
 
         // Handle logout
@@ -958,43 +707,35 @@
     </script>
 
     <!-- Footer -->
-    <footer class="bg-gradient-to-r from-amber-600 to-orange-600 text-white py-8 mt-12">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-6">
-                <div>
-                    <h3 class="text-xl font-bold mb-4">MHO Music Academy</h3>
+    <footer class="news-footer">
+        <div class="news-footer-inner">
+            <div class="news-footer-top">
+                <div class="news-footer-brand">
+                    <strong>MHO Music Academy</strong>
+                    <span data-news-copy="footerContext">Platformă educațională</span>
                 </div>
-                <div>
-                    <h4 class="text-lg font-semibold mb-4" data-i18n="footer-links-title">Link-uri Rapide</h4>
-                    <ul class="space-y-2">
-                        <li><a href="index.html" class="text-amber-100 hover:text-white transition" data-i18n="nav-home">Acasă</a></li>
-                        <li><a href="noutati.html" class="text-amber-100 hover:text-white transition" data-i18n="nav-news">Noutăți</a></li>
-                        <li><a href="register.html" class="text-amber-100 hover:text-white transition" data-i18n="nav-register">Înregistrare</a></li>
-                        <li><a href="exam.html" class="text-amber-100 hover:text-white transition" data-i18n="nav-exam">Examen</a></li>
-                        <li><a href="galerie.html" class="text-amber-100 hover:text-white transition" data-i18n="nav-gallery">Galerie</a></li>
+                <div class="news-footer-links">
+                    <h2 data-i18n="footer-links-title">Link-uri Rapide</h2>
+                    <nav aria-label="Link-uri Rapide" data-news-aria="footerLinks">
+                        <a href="index.html" data-i18n="nav-home">Acasă</a>
+                        <a href="noutati.html" data-i18n="nav-news">Noutăți</a>
+                        <a href="register.html" data-i18n="nav-register">Înregistrare</a>
+                        <a href="exam.html" data-i18n="nav-exam">Examen</a>
+                        <a href="galerie.html" data-i18n="nav-gallery">Galerie</a>
+                    </nav>
+                </div>
+                <details class="news-footer-contacts" open>
+                    <summary data-i18n="footer-contact-title">Contact</summary>
+                    <ul>
+                        <li><span data-i18n="footer-general-q">pentru întrebări generale - Andrei Borinschi</span><a href="tel:+37369956831">+373 69 956 831</a></li>
+                        <li><span data-i18n="footer-tech-assist">pentru asistență tehnică - Mihail Borinschi</span><a href="tel:+37369597497">+373 69 597 497</a></li>
+                        <li><span data-i18n="footer-exam-q">Oleg Șarcov - răspunzator de cursurile ORNI</span><a href="tel:+37369430494">+373 69 430 494</a></li>
+                        <li><span>Daniel Damian - răspunzator cursurile de dirijor</span><a href="tel:+37369247568">+373 69 247 568</a></li>
+                        <li><span>Sergiu Bazi - răspunzator cursurile Aerofone</span><a href="tel:+37369343678">+373 69 343 678</a></li>
                     </ul>
-                </div>
-                <div>
-                    <h4 class="text-lg font-semibold mb-4" data-i18n="footer-contact-title">Contact</h4>
-                    <p class="text-amber-100 mb-2">
-                        <a href="tel:+37369956831" class="hover:text-white transition underline">+373 69 956 831</a>
-                        <span class="text-sm block mt-1" data-i18n="footer-general-q">- pentru întrebări generale - Andrei Borinschi</span>
-                    </p>
-                    <p class="text-amber-100 mb-2">
-                        <a href="tel:+37369597497" class="hover:text-white transition underline">+373 69 597 497</a>
-                        <span class="text-sm block mt-1" data-i18n="footer-tech-assist">- pentru asistență tehnică - Mihail Borinschi</span>
-                    </p>
-                    <p class="text-amber-100">
-                        <a href="tel:+37369430494" class="hover:text-white transition underline">+373 69 430 494</a>
-                        <span class="text-sm block mt-1" data-i18n="footer-exam-q">- Oleg Șarcov - răspunzator de cursurile ORNI</span>
-                        <span class="text-sm block mt-2"><a href="tel:+37369247568" class="hover:text-white transition underline">+373 69 247 568</a> Daniel Damian - răspunzator cursurile de dirijor</span>
-                        <span class="text-sm block mt-2"><a href="tel:+37369343678" class="hover:text-white transition underline">+373 69 343 678</a> Sergiu Bazi - răspunzator cursurile Aerofone</span>
-                    </p>
-                </div>
+                </details>
             </div>
-            <div class="border-t border-amber-500 pt-6 text-center">
-                <p class="text-amber-100">&copy; 2025 MHO Music Academy. <span data-i18n="footer-rights">Toate drepturile rezervate.</span></p>
-            </div>
+            <div class="news-footer-bottom"><span>&copy; 2025 MHO Music Academy.</span> <span data-i18n="footer-rights">Toate drepturile rezervate.</span></div>
         </div>
     </footer>
 

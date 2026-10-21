@@ -318,122 +318,13 @@
         }
     </style>
     <link rel="stylesheet" href="mobile.css?v=20260701-custom-group-picker">
-    <link rel="stylesheet" href="glass-theme.css?v=20260602-cache-fix">
-    <link rel="stylesheet" href="public-glass-pages.css?v=20260616-glass-transparency">
-    <style>
-        .register-shell,
-        .register-shell * {
-            color: #0f2742;
-        }
-
-        .register-shell .text-white,
-        .register-shell .bg-gradient-to-r,
-        #successModal .text-white,
-        #successModal .bg-amber-600,
-        #successModal .bg-green-600 {
-            color: #f7fbff !important;
-        }
-
-        .register-panel {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(189, 216, 233, 0.12)) !important;
-            border: 1px solid rgba(255, 255, 255, 0.34) !important;
-            box-shadow:
-                0 28px 85px rgba(0, 29, 57, 0.28),
-                inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
-            backdrop-filter: blur(30px) saturate(1.22);
-            -webkit-backdrop-filter: blur(30px) saturate(1.22);
-            position: relative;
-            overflow: visible;
-        }
-
-        .register-panel::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(130deg, rgba(255, 255, 255, 0.34), transparent 34%, rgba(255, 255, 255, 0.08));
-            opacity: 0.82;
-            pointer-events: none;
-        }
-
-        .register-panel > * {
-            position: relative;
-            z-index: 1;
-        }
-
-        .register-panel .birthdate-picker-shell {
-            z-index: 30;
-        }
-
-        .register-panel .birthdate-picker {
-            z-index: 80;
-        }
-
-        .register-panel h2,
-        .register-panel p,
-        .register-panel label,
-        .register-panel span,
-        .register-panel option,
-        .register-panel select,
-        .register-panel input,
-        .register-panel textarea {
-            color: #0f2742 !important;
-        }
-
-        .register-panel input,
-        .register-panel select,
-        .register-panel textarea {
-            background: rgba(214, 227, 237, 0.88) !important;
-            border: 1px solid rgba(123, 189, 232, 0.34) !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
-        }
-
-        .register-panel input::placeholder,
-        .register-panel textarea::placeholder {
-            color: #5f89a8 !important;
-        }
-
-        .register-panel .bg-amber-50 {
-            background: rgba(189, 216, 233, 0.28) !important;
-            border-color: rgba(123, 189, 232, 0.26) !important;
-        }
-
-        .register-panel .bg-gray-200 {
-            background: rgba(189, 216, 233, 0.44) !important;
-            color: #0f2742 !important;
-        }
-
-        .register-panel .bg-gray-800 {
-            background: rgba(0, 29, 57, 0.92) !important;
-            color: #f7fbff !important;
-        }
-
-        #statusMessage {
-            color: #0f2742 !important;
-        }
-
-        #successModal .bg-white {
-            background: rgba(234, 242, 248, 0.92) !important;
-            border: 1px solid rgba(255, 255, 255, 0.48) !important;
-        }
-
-        #successModal h3,
-        #successModal p,
-        #successModal span,
-        #successModal button {
-            color: #0f2742 !important;
-        }
-
-        #successModal a.bg-amber-600,
-        #successModal a.bg-green-600 {
-            color: #f7fbff !important;
-        }
-    </style>
     <link rel="stylesheet" href="register-mobile.css?v=20261016">
     <link rel="stylesheet" href="birthdate-picker.css?v=20261016-grid-b">
+    <link rel="stylesheet" href="scm-ivory-forest.css?v=20261020">
     <script src="i18n.js?v=20260604-group-ru-labels"></script>
     <script src="exam-config.js?v=20260602-register-instrument"></script>
 </head>
-<body class="register-page public-glass-page min-h-screen">
+<body class="register-page public-glass-page scm-interior scm-registration min-h-screen">
     <!-- Navigation -->
     <nav id="mainNav" class="public-glass-nav text-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -454,16 +345,18 @@
     </nav>
 
     <!-- Main Content Container -->
-    <div id="mainContent" class="public-page-shell register-shell max-w-3xl mx-auto px-4 py-8">
+    <main id="mainContent" class="public-page-shell register-shell max-w-3xl mx-auto px-4 py-8">
         <div class="public-glass-panel register-panel rounded-[2rem] p-8">
             <h2 class="text-3xl font-bold text-gray-800 mb-2" data-i18n="reg-title">Înscrierea studenților</h2>
             <p class="text-gray-600 mb-8" data-i18n="reg-desc">Completați formularul de mai jos pentru a vă înscrie la cursurile noastre de muzică</p>
 
             <!-- Status Message -->
-            <div id="statusMessage" class="hidden mb-6 p-4 rounded-lg text-center font-bold"></div>
+            <div id="statusMessage" class="hidden mb-6 p-4 rounded-lg text-center font-bold" role="status" aria-live="polite"></div>
 
             <!-- Registration Form -->
             <form id="registrationForm" class="space-y-6">
+                <section class="scm-form-section" aria-labelledby="scm-student-heading">
+                <h3 id="scm-student-heading" class="scm-section-heading" data-i18n="profile-role-student">Student</h3>
                 <!-- Name Fields -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
@@ -513,16 +406,21 @@
                             data-i18n="placeholder-birth-date-format"
                             placeholder="dd.mm.yyyy"
                             autocomplete="bday"
+                            aria-describedby="ageError"
                         >
                         <div id="ageBadge" class="hidden absolute right-10 top-1/2 -translate-y-1/2 flex items-center gap-2 bg-gradient-to-r from-amber-100 to-orange-100 text-amber-700 px-3 py-1.5 rounded-full text-sm font-bold shadow-md border border-amber-200 pointer-events-none">
                             <span id="ageValue"></span> <span id="ageLabel">ani</span> 🎂
                         </div>
                     </div>
-                    <p id="ageError" class="hidden text-red-500 text-sm mt-2 transform transition-all duration-300" data-i18n="error-age">
+                    <p id="ageError" class="hidden text-red-500 text-sm mt-2 transform transition-all duration-300" data-i18n="error-age" role="alert">
                         ⚠️ Vârsta minimă pentru înscriere este de 13 ani.
                     </p>
                 </div>
 
+                </section>
+
+                <section class="scm-form-section" aria-labelledby="scm-church-heading">
+                <h3 id="scm-church-heading" class="scm-section-heading" data-i18n="label-church">Biserica</h3>
                 <div id="churchMemberQuestionWrapper">
                     <label for="isChurchMember" class="block text-sm font-medium text-gray-700 mb-2">
                         <span data-i18n="label-church-member-question-required">Ești membru al unei biserici? *</span>
@@ -596,6 +494,10 @@
                     </div>
                 </div>
 
+                </section>
+
+                <section class="scm-form-section" aria-labelledby="scm-course-heading">
+                <h3 id="scm-course-heading" class="scm-section-heading" data-i18n="label-course-type">Tipul cursului</h3>
                 <!-- Course Type & Group -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     <div>
@@ -632,7 +534,7 @@
                         <label for="studentGroup" class="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
                             <span data-i18n="label-group-select">Grupă</span><span class="text-red-500">&nbsp;*</span>
                             <div class="relative inline-block">
-                                <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="cursor-help bg-gray-200 text-gray-600 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold hover:bg-amber-500 hover:text-white transition">?</button>
+                                <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" aria-label="Informație despre grupe / Информация о группах" class="cursor-help bg-gray-200 text-gray-600 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold hover:bg-amber-500 hover:text-white transition">?</button>
                                 <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden w-64 p-3 bg-gray-800 text-white text-xs rounded-xl shadow-xl z-10 leading-relaxed">
                                     <p class="font-bold mb-1" data-i18n="dirijor-group-info-title">Informație importantă:</p>
                                     <p data-i18n="dirijor-group-info-desc">Denumirile grupelor pentru cursul de Dirijor s-au schimbat:</p>
@@ -731,6 +633,8 @@
                     </div>
                 </div>
 
+                </section>
+
                 <!-- Submit Button -->
                 <button 
                     type="submit" 
@@ -741,7 +645,7 @@
                 </button>
             </form>
         </div>
-    </div>
+    </main>
 
     <!-- Firebase SDK -->
     <script type="module">

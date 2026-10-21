@@ -39,9 +39,11 @@ flowchart TD
   AdminGate --> Admin["/admin admin.html + course admin pages"]
 
   Register --> Firestore["Cloud Firestore"]
-  ExamHub --> ExamPages["exam/*.html + exam-page.js"]
-  ExamPages --> FirebaseStorage["Firebase Storage"]
-  ExamPages --> Firestore
+  ExamHub --> Assignment["exam-assignment.html"]
+  ExamHub --> Submission["exam-submit.html + shared submission scripts"]
+  Assignment --> Firestore
+  Submission --> FirebaseStorage["Firebase Storage"]
+  Submission --> Firestore
   News --> Firestore
   Gallery --> Firestore
   Gallery --> FirebaseStorage
@@ -58,7 +60,10 @@ Core client-side helpers:
 | `public-auth.js` | Public navigation auth state and admin link visibility |
 | `admin-gate.js` | Protects admin pages and shows admin dashboard only after access is confirmed |
 | `membership-verification.js` | Token generation, WhatsApp URL/message construction, pastor phone normalization |
-| `exam-config.js` | Exam catalog and per-instrument exam page configuration |
+| `exam-config.js` | Exam catalog and instrument configuration; legacy href values identify redirect stubs |
+| `exam-hub.js` | Exam Center selection and context-preserving navigation |
+| `exam-center-theory.js`, `exam-center-practical.js` | Inline published exam and practical assignment views |
+| `exam-theory-shared.js`, `exam-practical-shared.js` | Shared theory lookup/download and practical assignment/deadline operations |
 | `exam-page.js` | Reusable exam submission form, file upload and Firestore metadata write |
 | `safe-dom.js` | Output escaping and safe URL handling |
 | `i18n.js` | Romanian/Russian translation support |
@@ -70,8 +75,10 @@ Core client-side helpers:
 | `/` | `index.html` | Home, navigation and quick access | `users` indirectly for auth/admin link visibility | None |
 | `/noutati` | `noutati.html` | Public course announcements, seminars and seminar registration | `courseAnnouncements`, `announcements`, `seminars`, `seminarRegistrations`, `presence` | None |
 | `/register` | `register.html` | Course registration and membership verification token creation | `registrations`, `membershipVerifications` | None |
-| `/exam` | `exam.html` | Exam category/instrument selection hub | None directly; exam pages use Firestore | None directly |
-| `/exam/...` | `exam/*.html` + `exam-page.js` | Individual exam upload forms | `exams`, `examAssignments` | `exams/{course}/{instrumentSlug}/{group}/performance/`, `exams/{course}/{instrumentSlug}/{group}/scales/` |
+| `/exam` | `exam.html` | Unified Exam Center with selectors, inline theory files and practical assignments | `theory_exams`, `examAssignments` | Theory file downloads |
+| `/exam-assignment.html` | `exam-assignment.html` + `exam-flow.js` | Full assignment, deadline, materials and available theory files | `theory_exams`, `examAssignments` | Theory file downloads |
+| `/exam-submit.html` | `exam-submit.html` + existing theory/practical submission scripts | Separate upload form | `exams`, `theory_exam_submissions`, `examAssignments` | Existing theory and practical upload paths |
+| `/exam/...` | `exam/*.html` + `exam-legacy-redirect.js` | Compatibility redirects to the current workflow | None | None |
 | `/galerie` | `galerie.html` | Public photo gallery grouped by course/year | `gallery` | Reads public image URLs from `gallery/{course}/{year}/` |
 | `/login` | `login.html` | Email/password login, Google login, password reset | `users` via shared profile helper | None |
 | `/admin` | `admin.html` | Main teacher/admin dashboard | `registrations`, `exams`, `seminarRegistrations`, `seminars`, `courseAnnouncements`, `gallery`, `users` | `gallery/{course}/{year}/` |
@@ -124,28 +131,28 @@ Core client-side helpers:
 
 | Requirement | Details |
 |---|---|
-| Purpose | Exam category/instrument selection page |
-| Main UI sections | Navigation, category groups, exam cards for ORNI/Aerofone/Coarde/Dirijor |
+| Purpose | Unified course, discipline, session and group selection |
+| Main UI sections | Selectors, inline theory exam files or practical assignment, assignment and submission actions |
 | Forms | None on hub page |
-| Fields | None on hub page |
-| Buttons/actions | Click exam card to open instrument-specific form |
-| Firebase collections used | None directly on hub page |
+| Fields | Course, discipline, session/group selectors |
+| Buttons/actions | Download a published theory file, view the full assignment, or open the separate submission page |
+| Firebase collections used | Reads `theory_exams` and `examAssignments` |
 | Firebase Storage paths used | None directly on hub page |
 | Validation logic | None on hub page |
-| User flow | Student selects course category and instrument/voice, then continues to `exam/*.html` upload form |
+| User flow | Student selects context, reads the assignment or downloads a theory file, then opens `exam-submit.html` with the same context |
 
-#### `/exam/*.html`
+#### `/exam-submit.html`
 
 | Requirement | Details |
 |---|---|
-| Purpose | Individual exam submission form |
+| Purpose | Dedicated theory or practical exam submission form |
 | Main UI sections | Student info, fixed course/instrument, group/session, assignment/deadline notice, media upload cards, upload progress, status modal |
 | Forms | Exam upload form |
 | Fields | First name, last name, group/session, performance file, scales file |
 | Buttons/actions | Upload performance, upload scales, submit exam |
-| Firebase collections used | Reads `examAssignments`; writes `exams` |
+| Firebase collections used | Reads `examAssignments`; writes `exams` and, for theory, `theory_exam_submissions` |
 | Firebase Storage paths used | `exams/{course}/{instrumentSlug}/{group}/performance/`, `exams/{course}/{instrumentSlug}/{group}/scales/` |
-| Validation logic | Required name/group/files, max 50MB per file, accepted `.mp3/.mp4/.mov`, deadline must not be expired |
+| Validation logic | Existing theory/practical file rules; practical submission closes after the effective deadline including `extensionDays` |
 | User flow | Student selects group, reviews assignment, uploads files, metadata is saved to Firestore, success status is shown |
 
 #### `/galerie`
@@ -379,128 +386,21 @@ Membership statuses to preserve:
 
 Recommended future normalized status: use `not_member` everywhere, but keep backward compatibility with `not_church_member`.
 
-## 6. Exam Page (`/exam`)
+## 6. Exam Center and Submission Pages
 
-Sources: `exam.html`, `exam-hub.js`, `exam-config.js`, `exam/*.html`, `exam-page.js`
+The Ivory & Forest Exam Center in `exam.html` selects course, theory/instrument, session and group. `exam-center-theory.js` uses the shared theory lookup and download module to show ORNI theory files inline. `exam-center-practical.js` uses the shared practical assignment lookup and deadline module to show complete teacher instructions, deadlines, extensions, course materials and available contacts. Both views use the existing Firestore data and preserve Romanian/Russian labels.
 
-### Purpose
+`exam-assignment.html` shows the complete selected assignment and published theory files. `exam-submit.html` reuses `exam-theory-page.js` or `exam-page.js` for the existing submission handlers, file validation, upload progress, Storage paths and Firestore payloads. Practical uploads remain closed after the effective deadline (base deadline plus `extensionDays`). Theory submissions continue writing both `theory_exam_submissions` and `exams`.
 
-`/exam` is an exam selection page. It displays categories and instrument/voice cards. Each card opens a specific exam form under `exam/{category-instrument}.html`.
-
-### Exam Categories and Links
-
-#### ORNI
-
-| Card | Link |
+| Entry | Current behavior |
 |---|---|
-| Domre | `exam/orni-domre.html` |
-| Flaut | `exam/orni-flaut.html` |
-| Clarinet | `exam/orni-clarinet.html` |
-| Oboi | `exam/orni-oboi.html` |
-| Acordeon | `exam/orni-acordeon.html` |
-| Balalaici | `exam/orni-balalaici.html` |
-| Kontrabas | `exam/orni-kontrabas.html` |
+| `exam.html` | Primary student entry point and inline assignment/download view |
+| `exam-assignment.html?course=...` | Full assignment and theory download page |
+| `exam-submit.html?course=...` | Dedicated upload form with selected context |
+| `exam/*.html`, `examene.html`, `exam-muzical.html` | Compatibility redirects through `exam-legacy-redirect.js`; no blue student forms remain at those URLs |
+| `admin-*-examene*.html`, `admin-exam-assignments.html` | Administrator publishing, review and grading interfaces; unchanged by the student redirect migration |
 
-#### Aerofone
-
-| Card | Link |
-|---|---|
-| Flaut | `exam/aerofone-flaut.html` |
-| Clarinet | `exam/aerofone-clarinet.html` |
-| Horn | `exam/aerofone-horn.html` |
-| Trompeta | `exam/aerofone-trompeta.html` |
-| Trombon | `exam/aerofone-trombon.html` |
-| Cornet | `exam/aerofone-cornet.html` |
-| Baritone | `exam/aerofone-baritone.html` |
-| Tuba | `exam/aerofone-tuba.html` |
-
-#### Viori / Coarde
-
-| Card | Link |
-|---|---|
-| Vioara | `exam/coarde-vioara.html` |
-| Viola | `exam/coarde-viola.html` |
-| Violoncel | `exam/coarde-violoncel.html` |
-| Contrabas | `exam/coarde-contrabas.html` |
-
-#### Dirijor de cor
-
-| Card | Link |
-|---|---|
-| Soprane | `exam/dirijor-soprane.html` |
-| Alt | `exam/dirijor-alt.html` |
-| Tenor | `exam/dirijor-tenor.html` |
-| Bas | `exam/dirijor-bas.html` |
-
-### Individual Exam Form Behavior
-
-All instrument pages use `exam-page.js` with page-specific config from `exam-config.js`.
-
-| UI element | Behavior |
-|---|---|
-| Student info | Collects first name and last name |
-| Course/instrument | Pre-filled disabled fields from page config |
-| Group/session | Required select; ORNI has session-style groups, Dirijor has session/group mapping, others use standard groups |
-| Exam assignment | Loads matching `examAssignments` for course/instrument/session and displays teacher instructions |
-| Deadline | If assignment deadline expired, disables uploads and submit button |
-| Performance upload | Required video/audio interpretation, accepts `.mp3`, `.mp4`, `.mov`, max 50MB |
-| Scales upload | Required video/audio scales, accepts `.mp3`, `.mp4`, `.mov`, max 50MB |
-| Submission | Uploads files to Storage, saves metadata to Firestore, shows success status/modal |
-
-Current storage paths:
-
-```txt
-exams/{course}/{instrumentSlug}/{group}/performance/{timestamp}_{filename}
-exams/{course}/{instrumentSlug}/{group}/scales/{timestamp}_{filename}
-```
-
-Firestore write:
-
-```js
-exams/{autoId}
-```
-
-Sample document:
-
-```json
-{
-  "userId": "firebaseAuthUid-or-null",
-  "email": "student@example.com",
-  "firstName": "Ion",
-  "lastName": "Popescu",
-  "course": "ORNI",
-  "courseLabel": "ORNI",
-  "instrument": "Flaut",
-  "instrumentSlug": "orni-flaut",
-  "group": "Sesia 1-2",
-  "examTitle": "Interpretare Flaut",
-  "fileName": "interpretare.mp4",
-  "fileURL": "https://firebasestorage.googleapis.com/...",
-  "fileSize": 12345678,
-  "fileType": "video/mp4",
-  "filePath": "exams/ORNI/orni-flaut/Sesia_1-2/performance/...",
-  "performanceFileURL": "https://firebasestorage.googleapis.com/...",
-  "performanceFileName": "interpretare.mp4",
-  "performanceFileSize": 12345678,
-  "performanceFileType": "video/mp4",
-  "scalesFileURL": "https://firebasestorage.googleapis.com/...",
-  "scalesFileName": "game.mp4",
-  "scalesFileSize": 12345678,
-  "scalesFileType": "video/mp4",
-  "scalesFilePath": "exams/ORNI/orni-flaut/Sesia_1-2/scales/...",
-  "createdAt": "2026-06-05T10:00:00.000Z",
-  "timestamp": "Date"
-}
-```
-
-Recommended future storage path, especially for mobile:
-
-```txt
-exams/{course}/{instrument}/{studentIdOrSubmissionId}/performance/{filename}
-exams/{course}/{instrument}/{studentIdOrSubmissionId}/theory/{filename}
-```
-
-Theory exam support also exists in the codebase through `theory_exams`, `theory_exam_submissions`, `exam/teorie-*.html` and `admin-theory-exams.js`.
+The existing practical Storage paths are `exams/{course}/{instrumentSlug}/{group}/performance/` and `exams/{course}/{instrumentSlug}/{group}/scales/`. Theory uses its existing `theory_submissions/` path. The project keeps its current `exams`, `theory_exam_submissions`, `theory_exams` and `examAssignments` document structures.
 
 ## 7. News and Seminars Page (`/noutati`)
 
@@ -1169,7 +1069,8 @@ The mobile app should use:
 | `/` | `HomeScreen` |
 | `/register` | `RegisterScreen` |
 | `/exam` | `ExamSelectionScreen` |
-| `exam/*.html` | `ExamUploadScreen` |
+| `exam-assignment.html` | `ExamAssignmentScreen` |
+| `exam-submit.html` | `ExamUploadScreen` |
 | `/noutati` | `NewsScreen` |
 | `/galerie` | `GalleryScreen` |
 | `/login` | `LoginScreen` |
