@@ -316,13 +316,30 @@
         #successModal.show {
             display: flex;
         }
+
+        .registration-success-card { max-width: 32rem; width: min(100%, 32rem); max-height: calc(100vh - 2rem); overflow-y: auto; padding: clamp(1.5rem, 5vw, 2.5rem); border-radius: 1.5rem; background: #fff; box-shadow: 0 24px 64px rgba(18, 49, 39, .22); }
+        .registration-success-icon { width: 4.5rem; height: 4.5rem; margin: 0 auto 1.25rem; border-radius: 999px; display: grid; place-items: center; background: #e4f4ec; color: #197047; }
+        .registration-success-card h3 { margin: 0; color: #174637; font-size: clamp(1.55rem, 6vw, 2.1rem); line-height: 1.15; font-weight: 800; }
+        .registration-success-card p { margin: .85rem auto 1.5rem; max-width: 25rem; color: #607168; font-size: 1rem; line-height: 1.5; }
+        #modalCTA { display: grid; gap: .75rem; }
+        #modalCTA .success-action, .success-home { min-height: 3.1rem; width: 100%; display: inline-flex; align-items: center; justify-content: center; padding: .75rem 1rem; border-radius: .8rem; background: #205946; color: #fff; font-weight: 700; text-decoration: none; }
+        #modalCTA .success-action:hover, .success-home:hover { background: #174637; }
+        .success-secondary { display: inline-flex; justify-content: center; margin-top: 1.15rem; color: #49645a; font-size: .9rem; font-weight: 650; text-decoration: none; }
+        .success-secondary:hover { color: #174637; }
+        .registration-field-note { margin: .375rem 0 0; color: var(--scm-muted, #58655f); font-size: .875rem; }
+        #registrationFieldError { margin: .375rem 0 0; color: var(--scm-error, #952b31); font-size: .875rem; line-height: 1.4; overflow-wrap: anywhere; }
+        body.scm-registration #registrationForm :is(input, select, textarea)[aria-invalid="true"] {
+            border-color: var(--scm-error, #952b31) !important;
+        }
     </style>
-    <link rel="stylesheet" href="mobile.css?v=20260701-custom-group-picker">
-    <link rel="stylesheet" href="register-mobile.css?v=20261016">
+    <link rel="stylesheet" href="mobile.css?v=86d8ebced391">
+    <link rel="stylesheet" href="register-mobile.css?v=86d8ebced391">
     <link rel="stylesheet" href="birthdate-picker.css?v=20261016-grid-b">
-    <link rel="stylesheet" href="scm-ivory-forest.css?v=20261020">
-    <script src="i18n.js?v=20260604-group-ru-labels"></script>
+    <link rel="stylesheet" href="scm-ivory-forest.css?v=58221a9bf5f0">
+    <link rel="stylesheet" href="registration-period.css?v=20261023">
+    <script src="i18n.js?v=indrumare-curs-1"></script>
     <script src="exam-config.js?v=20260602-register-instrument"></script>
+    <script src="registration-period.js?v=20261023"></script>
 </head>
 <body class="register-page public-glass-page scm-interior scm-registration min-h-screen">
     <!-- Navigation -->
@@ -347,14 +364,16 @@
     <!-- Main Content Container -->
     <main id="mainContent" class="public-page-shell register-shell max-w-3xl mx-auto px-4 py-8">
         <div class="public-glass-panel register-panel rounded-[2rem] p-8">
-            <h2 class="text-3xl font-bold text-gray-800 mb-2" data-i18n="reg-title">Înscrierea studenților</h2>
-            <p class="text-gray-600 mb-8" data-i18n="reg-desc">Completați formularul de mai jos pentru a vă înscrie la cursurile noastre de muzică</p>
+            <h2 id="registrationTitle" class="text-3xl font-bold text-gray-800 mb-2" data-i18n="reg-title">Înscrierea studenților</h2>
+            <p id="registrationDescription" class="text-gray-600 mb-8" data-i18n="reg-desc">Completați formularul de mai jos pentru a vă înscrie la cursurile noastre de muzică</p>
 
             <!-- Status Message -->
-            <div id="statusMessage" class="hidden mb-6 p-4 rounded-lg text-center font-bold" role="status" aria-live="polite"></div>
+            <div id="statusMessage" class="hidden mb-6 p-4 rounded-lg text-center font-bold" role="status" aria-live="polite" tabindex="-1"></div>
+
+            <div id="registrationPeriodNotice" class="registration-period-notice" hidden role="status" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><strong id="registrationPeriodTitle"></strong><p id="registrationPeriodMessage"></p><button id="retryPublicRegistrationPeriod" type="button" hidden>Reîncearcă</button></div></div>
 
             <!-- Registration Form -->
-            <form id="registrationForm" class="space-y-6">
+            <form id="registrationForm" class="space-y-6" novalidate>
                 <section class="scm-form-section" aria-labelledby="scm-student-heading">
                 <h3 id="scm-student-heading" class="scm-section-heading" data-i18n="profile-role-student">Student</h3>
                 <!-- Name Fields -->
@@ -367,6 +386,7 @@
                             type="text" 
                             id="firstName" 
                             required
+                            maxlength="120"
                             class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                             data-i18n="reg-placeholder-family-name"
                             placeholder="Introduceți numele"
@@ -380,6 +400,7 @@
                             type="text" 
                             id="lastName" 
                             required
+                            maxlength="120"
                             class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                             data-i18n="reg-placeholder-given-name"
                             placeholder="Introduceți prenumele"
@@ -445,6 +466,7 @@
                         <input 
                             type="text" 
                             id="church" 
+                            maxlength="250"
                             class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                             data-i18n="placeholder-church-name"
                             placeholder="Introduceți numele bisericii"
@@ -459,10 +481,13 @@
                             id="education"
                             rows="3"
                             required
+                            maxlength="250"
+                            aria-describedby="educationLength"
                             class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent resize-none"
                             data-i18n="placeholder-education"
                             placeholder="Scrie ce studii are elevul sau ce pregătire muzicală are"
                         ></textarea>
+                        <p id="educationLength" class="registration-field-note">0 / 250 de caractere</p>
                     </div>
 
                     <!-- Pastor Information -->
@@ -474,6 +499,7 @@
                             <input 
                                 type="text" 
                                 id="pastorName" 
+                                maxlength="120"
                                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                                 data-i18n="placeholder-pastor-name"
                                 placeholder="Introduceți numele pastorului"
@@ -486,6 +512,7 @@
                             <input 
                                 type="tel" 
                                 id="pastorPhone" 
+                                maxlength="80"
                                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                                 data-i18n="placeholder-pastor-phone"
                                 placeholder="Introduceți numărul de telefon"
@@ -531,27 +558,13 @@
                         </select>
                     </div>
                     <div>
-                        <label for="studentGroup" class="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                            <span data-i18n="label-group-select">Grupă</span><span class="text-red-500">&nbsp;*</span>
-                            <div class="relative inline-block">
-                                <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" aria-label="Informație despre grupe / Информация о группах" class="cursor-help bg-gray-200 text-gray-600 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold hover:bg-amber-500 hover:text-white transition">?</button>
-                                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden w-64 p-3 bg-gray-800 text-white text-xs rounded-xl shadow-xl z-10 leading-relaxed">
-                                    <p class="font-bold mb-1" data-i18n="dirijor-group-info-title">Informație importantă:</p>
-                                    <p data-i18n="dirijor-group-info-desc">Denumirile grupelor pentru cursul de Dirijor s-au schimbat:</p>
-                                    <ul class="mt-1 space-y-0.5 opacity-90">
-                                        <li data-i18n="dirijor-group-session-1">Curs 1 (grupa B)</li>
-                                        <li data-i18n="dirijor-group-session-2">Curs 2 (grupa A)</li>
-                                        <li data-i18n="dirijor-group-session-harmony">Curs 3, 4, 5, 6 (armonie)</li>
-                                    </ul>
-                                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
-                                </div>
-                            </div>
+                        <label for="studentGroup" class="block text-sm font-medium text-gray-700 mb-2">
+                            <span id="studentGroupLabel" data-i18n="label-group-select">Grupă</span><span class="text-red-500">&nbsp;*</span>
                         </label>
                         <select 
                             id="studentGroup" 
                             required
                             class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
-                            data-i18n="placeholder-group-select"
                         >
                             <option value="" data-i18n="placeholder-group-select">Selectați grupa...</option>
                             <option value="Pentru prima data" data-i18n="group-first-time">Pentru prima dată</option>
@@ -561,6 +574,9 @@
                             <option value="A" data-i18n="group-a">A</option>
                             <option value="Armonie" data-i18n="group-harmony">Armonie</option>
                         </select>
+                        <p id="dirijorRegistrationLevelGuide" class="mt-2 text-sm leading-relaxed text-gray-700" data-i18n="dirijor-registration-next-course-guide" hidden>
+                            Dacă ai mai studiat la Dirijor, alege cursul în care ai trecut, așa cum scrie în foaia matricolă. Dacă ai urmat Curs 3 și ai trecut la Curs 4, la înscriere alegi Curs 4.
+                        </p>
                     </div>
                 </div>
 
@@ -643,15 +659,18 @@
                 >
                     <span id="submitBtnText" data-i18n="btn-submit-reg">Trimiteți înscrierea</span>
                 </button>
+                <p id="registrationFieldError" role="alert" hidden></p>
             </form>
+            <a id="registrationEditBack" href="dashboard.html" class="mt-4 underline" data-i18n="reg-edit-back" hidden>Înapoi la cursurile mele</a>
         </div>
     </main>
 
     <!-- Firebase SDK -->
     <script type="module">
         import { getApp, getApps, initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-        import { getFirestore, collection, addDoc, serverTimestamp, setDoc, doc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+        import { getFirestore, collection, doc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+        import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js';
 
         // Firebase configuration
         const firebaseConfig = {
@@ -668,9 +687,24 @@
         const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
+        const functions = getFunctions(app);
+        const submitRegistration = httpsCallable(functions, 'submitMobileCourseRegistration');
+        const fetchRegistration = httpsCallable(functions, 'getCourseRegistrationForEdit');
+        const saveRegistration = httpsCallable(functions, 'updateCourseRegistration');
 
         // DOM Elements
         const form = document.getElementById('registrationForm');
+        form.style.display = 'none';
+        const registrationParams = new URLSearchParams(location.search);
+        const editRegistrationId = registrationParams.get('edit');
+        const requestedCourse = ['ORNI', 'Dirijor', 'Aerofone', 'Coarde'].find(course => course === registrationParams.get('course'));
+        const returnParams = new URLSearchParams();
+        if (editRegistrationId) returnParams.set('edit', editRegistrationId);
+        if (requestedCourse) returnParams.set('course', requestedCourse);
+        const signInUrl = 'login.html?redirect=' + encodeURIComponent('register.html' + (returnParams.size ? '?' + returnParams : ''));
+        let editingRegistration = null;
+        let submittingRegistration = false;
+        let registrationAttempt = null;
         const statusMessage = document.getElementById('statusMessage');
         const submitBtn = document.getElementById('submitBtn');
         const submitBtnText = document.getElementById('submitBtnText');
@@ -694,8 +728,103 @@
         const churchMemberFields = document.getElementById('churchMemberFields');
         const churchInput = document.getElementById('church');
         const educationInput = document.getElementById('education');
+        const educationLength = document.getElementById('educationLength');
+        const registrationFieldError = document.getElementById('registrationFieldError');
         const pastorNameInput = document.getElementById('pastorName');
         const pastorPhoneInput = document.getElementById('pastorPhone');
+        const registrationPeriodNotice = document.getElementById('registrationPeriodNotice');
+        const registrationPeriodTitle = document.getElementById('registrationPeriodTitle');
+        const registrationPeriodMessage = document.getElementById('registrationPeriodMessage');
+        const retryPublicRegistrationPeriod = document.getElementById('retryPublicRegistrationPeriod');
+        const studentGroupSelect = document.getElementById('studentGroup');
+        const studentGroupLabel = document.getElementById('studentGroupLabel');
+        const dirijorRegistrationLevelGuide = document.getElementById('dirijorRegistrationLevelGuide');
+        const editableHistoryControls = [educationInput, previousCourseParticipationSelect, previousCourseTypeSelect, previousCourseLevelSelect];
+        const editableChurchControls = [churchInput, pastorNameInput, pastorPhoneInput];
+        const registrationPeriodHelpers = window.MHORegistrationPeriod;
+        const registrationBirthDateCalendar = new Intl.DateTimeFormat('en-CA', {
+            timeZone: registrationPeriodHelpers.DEFAULT_TIME_ZONE,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+        });
+        const registrationFields = new Map([
+            ['firstName', form.elements.firstName],
+            ['lastName', form.elements.lastName],
+            ['birthDate', birthDateDisplay],
+            ['isChurchMember', isChurchMemberSelect],
+            ['churchName', churchInput],
+            ['education', educationInput],
+            ['pastorName', pastorNameInput],
+            ['pastorPhone', pastorPhoneInput],
+            ['courseType', courseTypeSelect],
+            ['instrumentSlug', studentInstrumentSelect],
+            ['studentGroup', studentGroupSelect],
+            ['firstTimeInCourse', studentGroupSelect],
+            ['hasPreviousCourse', previousCourseParticipationSelect],
+            ['previousCourseType', previousCourseTypeSelect],
+            ['previousCourseTypeLabel', previousCourseTypeSelect],
+            ['previousCourseLevel', previousCourseLevelSelect],
+            ['previousCourseLevelLabel', previousCourseLevelSelect],
+        ]);
+        let activeFieldError = null;
+        const registrationSettings = new Map();
+        let registrationSettingsLoaded = false;
+        let registrationSettingsFailed = false;
+        let registrationSettingsUnsubscribe = null;
+
+        function periodLocale() { return window.i18n?.getLanguage?.() === 'ru' ? 'ru-RU' : 'ro-RO'; }
+        function periodCopy(key) {
+            const text = {
+                ro: { checkingTitle:'Verificăm perioada de înscriere',checking:'Așteaptă câteva momente înainte de trimitere.',openTitle:'Înscrieri deschise',open:'Înscrierile sunt deschise până la {date}.',scheduledTitle:'Înscrieri programate',scheduled:'Înscrierile nu au început încă. Se vor deschide la {date}.',expiredTitle:'Înscrieri închise',expired:'Perioada de înscriere s-a încheiat.',closedTitle:'Înscrieri închise',closed:'Înscrierile sunt momentan închise.',invalidTitle:'Înscriere indisponibilă',invalid:'Nu am putut verifica o perioadă validă de înscriere.',selectTitle:'Alege cursul',select:'Selectează cursul pentru a verifica perioada de înscriere.' },
+                ru: { checkingTitle:'Проверяем период регистрации',checking:'Подождите несколько секунд перед отправкой.',openTitle:'Регистрация открыта',open:'Регистрация открыта до {date}.',scheduledTitle:'Регистрация запланирована',scheduled:'Регистрация ещё не началась. Она откроется {date}.',expiredTitle:'Регистрация закрыта',expired:'Период регистрации завершён.',closedTitle:'Регистрация закрыта',closed:'Регистрация временно закрыта.',invalidTitle:'Регистрация недоступна',invalid:'Не удалось проверить корректный период регистрации.',selectTitle:'Выберите курс',select:'Выберите курс, чтобы проверить период регистрации.' }
+            };
+            return text[window.i18n?.getLanguage?.() === 'ru' ? 'ru' : 'ro'][key] || key;
+        }
+        function selectedRegistrationState() {
+            if (!courseTypeSelect.value) return { key:'select', open:true };
+            if (!registrationSettingsLoaded) return { key:'checking', open:false };
+            if (registrationSettingsFailed) return { key:'invalid', open:false };
+            return registrationPeriodHelpers.status(registrationSettings.get(courseTypeSelect.value));
+        }
+        function setRegistrationControls(open) {
+            for (const control of form.elements) {
+                control.disabled = submittingRegistration || (!open && control !== courseTypeSelect);
+            }
+            form.classList.toggle('registration-period-locked', !open);
+        }
+        function renderRegistrationPeriod() {
+            if (editRegistrationId) {
+                registrationPeriodNotice.hidden = true;
+                [...form.elements].forEach((control) => {
+                    const editable = control === submitBtn || editableHistoryControls.includes(control) ||
+                        (editingRegistration?.canEditChurchDetails && editableChurchControls.includes(control));
+                    control.disabled = !editingRegistration || submittingRegistration || !editable;
+                });
+                return;
+            }
+            const state = selectedRegistrationState();
+            retryPublicRegistrationPeriod.hidden = state.key !== 'invalid';
+            retryPublicRegistrationPeriod.textContent = window.i18n?.getLanguage?.() === 'ru' ? 'Повторить' : 'Reîncearcă';
+            if (state.key === 'select') {
+                registrationPeriodNotice.hidden = true;
+                setRegistrationControls(true);
+                studentInstrumentSelect.disabled = true;
+                return;
+            }
+            if (state.key === 'unconfigured') {
+                registrationPeriodNotice.hidden = true;
+                setRegistrationControls(true);
+                updateDirijorRegistrationAccessState();
+                return;
+            }
+            const date = registrationPeriodHelpers.format(state.key === 'scheduled' ? state.start : state.end, periodLocale(), registrationPeriodHelpers.DEFAULT_TIME_ZONE);
+            registrationPeriodTitle.textContent = periodCopy(`${state.key}Title`);
+            registrationPeriodMessage.textContent = periodCopy(state.key).replace('{date}', date);
+            registrationPeriodNotice.className = `registration-period-notice${state.key === 'scheduled' ? ' is-scheduled' : state.open ? '' : ' is-closed'}`;
+            registrationPeriodNotice.hidden = false;
+            setRegistrationControls(state.open);
+        }
 
         function isDirijorCourseSelected() {
             return courseTypeSelect.value === 'Dirijor';
@@ -707,9 +836,11 @@
 
         function togglePreviousCourseFields() {
             const hasPreviousCourse = previousCourseParticipationSelect.value === 'yes';
+            const oldHistoryIncomplete = editingRegistration?.hasPreviousCourse &&
+                (!editingRegistration.previousCourseType || !editingRegistration.previousCourseLevel);
             previousCourseFields.classList.toggle('hidden', !hasPreviousCourse);
-            previousCourseTypeSelect.required = hasPreviousCourse;
-            previousCourseLevelSelect.required = hasPreviousCourse;
+            previousCourseTypeSelect.required = hasPreviousCourse && !oldHistoryIncomplete;
+            previousCourseLevelSelect.required = hasPreviousCourse && !oldHistoryIncomplete;
             if (!hasPreviousCourse) {
                 previousCourseTypeSelect.value = '';
                 previousCourseLevelSelect.value = '';
@@ -734,7 +865,14 @@
             const labelKey = isDirijor ? 'label-student-voice' : 'label-student-instrument';
             const placeholder = window.i18n ? window.i18n.t(placeholderKey) : (isDirijor ? 'Selectati vocea...' : 'Selectati instrumentul...');
             const label = window.i18n ? window.i18n.t(labelKey) : (isDirijor ? 'Vocea pe care o canta' : 'Instrumentul la care canta');
-            const courseItems = (window.MHO_EXAM_INSTRUMENTS || []).filter((item) => item.course === selectedCourse);
+            const courseItems = isDirijor
+                ? [
+                    { slug: 'dirijor-soprano', instrument: 'Soprană' },
+                    { slug: 'dirijor-alto', instrument: 'Alt' },
+                    { slug: 'dirijor-tenor', instrument: 'Tenor' },
+                    { slug: 'dirijor-bas', instrument: 'Bas' },
+                ]
+                : (window.MHO_EXAM_INSTRUMENTS || []).filter((item) => item.course === selectedCourse);
 
             studentInstrumentLabel.textContent = label;
             studentInstrumentSelect.innerHTML = `<option value="">${placeholder}</option>`;
@@ -752,9 +890,9 @@
         }
 
         function isDateInDirijorRegistrationWindow(date = new Date()) {
-            const year = date.getFullYear();
-            const start = new Date(year, 9, 1, 0, 0, 0, 0);
-            const end = new Date(year, 10, 30, 23, 59, 59, 999);
+            const year = date.getUTCFullYear();
+            const start = new Date(Date.UTC(year, 8, 30, 21, 0, 0, 0));
+            const end = new Date(Date.UTC(year, 10, 30, 21, 59, 59, 999));
 
             return date >= start && date <= end;
         }
@@ -766,14 +904,13 @@
         }
 
         function updateDirijorRegistrationAccessState() {
-            const isDirijorOutsideWindow = isDirijorCourseSelected() && !isDateInDirijorRegistrationWindow();
+            if (editRegistrationId) return;
+            const isDirijorOutsideWindow = isDirijorCourseSelected() && !registrationSettings.has('Dirijor') && !isDateInDirijorRegistrationWindow();
 
-            submitBtn.disabled = isDirijorOutsideWindow;
+            submitBtn.disabled = isDirijorOutsideWindow || submittingRegistration;
 
             if (isDirijorOutsideWindow) {
                 showStatus(getDirijorRegistrationWindowMessage(), 'error');
-            } else if (courseTypeSelect.value) {
-                hideStatus();
             }
         }
 
@@ -781,24 +918,19 @@
             churchMemberQuestionWrapper.classList.remove('hidden');
             isChurchMemberSelect.required = true;
             churchMemberFields.classList.remove('hidden');
-            [churchInput, educationInput, pastorNameInput, pastorPhoneInput].forEach((field) => {
-                field.required = true;
-            });
+            for (const [field, key] of [[churchInput, 'churchName'], [educationInput, 'education'], [pastorNameInput, 'pastorName'], [pastorPhoneInput, 'pastorPhone']]) {
+                field.required = !editingRegistration || Boolean(editingRegistration[key]);
+            }
         }
 
         // Calculate age from birth date
         function calculateAge(birthDate) {
             if (!birthDate) return null;
-            const today = new Date();
-            const birth = new Date(birthDate);
-            let age = today.getFullYear() - birth.getFullYear();
-            const monthDiff = today.getMonth() - birth.getMonth();
-            
-            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
-                age--;
-            }
-            
-            return age;
+            const [year, month, day] = birthDate.split('-').map(Number);
+            const today = Object.fromEntries(registrationBirthDateCalendar.formatToParts(new Date())
+                .filter(({ type }) => type !== 'literal').map(({ type, value }) => [type, Number(value)]));
+            const hadBirthday = today.month > month || (today.month === month && today.day >= day);
+            return today.year - year - (hadBirthday ? 0 : 1);
         }
 
         function formatDisplayDate(dateString) {
@@ -894,6 +1026,105 @@
             statusMessage.classList.add('hidden');
         }
 
+        function updateEducationLength() {
+            const units = periodLocale() === 'ru-RU' ? 'символов' : 'de caractere';
+            educationLength.textContent = `${educationInput.value.length} / ${educationInput.maxLength} ${units}`;
+        }
+
+        function fieldErrorText({ control, reason }) {
+            const field = control.labels?.[0]?.textContent.replace(/\s*\*\s*$/, '').trim() || control.id;
+            const limit = control.maxLength;
+            if (periodLocale() === 'ru-RU') {
+                if (reason === 'required') return `Заполните поле «${field}».`;
+                if (reason === 'max-length' && limit > 0) return `Сократите текст в поле «${field}» до ${limit} символов.`;
+                if (reason === 'minimum-age') return 'Дата рождения. Минимальный возраст для записи — 13 лет.';
+                if (control === birthDateDisplay) return 'Введите корректную дату рождения в формате ДД.ММ.ГГГГ.';
+                return `Проверьте поле «${field}».`;
+            }
+            if (reason === 'required') return `Completează câmpul „${field}”.`;
+            if (reason === 'max-length' && limit > 0) return `Scurtează textul din „${field}” la maximum ${limit} de caractere.`;
+            if (reason === 'minimum-age') return 'Data nașterii trebuie să indice o vârstă de cel puțin 13 ani.';
+            if (control === birthDateDisplay) return 'Introdu o dată de naștere validă în formatul ZZ.LL.AAAA.';
+            return `Verifică câmpul „${field}”.`;
+        }
+
+        function clearFieldError() {
+            if (!activeFieldError) return;
+            const { control } = activeFieldError;
+            control.removeAttribute('aria-invalid');
+            const describedBy = control.getAttribute('aria-describedby')?.split(/\s+/)
+                .filter((id) => id && id !== registrationFieldError.id);
+            if (describedBy?.length) control.setAttribute('aria-describedby', describedBy.join(' '));
+            else control.removeAttribute('aria-describedby');
+            registrationFieldError.hidden = true;
+            activeFieldError = null;
+        }
+
+        function showFieldError(control, reason) {
+            clearFieldError();
+            if (control === birthDateDisplay) ageError.classList.add('hidden');
+            if (control.disabled) {
+                showStatus(fieldErrorText({ control, reason }), 'error');
+                statusMessage.focus();
+                return;
+            }
+            activeFieldError = { control, reason };
+            const anchor = control === educationInput ? educationLength :
+                control === birthDateDisplay ? control.closest('.birthdate-picker-shell') : control;
+            anchor.after(registrationFieldError);
+            control.setAttribute('aria-invalid', 'true');
+            control.setAttribute('aria-describedby', [control.getAttribute('aria-describedby'), registrationFieldError.id]
+                .filter(Boolean).join(' '));
+            registrationFieldError.hidden = false;
+            registrationFieldError.textContent = fieldErrorText(activeFieldError);
+            control.focus({ preventScroll: true });
+            control.scrollIntoView({ block: 'center' });
+        }
+
+        function validateFormFields() {
+            for (const control of form.elements) {
+                if (!control.willValidate) continue;
+                const value = control.value.trim();
+                if (control.required && !value) {
+                    showFieldError(control, 'required');
+                    return false;
+                }
+                const savedValue = editingRegistration?.[control === churchInput ? 'churchName' : control.id];
+                if (control.maxLength > 0 && control.value.length > control.maxLength && value !== savedValue) {
+                    showFieldError(control, 'max-length');
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function registrationValidationError(error) {
+            if (error.code !== 'functions/invalid-argument' && error.code !== 'invalid-argument') return null;
+            const legacyField = /^Invalid ([A-Za-z]+)\.$/.exec(error.message ?? '')?.[1];
+            const control = registrationFields.get(error.details?.field ?? legacyField);
+            if (!control) return null;
+            const reason = error.details?.reason ||
+                (!control.value.trim() ? 'required' : control.maxLength > 0 && control.value.length > control.maxLength ? 'max-length' : 'invalid');
+            return { control, reason };
+        }
+
+        function handleFieldInput({ target }) {
+            if (target === educationInput) updateEducationLength();
+            if (target === activeFieldError?.control || target === courseTypeSelect ||
+                target === previousCourseParticipationSelect) clearFieldError();
+        }
+
+        form.addEventListener('input', handleFieldInput);
+        form.addEventListener('change', handleFieldInput);
+        updateEducationLength();
+
+        function syncBirthDate() {
+            const date = parseDisplayDate(birthDateDisplay.value) || '';
+            if (date === birthDateInput.value) return;
+            birthDateInput.value = date;
+            validateAge(date);
+        }
+
         birthDateDisplay.addEventListener('input', () => {
             const digits = birthDateDisplay.value.replace(/\D/g, '').slice(0, 8);
             const parts = [];
@@ -904,12 +1135,10 @@
             if (birthDateDisplay.value !== formatted) {
                 birthDateDisplay.value = formatted;
             }
+            syncBirthDate();
         });
 
-        birthDateDisplay.addEventListener('change', () => {
-            birthDateInput.value = parseDisplayDate(birthDateDisplay.value) || '';
-            validateAge(birthDateInput.value);
-        });
+        birthDateDisplay.addEventListener('change', syncBirthDate);
 
         isChurchMemberSelect.addEventListener('change', toggleChurchMemberFields);
         toggleChurchMemberFields();
@@ -919,7 +1148,15 @@
         // Toggle Dirijor member checkbox and update group options
         courseTypeSelect.addEventListener('change', (e) => {
             const val = e.target.value;
-            const groupSelect = document.getElementById('studentGroup');
+            if (e.isTrusted && !editRegistrationId) {
+                const url = new URL(location.href);
+                if (val) url.searchParams.set('course', val);
+                else url.searchParams.delete('course');
+                history.replaceState(history.state, '', url);
+                window.dispatchEvent(new Event('mho:course-context-change'));
+            }
+            const groupSelect = studentGroupSelect;
+            if (!editRegistrationId) hideStatus();
             
             // Legacy Dirijor checkbox stays hidden; membership is now handled by the main selector.
             dirijorMemberWrapper.classList.add('hidden');
@@ -930,14 +1167,23 @@
             toggleChurchMemberFields();
             updateDirijorRegistrationAccessState();
             updateInstrumentOptions();
+            renderRegistrationPeriod();
 
             // Update group options
             const currentVal = groupSelect.value;
-            const placeholder = window.i18n ? window.i18n.t('placeholder-group-select') : 'Selectați grupa...';
-            groupSelect.innerHTML = `<option value="">${placeholder}</option>`;
+            const showLevelGuide = val === 'Dirijor' && !editRegistrationId;
+            const groupLabelKey = showLevelGuide ? 'dirijor-registration-next-course' : 'label-group-select';
+            studentGroupLabel.dataset.i18n = groupLabelKey;
+            studentGroupLabel.textContent = window.i18n.t(groupLabelKey);
+            dirijorRegistrationLevelGuide.hidden = !showLevelGuide;
+            if (showLevelGuide) groupSelect.setAttribute('aria-describedby', dirijorRegistrationLevelGuide.id);
+            else groupSelect.removeAttribute('aria-describedby');
+            const placeholder = window.i18n.t(showLevelGuide ? 'select-course' : 'placeholder-group-select');
+            groupSelect.replaceChildren(new Option(placeholder, ''));
             
             if (val === 'Dirijor') {
                 const dirijorGroups = [
+                    { value: 'Pentru prima data', label: window.i18n.t('dirijor-group-first-time') },
                     { value: "Sesia 1 (grupa B)", label: window.i18n.t('dirijor-group-option-1') },
                     { value: "Sesia 2 (grupa A)", label: window.i18n.t('dirijor-group-option-2') },
                     { value: "Sesia 3 (armonie)", label: window.i18n.t('dirijor-group-option-3') },
@@ -972,146 +1218,226 @@
             groupSelect.value = Array.from(groupSelect.options).some(opt => opt.value === currentVal) ? currentVal : "";
         });
 
+        if (requestedCourse && !editRegistrationId) courseTypeSelect.value = requestedCourse;
         courseTypeSelect.dispatchEvent(new Event('change'));
 
         window.addEventListener('mho:language-change', () => {
             courseTypeSelect.dispatchEvent(new Event('change'));
             updateInstrumentOptions();
             updateDirijorRegistrationAccessState();
+            if (editingRegistration) restoreSavedCourseOptions();
+            renderRegistrationPeriod();
+            updateEducationLength();
+            if (activeFieldError) registrationFieldError.textContent = fieldErrorText(activeFieldError);
         });
+
+        function watchPublicRegistrationPeriods() {
+          registrationSettingsUnsubscribe?.();
+          registrationSettingsLoaded = false;
+          registrationSettingsFailed = false;
+          renderRegistrationPeriod();
+          registrationSettingsUnsubscribe = onSnapshot(collection(db, 'registrationSettings'), (snapshot) => {
+            registrationSettings.clear();
+            snapshot.docs.forEach((record) => registrationSettings.set(record.id, record.data()));
+            registrationSettingsLoaded = true;
+            registrationSettingsFailed = false;
+            renderRegistrationPeriod();
+          }, (error) => {
+            console.error('Registration settings could not be loaded:', error);
+            registrationSettingsLoaded = true;
+            registrationSettingsFailed = true;
+            renderRegistrationPeriod();
+          });
+        }
+        retryPublicRegistrationPeriod.addEventListener('click', watchPublicRegistrationPeriods);
+        if (!editRegistrationId) {
+            watchPublicRegistrationPeriods();
+            setInterval(renderRegistrationPeriod, 60000);
+        }
 
         // Course community links (update URLs to the real Telegram/Viber groups)
         const COURSE_GROUP_LINKS = {
             ORNI:       { label: window.i18n.t('course-orni'),       url: 'https://t.me/+jvocw_wA2eUwNDBi' },
             Coarde:     { label: window.i18n.t('course-strings'),     url: 'https://t.me/grup-coarde' },
             Aerofone:   { label: window.i18n.t('course-aerophones'),   url: 'https://t.me/grup-aerofone' },
-            Dirijor:    { label: window.i18n.t('course-conductor'),    url: 'https://t.me/+UrV11yMQ3vhkNGIy' },
+            Dirijor:    { label: window.i18n.t('course-conductor'),    url: 'https://t.me/+oPvi6fjtBoQ1NGIy' },
         };
 
-        // Form submission
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            hideStatus();
-
-            const birthDate = document.getElementById('birthDate').value;
-
-            if (isDirijorCourseSelected() && !isDateInDirijorRegistrationWindow()) {
-                showStatus(getDirijorRegistrationWindowMessage(), 'error');
-                updateDirijorRegistrationAccessState();
-                return;
+        function restoreSavedCourseOptions() {
+            const saved = editingRegistration;
+            for (const [select, value, label] of [
+                [studentInstrumentSelect, saved.instrumentSlug || saved.instrument, saved.instrument],
+                [studentGroupSelect, saved.studentGroup, saved.studentGroup],
+            ]) {
+                if (value && !Array.from(select.options).some((option) => option.value === value)) {
+                    select.add(new Option(label || value, value));
+                }
+                select.value = value || '';
             }
+        }
 
-            // Validate age
-            if (!validateAge(birthDate)) {
-                showStatus(window.i18n.t('error-age'), 'error');
-                return;
+        async function loadRegistrationEditor(user) {
+            for (const [id, key] of [['registrationTitle', 'reg-edit-link'], ['registrationDescription', 'reg-edit-desc']]) {
+                const element = document.getElementById(id);
+                element.dataset.i18n = key;
+                element.textContent = window.i18n.t(key);
             }
+            document.getElementById('registrationEditBack').hidden = false;
+            showStatus(window.i18n.t('reg-edit-loading'));
+            try {
+                const { data } = await fetchRegistration({ registrationId: editRegistrationId });
+                if (auth.currentUser?.uid !== user.uid) return;
+                const saved = data.registration;
+                editingRegistration = saved;
+                form.elements.firstName.value = saved.firstName;
+                form.elements.lastName.value = saved.lastName;
+                birthDateInput.value = saved.birthDate;
+                birthDateDisplay.value = formatDisplayDate(saved.birthDate);
+                courseTypeSelect.value = saved.courseType;
+                courseTypeSelect.dispatchEvent(new Event('change'));
+                restoreSavedCourseOptions();
+                isChurchMemberSelect.value = saved.isChurchMember ? 'yes' : 'no';
+                churchInput.value = saved.churchName;
+                educationInput.value = saved.education;
+                updateEducationLength();
+                pastorNameInput.value = saved.pastorName;
+                pastorPhoneInput.value = saved.pastorPhone;
+                previousCourseParticipationSelect.value = saved.hasPreviousCourse ? 'yes' : 'no';
+                previousCourseTypeSelect.value = saved.previousCourseType;
+                previousCourseLevelSelect.value = saved.previousCourseLevel;
+                toggleChurchMemberFields();
+                togglePreviousCourseFields();
+                submitBtnText.dataset.i18n = 'btn-save-changes';
+                submitBtnText.textContent = window.i18n.t('btn-save-changes');
+                renderRegistrationPeriod();
+                hideStatus();
+                form.style.display = '';
+            } catch (error) {
+                console.error('Could not open registration:', error);
+                showStatus(window.i18n.t('reg-edit-unavailable'), 'error');
+            }
+        }
 
-            // Get form data
-            const isChurchMember = isChurchMemberSelect.value === 'yes';
-            const verificationToken = isChurchMember
-                ? window.MHOMembershipVerification.createVerificationToken()
-                : '';
+        function showDuplicateRegistration(registrationId) {
+            showStatus(window.i18n.t(registrationId ? 'reg-duplicate-own' : 'reg-duplicate-other'));
+            if (registrationId) {
+                const edit = document.createElement('a');
+                edit.href = 'register.html?edit=' + encodeURIComponent(registrationId);
+                edit.className = 'inline-flex items-center min-h-11 font-semibold underline';
+                edit.dataset.i18n = 'reg-edit-action';
+                edit.textContent = window.i18n.t('reg-edit-action');
+                statusMessage.classList.add('flex-col', 'items-start');
+                statusMessage.append(edit);
+            }
+            statusMessage.focus();
+        }
 
-            const currentUser = auth.currentUser;
-            const selectedInstrumentItem = (window.MHO_EXAM_INSTRUMENTS || []).find((item) => item.slug === studentInstrumentSelect.value);
+        function registrationHistory() {
             const hasPreviousCourse = previousCourseParticipationSelect.value === 'yes';
-            const registrationData = {
-                userId: currentUser?.uid || null,
-                email: currentUser?.email || null,
-                firstName: document.getElementById('firstName').value.trim(),
-                lastName: document.getElementById('lastName').value.trim(),
-                birthDate: birthDate,
-                isChurchMember,
-                churchName: churchInput.value.trim(),
-                church: churchInput.value.trim(),
+            return {
                 education: educationInput.value.trim(),
-                studies: educationInput.value.trim(),
-                pastorName: pastorNameInput.value.trim(),
-                pastorPhone: pastorPhoneInput.value.trim(),
-                courseType: document.getElementById('courseType').value,
-                instrument: selectedInstrumentItem?.instrument || '',
-                instrumentSlug: selectedInstrumentItem?.slug || '',
-                voice: document.getElementById('courseType').value === 'Dirijor' ? (selectedInstrumentItem?.instrument || '') : '',
-                studentGroup: document.getElementById('studentGroup').value,
                 hasPreviousCourse,
                 previousCourseType: hasPreviousCourse ? previousCourseTypeSelect.value : '',
-                previousCourseTypeLabel: hasPreviousCourse ? selectedOptionLabel(previousCourseTypeSelect) : '',
                 previousCourseLevel: hasPreviousCourse ? previousCourseLevelSelect.value : '',
-                previousCourseLevelLabel: hasPreviousCourse ? selectedOptionLabel(previousCourseLevelSelect) : '',
-                dirijorIsMember: isChurchMember,
-                membershipStatus: isChurchMember ? 'pending' : 'not_church_member',
-                verificationToken,
-                createdAt: serverTimestamp(),
-                timestamp: serverTimestamp()
             };
+        }
 
-            // Validate required fields
-            if (!registrationData.firstName || !registrationData.lastName || !registrationData.birthDate ||
-                !registrationData.churchName || !registrationData.education || !registrationData.pastorName || !registrationData.pastorPhone ||
-                !registrationData.courseType || !registrationData.instrumentSlug || !registrationData.studentGroup) {
-                showStatus(window.i18n.t('error-required'), 'error');
+        function churchDetails() {
+            return {
+                churchName: churchInput.value.trim(),
+                pastorName: pastorNameInput.value.trim(),
+                pastorPhone: pastorPhoneInput.value.trim(),
+            };
+        }
+
+        async function saveRegistrationEditor() {
+            const fields = {
+                ...registrationHistory(),
+                ...(editingRegistration.canEditChurchDetails ? churchDetails() : {}),
+            };
+            const changes = Object.fromEntries(Object.entries(fields).filter(([key, value]) => value !== editingRegistration[key]));
+            await saveRegistration({ registrationId: editRegistrationId, registration: changes });
+            Object.assign(editingRegistration, changes);
+            showStatus(window.i18n.t('reg-edit-saved'), 'success');
+            statusMessage.focus();
+        }
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (submittingRegistration || (editRegistrationId && !editingRegistration)) return;
+            hideStatus();
+            clearFieldError();
+            const currentUser = auth.currentUser;
+            if (!currentUser) {
+                window.location.assign(signInUrl);
                 return;
             }
-
-            if (!isChurchMemberSelect.value) {
-                showStatus(window.i18n.t('error-required'), 'error');
-                return;
+            if (!editingRegistration) {
+                if (!selectedRegistrationState().open) {
+                    renderRegistrationPeriod();
+                    showStatus(registrationPeriodMessage.textContent || periodCopy('closed'), 'error');
+                    return;
+                }
+                if (isDirijorCourseSelected() && !registrationSettings.has('Dirijor') && !isDateInDirijorRegistrationWindow()) {
+                    showStatus(getDirijorRegistrationWindowMessage(), 'error');
+                    return;
+                }
+            }
+            if (!validateFormFields()) return;
+            if (!editingRegistration) {
+                birthDateInput.value = parseDisplayDate(birthDateDisplay.value) || '';
+                if (!birthDateInput.value) {
+                    showFieldError(birthDateDisplay, 'invalid');
+                    return;
+                }
+                if (!validateAge(birthDateInput.value)) {
+                    showFieldError(birthDateDisplay, 'minimum-age');
+                    return;
+                }
             }
 
-            if (!previousCourseParticipationSelect.value || (hasPreviousCourse && (!registrationData.previousCourseType || !registrationData.previousCourseLevel))) {
-                showStatus(window.i18n.t('error-required'), 'error');
-                return;
-            }
+            submittingRegistration = true;
+            submitBtnText.textContent = window.i18n.t('status-sending');
+            renderRegistrationPeriod();
 
-            // Disable submit button
-            submitBtn.disabled = true;
-            submitBtnText.textContent = '⏳ ...';
-
+            let fieldFailure;
             try {
-                showStatus('...', 'info');
-
-                let docRef;
-                try {
-                    docRef = await addDoc(collection(db, 'registrations'), registrationData);
-                    window.MHOAnalytics?.capture?.('student_registered', {
-                        course: registrationData.courseType,
-                        instrument: registrationData.instrument,
-                        instrumentSlug: registrationData.instrumentSlug,
-                        group: registrationData.studentGroup,
-                        age: calculateAge(registrationData.birthDate),
-                        hasPreviousCourse: registrationData.hasPreviousCourse,
-                        previousCourseType: registrationData.previousCourseType,
-                        previousCourseLevel: registrationData.previousCourseLevel,
-                        isChurchMember: registrationData.isChurchMember,
-                        hasChurchInfo: Boolean(registrationData.churchName && registrationData.pastorName && registrationData.pastorPhone),
-                    });
-                } catch (registrationError) {
-                    console.error('Registration document create failed:', registrationError);
-                    throw new Error(`${window.i18n.t('error-registration-save')} (${registrationError.message})`);
+                if (editingRegistration) {
+                    await saveRegistrationEditor();
+                    return;
                 }
 
-                if (isChurchMember && verificationToken) {
-                    try {
-                        await setDoc(doc(db, 'membershipVerifications', verificationToken), {
-                            token: verificationToken,
-                            registrationId: docRef.id,
-                            studentFullName: `${registrationData.firstName} ${registrationData.lastName}`.trim(),
-                            courseType: registrationData.courseType,
-                            instrument: registrationData.instrument,
-                            instrumentSlug: registrationData.instrumentSlug,
-                            studentGroup: registrationData.studentGroup,
-                            churchName: registrationData.churchName,
-                            pastorName: registrationData.pastorName,
-                            pastorPhone: registrationData.pastorPhone,
-                            status: 'pending',
-                            createdAt: serverTimestamp(),
-                        });
-                    } catch (verificationError) {
-                        console.error('Membership verification document create failed:', verificationError);
-                        throw new Error(`${window.i18n.t('error-membership-verification')} (${verificationError.message})`);
-                    }
+                const registrationData = {
+                    ...registrationHistory(),
+                    ...churchDetails(),
+                    firstName: form.elements.firstName.value.trim(),
+                    lastName: form.elements.lastName.value.trim(),
+                    birthDate: birthDateInput.value,
+                    courseType: courseTypeSelect.value,
+                    instrumentSlug: studentInstrumentSelect.value,
+                    studentGroup: studentGroupSelect.value,
+                    isChurchMember: isChurchMemberSelect.value === 'yes',
+                    previousCourseTypeLabel: previousCourseParticipationSelect.value === 'yes' ? selectedOptionLabel(previousCourseTypeSelect) : '',
+                    previousCourseLevelLabel: previousCourseParticipationSelect.value === 'yes' ? selectedOptionLabel(previousCourseLevelSelect) : '',
+                };
+                const fingerprint = JSON.stringify(registrationData);
+                if (registrationAttempt?.fingerprint !== fingerprint || registrationAttempt?.uid !== currentUser.uid) {
+                    registrationAttempt = { fingerprint, uid: currentUser.uid, requestId: doc(collection(db, 'registrations')).id };
                 }
+                await submitRegistration({ requestId: registrationAttempt.requestId, registration: registrationData });
+                registrationAttempt = null;
+                window.MHOAnalytics?.capture?.('student_registered', {
+                    course: registrationData.courseType,
+                    instrument: studentInstrumentSelect.selectedOptions[0]?.dataset.instrumentName || '',
+                    instrumentSlug: registrationData.instrumentSlug,
+                    group: registrationData.studentGroup,
+                    age: calculateAge(registrationData.birthDate),
+                    hasPreviousCourse: registrationData.hasPreviousCourse,
+                    previousCourseType: registrationData.previousCourseType,
+                    previousCourseLevel: registrationData.previousCourseLevel,
+                    isChurchMember: registrationData.isChurchMember,
+                    hasChurchInfo: Boolean(registrationData.churchName && registrationData.pastorName && registrationData.pastorPhone),
+                });
 
                 // Setup Modal content
                 const linkInfo = COURSE_GROUP_LINKS[registrationData.courseType];
@@ -1121,13 +1447,13 @@
                 const mainNav = document.getElementById('mainNav');
 
                 let groupHtml = linkInfo?.url 
-                    ? `<a href="${linkInfo.url}" target="_blank" rel="noopener" class="public-cta w-full inline-flex items-center justify-center gap-3 px-6 py-4 text-white rounded-2xl font-bold text-lg transition shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                    ? `<a href="${linkInfo.url}" target="_blank" rel="noopener" class="success-action">
                             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.69-.88-.48-1.38-.78-2.23-1.37-.98-.68-.35-1.05.22-1.63.15-.15 2.72-2.49 2.77-2.67.01-.02.01-.11-.05-.16-.06-.05-.15-.03-.22-.02-.1.02-1.67 1.05-4.73 3.12-.45.3-.85.45-1.21.44-.4-.01-1.16-.23-1.73-.41-.7-.22-1.25-.34-1.2-.73.03-.2.38-.4 1.05-.6 4.12-1.79 6.87-2.97 8.25-3.54 3.93-1.62 4.74-1.9 5.28-1.9.12 0 .38.03.55.17.14.12.18.28.2.45.02.07.02.15.01.23z"/></svg>
                             ${window.i18n.t('btn-join-group')} (${linkInfo.label})
                        </a>`
                     : `<p class="text-sm text-gray-500 italic">${window.i18n.t('no-course-group-link')}</p>`;
 
-                const examHtml = `<a href="exam.html" class="public-cta w-full inline-flex items-center justify-center gap-3 px-6 py-4 text-white rounded-2xl font-bold text-lg transition shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                const examHtml = `<a href="exam.html" class="success-action">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         ${window.i18n.t('btn-go-exam')}
                     </a>`;
@@ -1141,6 +1467,7 @@
                 successModal.classList.add('show');
 
                 form.reset();
+                updateEducationLength();
                 toggleChurchMemberFields();
                 togglePreviousCourseFields();
                 birthDateDisplay.value = '';
@@ -1149,13 +1476,34 @@
                 ageError.classList.add('hidden');
                 ageBadge.classList.add('hidden');
             } catch (error) {
-                console.error('Error saving registration:', error);
-                showStatus(`❌ ${window.i18n.t('status-error-prefix')}: ${error.message}. ${window.i18n.t('status-try-again')}`, 'error');
+                if (error.details?.reason === 'registration-exists') {
+                    showDuplicateRegistration(error.details.registrationId);
+                } else if (error.details?.reason === 'period-closed') {
+                    showStatus(periodCopy('closed'), 'error');
+                } else {
+                    fieldFailure = registrationValidationError(error);
+                    if (!fieldFailure) {
+                        console.error('Error saving registration:', error);
+                        showStatus(window.i18n.t('error-registration-save'), 'error');
+                        statusMessage.focus();
+                    }
+                }
             } finally {
-                // Re-enable submit button
-                submitBtn.disabled = false;
-                submitBtnText.textContent = window.i18n.t('btn-submit-reg');
+                submittingRegistration = false;
+                submitBtnText.textContent = window.i18n.t(editRegistrationId ? 'btn-save-changes' : 'btn-submit-reg');
+                renderRegistrationPeriod();
+                if (fieldFailure) showFieldError(fieldFailure.control, fieldFailure.reason);
             }
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            form.style.display = 'none';
+            if (!user) {
+                window.location.replace(signInUrl);
+                return;
+            }
+            if (editRegistrationId) loadRegistrationEditor(user);
+            else form.style.display = '';
         });
     </script>
 
@@ -1200,37 +1548,29 @@
         </div>
     </footer>
     <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
-    <script src="membership-verification.js?v=20260603-bilingual-membership"></script>
     <script src="posthog-analytics.js?v=20260530-posthog"></script>
-    <script src="mobile-menu.js?v=20260616-home-redirect"></script>
+    <script src="mobile-menu.js?v=portal-cursuri-1"></script>
     <script src="public-auth.js?v=20260602-teacher-allowlist"></script>
 
     <!-- Success Modal -->
     <div id="successModal" class="hidden">
-        <div class="bg-white rounded-3xl shadow-2xl p-10 max-w-lg w-full transform transition-all animate-pop-in border border-amber-100">
+        <div class="registration-success-card transform transition-all animate-pop-in" role="dialog" aria-modal="true" aria-labelledby="successModalTitle">
             <div class="text-center">
-                <div class="bg-green-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
-                    <svg class="w-12 h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="registration-success-icon">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
                     </svg>
                 </div>
                 
-                <h3 class="text-3xl font-black text-gray-900 mb-4" data-i18n="status-success-reg">Înregistrare completă!</h3>
-                <p class="text-gray-600 text-lg mb-8" data-i18n="status-join-group">Alătură-te grupului cursului pentru anunțuri și materiale:</p>
+                <h3 id="successModalTitle" data-i18n="status-success-reg">Înregistrare completă!</h3>
+                <p data-i18n="status-join-group">Alătură-te grupului cursului pentru anunțuri și materiale:</p>
                 
                 <div id="modalCTA" class="flex flex-col gap-4">
                     <!-- CTA buttons will be inserted here by JS -->
                 </div>
                 
-                <button 
-                    onclick="window.location.reload()" 
-                    class="mt-8 text-gray-400 hover:text-gray-600 text-sm font-medium transition flex items-center justify-center gap-2 mx-auto"
-                >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                    </svg>
-                    <span data-i18n="btn-register-another">Înregistrează un alt elev</span>
-                </button>
+                <a href="index.html" class="success-home">Revino acasă</a>
+                <a href="register.html" class="success-secondary" data-i18n="btn-register-another">Înregistrează un alt elev</a>
             </div>
         </div>
     </div>

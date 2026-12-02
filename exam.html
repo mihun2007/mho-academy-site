@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="mobile.css?v=20260701-custom-group-picker">
-  <link rel="stylesheet" href="scm-ivory-forest.css">
-  <link rel="stylesheet" href="exam-center.css?v=20261021-practical">
-  <script src="i18n.js?v=20260604-exam-materials-layout"></script>
-  <script src="exam-config.js"></script>
+  <link rel="stylesheet" href="mobile.css?v=86d8ebced391">
+  <link rel="stylesheet" href="scm-ivory-forest.css?v=58221a9bf5f0">
+  <link rel="stylesheet" href="exam-center.css?v=20261123-exam-course-guide">
+  <script src="i18n.js?v=20261123-exam-course-guide"></script>
+  <script src="exam-config.js?v=20261026-dirijor-disciplines"></script>
 </head>
 <body class="scm-interior scm-exam-center exam-mobile-page">
 <nav class="exam-center-nav" aria-label="Navigare principală">
@@ -48,6 +48,7 @@
       <div id="examCenterSessionField" class="exam-center-field" hidden>
         <label id="examCenterSessionLabel" for="examCenterSession">Curs / sesiune</label>
         <select id="examCenterSession"><option value="">Selectează cursul</option></select>
+        <p id="examCenterSessionGuide" class="exam-center-field-guide" data-i18n="exam-completed-course-guide" hidden>Alege cursul pe care l-ai urmat. Dacă ai trecut de la Curs 3 la Curs 4, alegi Curs 3.</p>
       </div>
       <div id="examCenterGroupField" class="exam-center-field" hidden>
         <label id="examCenterGroupLabel" for="examCenterGroup">Grupă</label>
@@ -60,24 +61,19 @@
     <div id="examCenterTheoryStatus" class="exam-center-theory-status" role="status" hidden></div>
     <div id="examCenterTheoryList" class="exam-center-theory-list"></div>
   </section>
-  <section id="examCenterPracticalResults" class="exam-center-practical" aria-labelledby="examCenterPracticalHeading" hidden>
-    <h2 id="examCenterPracticalHeading">Sarcina examenului</h2>
-    <div id="examCenterPracticalStatus" class="exam-center-practical-status" role="status" hidden></div>
-    <div id="examCenterPracticalList" class="exam-center-practical-list"></div>
-    <div id="examCenterPracticalSupplement" class="exam-center-practical-supplement"></div>
-  </section>
   <section class="exam-center-next" aria-live="polite">
     <p id="examCenterEmpty" class="exam-center-empty">Alege opțiunile de mai sus pentru a continua.</p>
     <div id="examCenterActions" hidden>
       <p id="examCenterSummary" class="exam-center-summary"></p>
       <h2 id="examCenterReadyTitle" class="exam-center-ready-title"></h2>
       <div class="exam-center-actions">
-        <a id="examCenterDownload" class="exam-center-action exam-center-action-secondary" href="#"><span id="examCenterDownloadTitle">Vezi sarcina / Descarcă examenul</span><small id="examCenterDownloadHint">Cerință, termen și fișiere disponibile</small></a>
+        <a id="examCenterDownload" class="exam-center-action exam-center-action-secondary" href="#"><span id="examCenterDownloadTitle">Descarcă examenul</span><small id="examCenterDownloadHint">Fișiere publicate</small></a>
         <a id="examCenterUpload" class="exam-center-action exam-center-action-primary" href="#"><span id="examCenterUploadTitle">Încarcă lucrarea</span><small id="examCenterUploadHint">Deschide formularul de trimitere</small></a>
       </div>
-      <p id="examCenterHint" class="exam-center-hint"></p>
+      <p id="examCenterHint" class="exam-center-hint"><a id="examCenterTasks" href="dashboard.html#exam-tasks">Vezi sarcinile în Dashboard</a></p>
     </div>
   </section>
+  <div id="examCenterSupport" class="exam-center-practical-supplement" hidden></div>
 </main>
 <footer class="exam-center-footer">
   <div class="exam-center-footer-inner">
@@ -106,10 +102,11 @@
   <p class="exam-center-copyright">© 2025 MHO Music Academy. <span data-i18n="footer-rights">Toate drepturile rezervate.</span></p>
 </footer>
 <script src="posthog-analytics.js?v=20260530-posthog"></script>
-<script src="mobile-menu.js?v=20260616-home-redirect"></script>
-<script src="exam-hub.js?v=20261021-practical"></script>
-<script type="module" src="exam-center-theory.js?v=20261020-phase21"></script>
-<script type="module" src="exam-center-practical.js?v=20261021-practical"></script>
+<script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
+<script src="mobile-menu.js?v=portal-cursuri-1"></script>
+<script type="module" src="exam-hub.js?v=portal-cursuri-1"></script>
+<script type="module" src="exam-center-theory.js?v=20261116-dirijor-levels"></script>
+<script type="module" src="exam-center-practical.js?v=20261116-exam-files"></script>
 <script src="exam-footer.js"></script>
 </body>
 </html>

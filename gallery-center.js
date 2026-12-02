@@ -14,11 +14,12 @@ const config = {
 const app = getApps().length ? getApp() : initializeApp(config);
 const db = getFirestore(app);
 const batchSize = 36;
+const courseCategories = { ORNI: 'orni', Dirijor: 'dirijori', Aerofone: 'aerofone', Coarde: 'coarde' };
 
 const words = {
   ro: {
     title: 'Galerie foto', subtitle: 'Descoperă momentele frumoase din cursurile și evenimentele MHO Music Academy.',
-    galleryCrumb: 'Galerie', breadcrumb: 'Navigare galerie', back: 'Înapoi la galerie', backToCategory: 'Înapoi la {category}',
+    galleryCrumb: 'Galerie', courseBack: 'Înapoi la curs', breadcrumb: 'Navigare galerie', back: 'Înapoi la galerie', backToCategory: 'Înapoi la {category}',
     more: 'Arată mai multe fotografii', loading: 'Se încarcă fotografiile…', emptyTitle: 'Nu există fotografii disponibile',
     emptyText: 'Revenim curând cu momente noi din academie.', errorTitle: 'Galeria nu a putut fi încărcată',
     errorText: 'Verifică conexiunea și încearcă din nou.', retry: 'Încearcă din nou', openCategory: 'Deschide categoria',
@@ -30,7 +31,7 @@ const words = {
   },
   ru: {
     title: 'Фотогалерея', subtitle: 'Откройте красивые моменты с курсов и мероприятий MHO Music Academy.',
-    galleryCrumb: 'Галерея', breadcrumb: 'Навигация по галерее', back: 'Назад к галерее', backToCategory: 'Назад к разделу «{category}»',
+    galleryCrumb: 'Галерея', courseBack: 'Назад к курсу', breadcrumb: 'Навигация по галерее', back: 'Назад к галерее', backToCategory: 'Назад к разделу «{category}»',
     more: 'Показать больше фотографий', loading: 'Загрузка фотографий…', emptyTitle: 'Доступных фотографий пока нет',
     emptyText: 'Скоро здесь появятся новые моменты академии.', errorTitle: 'Не удалось загрузить галерею',
     errorText: 'Проверьте подключение и попробуйте снова.', retry: 'Повторить', openCategory: 'Открыть раздел', openAlbum: 'Открыть альбом',
@@ -157,9 +158,25 @@ function buildAlbums() {
   })).sort((a, b) => b.year.sort - a.year.sort || derivedAlbumTitle(a).localeCompare(derivedAlbumTitle(b)));
 }
 
-function buildCategories() {
+function scopedCourse() {
+  const requested = new URLSearchParams(location.search).get('course');
+  return Object.hasOwn(courseCategories, requested) ? requested : '';
+}
+
+function scopedCategory(course, albums) {
+  const key = courseCategories[course];
+  const matches = albums.filter(album => album.categoryKey === key || (course === 'Coarde' && album.categoryKey === 'viori'));
+  return { key, albums: matches, photoTotal: matches.reduce((total, album) => total + album.photos.length, 0) };
+}
+
+function pushGalleryUrl(url) {
+  history.pushState({}, '', url);
+  window.dispatchEvent(new Event('mho:course-context-change'));
+}
+
+function buildCategories(albums = buildAlbums()) {
   const map = new Map();
-  buildAlbums().forEach((album) => {
+  albums.forEach((album) => {
     if (!map.has(album.categoryKey)) map.set(album.categoryKey, { key: album.categoryKey, albums: [], photoTotal: 0 });
     const category = map.get(album.categoryKey);
     category.albums.push(album);
@@ -196,6 +213,7 @@ function hideViews() {
 function setBreadcrumb(category = null, album = null) {
   if (!category) { el.galleryBreadcrumb.hidden = true; return; }
   el.galleryBreadcrumb.hidden = false;
+  el.galleryBreadcrumb.querySelector('[data-gallery-home]').textContent = t(scopedCourse() ? 'courseBack' : 'galleryCrumb');
   el.galleryCategoryCrumb.textContent = categoryLabel(category.key);
   el.galleryCategoryCrumb.dataset.categoryKey = category.key;
   el.galleryCategoryCrumb.disabled = !album;
@@ -232,6 +250,7 @@ function renderCategory(category, push = false, scroll = false) {
   setBreadcrumb(category);
   el.galleryCategoryView.hidden = false;
   el.galleryCategoryTitle.textContent = categoryLabel(category.key);
+  el.galleryEmpty.hidden = category.albums.length > 0;
   el.galleryCategoryMeta.textContent = `${albumCount(category.albums.length)} · ${photoCount(category.photoTotal)}`;
   el.galleryCategoryAlbumsGrid.innerHTML = category.albums.map((album) => {
     const cover = album.photos[0];
@@ -243,7 +262,7 @@ function renderCategory(category, push = false, scroll = false) {
     const url = new URL(location.href);
     url.searchParams.set('category', category.key);
     url.searchParams.delete('album');
-    history.pushState({}, '', url);
+    pushGalleryUrl(url);
   }
   if (scroll) el.galleryCategoryView.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -280,18 +299,28 @@ function renderAlbum(album, category, push = false, scroll = false) {
     const url = new URL(location.href);
     url.searchParams.set('category', category.key);
     url.searchParams.set('album', album.key);
-    history.pushState({}, '', url);
+    pushGalleryUrl(url);
   }
   if (scroll) el.galleryAlbumView.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function renderFromURL() {
-  const categories = buildCategories();
+  const albums = buildAlbums();
   const params = new URLSearchParams(location.search);
   const albumKey = params.get('album');
+  const course = scopedCourse();
+  if (course) {
+    const category = scopedCategory(course, albums);
+    const album = albumKey && category.albums.find(item => item.aliases.has(albumKey));
+    if (album) renderAlbum(album, category);
+    else renderCategory(category);
+    return;
+  }
   const categoryKey = params.get('category');
+  const categories = buildCategories(albums);
   if (albumKey) {
-    const album = buildAlbums().find((item) => item.aliases.has(albumKey));
+    const album = albums.find(item => item.aliases.has(albumKey) && (!categoryKey || item.categoryKey === categoryKey))
+      || albums.find(item => item.aliases.has(albumKey));
     if (album) {
       const category = categories.find((item) => item.key === album.categoryKey);
       if (category) { renderAlbum(album, category); return; }
@@ -305,10 +334,15 @@ function renderFromURL() {
 }
 
 function navigateHome() {
+  const course = scopedCourse();
+  if (course) {
+    location.assign('curs.html?' + new URLSearchParams({ course }));
+    return;
+  }
   const url = new URL(location.href);
   url.searchParams.delete('category');
   url.searchParams.delete('album');
-  history.pushState({}, '', url);
+  pushGalleryUrl(url);
   renderCategories();
 }
 

@@ -2,30 +2,33 @@
 <html lang="ro">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Materiale de curs - MHO Music Academy</title>
   <link rel="icon" type="image/png" href="Logo MHO Academy.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="mobile.css?v=20260701-custom-group-picker">
-  <link rel="stylesheet" href="scm-ivory-forest.css?v=20261021-materials-center">
-  <link rel="stylesheet" href="materials-center.css?v=20261021-materials-center">
+  <link rel="stylesheet" href="mobile.css?v=86d8ebced391">
+  <link rel="stylesheet" href="scm-ivory-forest.css?v=58221a9bf5f0">
+  <link rel="stylesheet" href="materials-center.css?v=portal-cursuri-1">
   <script src="i18n.js?v=20260603-bilingual-membership"></script>
   <script src="safe-dom.js"></script>
   <script src="exam-config.js"></script>
+  <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
 </head>
 <body class="scm-interior scm-materials-center">
-  <nav class="materials-center-nav" aria-label="Navigare principală">
-    <div class="materials-center-nav-inner">
-      <a class="materials-center-brand" href="index.html">MHO Music Academy</a>
-      <div class="materials-center-nav-links">
-        <a href="dashboard.html" data-i18n="nav-dashboard">Dashboard</a>
-        <a href="materiale.html" aria-current="page" data-i18n="nav-materials">Materiale</a>
-        <a href="exam.html" data-i18n="nav-exam">Examen</a>
+  <header class="materials-center-top">
+    <nav class="materials-center-nav" aria-label="Navigare principală">
+      <div class="materials-center-nav-inner" data-mho-mobile-toggle-host>
+        <a class="materials-center-brand" href="index.html">MHO Music Academy</a>
+        <div class="materials-center-nav-links">
+          <a href="dashboard.html" data-i18n="nav-dashboard">Dashboard</a>
+          <a href="materiale.html" aria-current="page" data-i18n="nav-materials">Materiale</a>
+          <a href="exam.html" data-i18n="nav-exam">Examen</a>
+        </div>
       </div>
-    </div>
-  </nav>
+    </nav>
+  </header>
   <main class="materials-center-shell">
     <header class="materials-center-header">
       <h1 data-materials-text="title">Materiale de curs</h1>
@@ -34,11 +37,11 @@
     <section class="materials-center-panel" aria-labelledby="materialsSelectionTitle">
       <h2 id="materialsSelectionTitle" data-materials-text="selectionTitle">Alege materialele</h2>
       <div class="materials-center-fields">
-        <label><span data-materials-text="course">Curs</span><select id="materialsCourse" aria-describedby="materialsSelectionHelp"></select></label>
+        <label><span data-materials-text="course">Curs</span><select id="materialsCourse"></select></label>
         <label><span data-materials-text="discipline">Disciplină / instrument</span><select id="materialsDiscipline" disabled></select></label>
-        <label><span data-materials-text="session">Curs / sesiune</span><select id="materialsSession" disabled></select></label>
+        <label><span id="materialsSessionLabel">Curs / sesiune</span><select id="materialsSession" aria-describedby="materialsSelectionHelp" disabled></select></label>
       </div>
-      <p id="materialsSelectionHelp" class="materials-center-help" data-materials-text="help">Alege cursul, disciplina și sesiunea pentru a vedea materialele disponibile.</p>
+      <p id="materialsSelectionHelp" class="materials-center-help">Alege cursul, disciplina și sesiunea pentru a vedea materialele disponibile.</p>
     </section>
     <section class="materials-results" aria-live="polite" aria-busy="true" aria-labelledby="materialsResultsTitle">
       <div class="materials-results-heading"><div><h2 id="materialsResultsTitle" data-materials-text="resultsTitle">Materiale disponibile</h2><p id="materialsResultsContext" data-materials-text="resultsPrompt">Selectează toate opțiunile de mai sus.</p></div></div>
@@ -47,7 +50,7 @@
   </main>
   <footer class="materials-center-footer"><p>&copy; 2025 MHO Music Academy. <span data-i18n="footer-rights">Toate drepturile rezervate.</span></p></footer>
   <script src="posthog-analytics.js?v=20260530-posthog"></script>
-  <script src="mobile-menu.js?v=20260616-home-redirect"></script>
-  <script type="module" src="materials-center.js?v=20261021-materials-center"></script>
+  <script src="mobile-menu.js?v=portal-cursuri-1"></script>
+  <script type="module" src="materials-center.js?v=portal-cursuri-1"></script>
 </body>
 </html>

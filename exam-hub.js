@@ -1,4 +1,6 @@
-// Exam Center selection and assignment/submission navigation.
+import { DIRIJOR_THEORY_SESSIONS, dirijorTheorySession } from './exam-assignment-context.js?v=20261116-dirijor-levels';
+
+// Exam Center selection and navigation.
 (() => {
   const catalog = window.MHO_EXAM_CATALOG || [];
   const sessions = ['Sesia 1-2', 'Sesia 3-4', 'Sesia 5-6'];
@@ -15,24 +17,22 @@
       selection: 'Alege examenul', course: 'Curs', discipline: 'Disciplină / instrument',
       session: 'Curs / sesiune', group: 'Grupă', chooseCourse: 'Selectează cursul',
       chooseDiscipline: 'Selectează teoria sau instrumentul', chooseSession: 'Selectează cursul',
-      chooseGroup: 'Selectează grupa', theory: 'Teorie', download: 'Vezi sarcina / Descarcă examenul',
-      practicalAssignment: 'Vezi sarcina examenului',
+      chooseGroup: 'Selectează grupa', theory: 'Teorie', download: 'Descarcă examenul',
+      tasks: 'Vezi sarcinile în Dashboard', tasksHint: 'Cerințe și termene',
       upload: 'Încarcă lucrarea', ready: 'Alege următorul pas',
       empty: 'Alege opțiunile de mai sus pentru a continua.',
-      nextHint: 'Citește cerința înainte de a trimite lucrarea.',
-      downloadHint: 'Cerință, termen și fișiere disponibile', practicalHint: 'Cerința completă și termenul', uploadHint: 'Formularul de trimitere',
+      downloadHint: 'Fișiere publicate', uploadHint: 'Formularul de trimitere',
     },
     ru: {
       title: 'Центр экзаменов', subtitle: 'Выберите курс и быстро найдите свои экзамены.',
       selection: 'Выберите экзамен', course: 'Курс', discipline: 'Дисциплина / инструмент',
       session: 'Курс / сессия', group: 'Группа', chooseCourse: 'Выберите курс',
       chooseDiscipline: 'Выберите теорию или инструмент', chooseSession: 'Выберите курс',
-      chooseGroup: 'Выберите группу', theory: 'Теория', download: 'Посмотреть задание / Скачать экзамен',
-      practicalAssignment: 'Посмотреть экзаменационное задание',
+      chooseGroup: 'Выберите группу', theory: 'Теория', download: 'Скачать экзамен',
+      tasks: 'Посмотреть задания в панели ученика', tasksHint: 'Задания и сроки',
       upload: 'Загрузить работу', ready: 'Выберите следующий шаг',
       empty: 'Выберите параметры выше, чтобы продолжить.',
-      nextHint: 'Прочитайте задание перед отправкой работы.',
-      downloadHint: 'Задание, срок и доступные файлы', practicalHint: 'Полное задание и срок', uploadHint: 'Форма отправки',
+      downloadHint: 'Опубликованные файлы', uploadHint: 'Форма отправки',
     },
   };
   const ids = ['course', 'discipline', 'session', 'group'];
@@ -46,7 +46,9 @@
   const download = document.getElementById('examCenterDownload');
   const upload = document.getElementById('examCenterUpload');
   const hint = document.getElementById('examCenterHint');
+  const tasks = document.getElementById('examCenterTasks');
   const summary = document.getElementById('examCenterSummary');
+  const sessionGuide = document.getElementById('examCenterSessionGuide');
   const state = { course: '', discipline: '', session: '', group: '' };
   window.MHOExamCenter = { getSelection: () => ({ ...state, valid: valid() }) };
   const params = new URLSearchParams(window.location.search);
@@ -59,11 +61,11 @@
   const course = () => catalog.find((item) => item.course === state.course);
   const instrument = () => course()?.items?.find((item) => item.slug === state.discipline);
   const theory = () => state.discipline === '__theory__';
-  const sessionValues = () => theory() ? (state.course === 'ORNI' ? orniSessions : sessions)
+  const sessionValues = () => theory() ? (state.course === 'Dirijor' ? DIRIJOR_THEORY_SESSIONS : state.course === 'ORNI' ? orniSessions : sessions)
     : state.course === 'ORNI' ? orniSessions
     : state.course === 'Dirijor' ? dirijorSessions : [];
-  const groupValues = () => theory() || (state.course !== 'ORNI' && state.course !== 'Dirijor') ? standardGroups : [];
-  const sessionLabel = (value) => value.replace(/^Sesia/, i18n('materials-session-label', 'Curs'));
+  const groupValues = () => state.course !== 'Dirijor' && (theory() || state.course !== 'ORNI') ? standardGroups : [];
+  const sessionLabel = (value) => (state.course === 'Dirijor' ? value.replace(/\s*\([^)]*\)/g, '') : value).replace(/^Sesia/, i18n('materials-session-label', 'Curs'));
   const groupLabel = (value) => i18n(value === 'Armonie' ? 'group-harmony' : `group-${value.toLowerCase()}`, value);
   const valid = () => Boolean(course() && (theory() || instrument()) &&
     (!sessionValues().length || sessionValues().includes(state.session)) &&
@@ -76,15 +78,17 @@
   }
 
   function render() {
+    const isDirijor = state.course === 'Dirijor';
     document.documentElement.lang = window.i18n?.getLanguage?.() === 'ru' ? 'ru' : 'ro';
     document.title = `${tr('title')} - MHO Music Academy`;
     document.getElementById('examCenterTitle').textContent = tr('title');
     document.getElementById('examCenterSubtitle').textContent = tr('subtitle');
     document.getElementById('examCenterSelectionTitle').textContent = tr('selection');
     ids.forEach((id) => { document.getElementById(`examCenter${id[0].toUpperCase()}${id.slice(1)}Label`).textContent = tr(id); });
-    document.getElementById('examCenterDownloadTitle').textContent = tr(theory() ? 'download' : 'practicalAssignment');
+    if (isDirijor) document.getElementById('examCenterSessionLabel').textContent = i18n('exam-completed-course', 'Cursul urmat');
+    document.getElementById('examCenterDownloadTitle').textContent = tr(theory() ? 'download' : 'tasks');
     document.getElementById('examCenterUploadTitle').textContent = tr('upload');
-    document.getElementById('examCenterDownloadHint').textContent = tr(theory() ? 'downloadHint' : 'practicalHint');
+    document.getElementById('examCenterDownloadHint').textContent = tr(theory() ? 'downloadHint' : 'tasksHint');
     document.getElementById('examCenterUploadHint').textContent = tr('uploadHint');
     document.getElementById('examCenterReadyTitle').textContent = tr('ready');
     empty.textContent = tr('empty');
@@ -97,6 +101,10 @@
     fields.discipline.value = state.discipline;
     rows.session.hidden = !sessionValues().length || !state.discipline;
     rows.group.hidden = !groupValues().length || !state.discipline;
+    rows.session.style.gridColumn = isDirijor ? '1 / -1' : '';
+    sessionGuide.hidden = !isDirijor || rows.session.hidden;
+    if (sessionGuide.hidden) fields.session.removeAttribute('aria-describedby');
+    else fields.session.setAttribute('aria-describedby', sessionGuide.id);
     fill(fields.session, sessionValues().map((item) => [item, sessionLabel(item)]), tr('chooseSession'));
     fields.session.value = state.session;
     fill(fields.group, groupValues().map((item) => [item, groupLabel(item)]), tr('chooseGroup'));
@@ -106,6 +114,8 @@
     actions.hidden = !ready;
     empty.hidden = ready;
     download.hidden = theory() && state.course === 'ORNI';
+    hint.hidden = !theory();
+    tasks.textContent = tr('tasks');
     if (ready) {
       const makeUrl = (mode) => {
         const url = new URL(mode === 'download' ? 'exam-assignment.html' : 'exam-submit.html', window.location.href);
@@ -116,9 +126,8 @@
         if (theory()) url.searchParams.set('mode', mode);
         return `${url.pathname}${url.search}`;
       };
-      download.href = makeUrl('download');
+      download.href = theory() ? makeUrl('download') : tasks.href;
       upload.href = makeUrl('upload');
-      hint.textContent = tr('nextHint');
       const parts = [fields.course.selectedOptions[0]?.textContent, fields.discipline.selectedOptions[0]?.textContent];
       if (state.session) parts.push(fields.session.selectedOptions[0]?.textContent);
       if (state.group) parts.push(fields.group.selectedOptions[0]?.textContent);
@@ -135,6 +144,7 @@
     if (state.session) url.searchParams.set('session', state.session);
     if (state.group) url.searchParams.set('group', state.group);
     window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    window.dispatchEvent(new Event('mho:course-context-change'));
   }
 
   fields.course.addEventListener('change', () => {
@@ -159,11 +169,13 @@
     if (state.discipline) {
       const session = params.get('session') || '';
       const group = params.get('group') || '';
-      if (sessionValues().includes(session)) state.session = session;
+      if (theory() && state.course === 'Dirijor') state.session = dirijorTheorySession(session || group);
+      else if (sessionValues().includes(session)) state.session = session;
       else if (!theory() && sessionValues().includes(group)) state.session = group;
       if (groupValues().includes(group)) state.group = group;
       else if (!theory() && groupValues().includes(session)) state.group = session;
     }
   }
   render();
+  if (state.course === 'Dirijor' && (params.has('group') || (theory() && params.get('session') !== state.session))) syncUrl();
 })();

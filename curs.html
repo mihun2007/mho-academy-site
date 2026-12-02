@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Cursuri — MHO Music Academy</title>
+    <meta name="description" content="Înscrieri, materiale de studiu, examene și albume pentru cursurile MHO Music Academy." />
+    <link rel="icon" type="image/png" href="Logo MHO Academy.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="mobile.css?v=86d8ebced391" />
+    <link rel="stylesheet" href="scm-ivory-forest.css?v=58221a9bf5f0" />
+    <link rel="stylesheet" href="course-hub.css?v=1" />
+    <script src="i18n.js?v=20260603-bilingual-membership"></script>
+    <script src="exam-config.js?v=20261026-dirijor-disciplines"></script>
+    <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
+  </head>
+  <body class="scm-interior scm-course-hub">
+    <a class="course-hub-skip" href="#mainContent" data-course-copy="skip">Sari la conținut</a>
+    <header class="course-hub-top">
+      <nav class="course-hub-top-inner" aria-label="Navigare principală" data-course-aria="mainNav" data-mho-mobile-toggle-host>
+        <a class="course-hub-brand" href="index.html">
+          <img src="Logo MHO Academy.png" alt="" width="38" height="38" />
+          <span>MHO Music Academy</span>
+        </a>
+      </nav>
+    </header>
+    <main id="mainContent" class="course-hub-shell" tabindex="-1">
+      <nav class="course-hub-breadcrumb" aria-label="Navigare curs" data-course-aria="breadcrumb">
+        <a href="index.html" data-course-copy="home">Acasă</a>
+        <span aria-hidden="true">/</span>
+        <a id="courseHubIndex" href="curs.html" data-course-copy="catalog">Cursuri</a>
+        <span id="courseHubBreadcrumbDivider" aria-hidden="true" hidden>/</span>
+        <span id="courseHubBreadcrumbName" aria-current="page" hidden></span>
+      </nav>
+      <header class="course-hub-heading">
+        <h1 id="courseHubHeading">Cursuri</h1>
+        <p id="courseHubUnknown" data-course-copy="unknown" hidden>Cursul nu a fost găsit. Alege unul dintre cursurile de mai jos.</p>
+      </header>
+      <nav id="courseHubNavigation" aria-label="Cursuri disponibile">
+        <ul class="course-hub-links" id="courseHubLinks" role="list"></ul>
+      </nav>
+      <noscript><p>Activează JavaScript pentru a deschide pagina cursului.</p></noscript>
+    </main>
+    <footer class="course-hub-footer"><p>© MHO Music Academy</p></footer>
+    <script src="mobile-menu.js?v=cursuri-1"></script>
+    <script type="module" src="course-hub.js?v=1"></script>
+  </body>
+</html>

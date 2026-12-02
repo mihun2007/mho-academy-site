@@ -11,11 +11,12 @@
   if (!document.querySelector('link[data-mho-mobile-navigation]')) {
     const navigationStyles = document.createElement('link');
     navigationStyles.rel = 'stylesheet';
-    navigationStyles.href = `${rootPrefix}mobile-navigation.css?v=d79703dd3732`;
+    navigationStyles.href = `${rootPrefix}mobile-navigation.css?v=cursuri-1`;
     navigationStyles.dataset.mhoMobileNavigation = 'true';
     document.head.appendChild(navigationStyles);
   }
-  const pageName = window.location.pathname.split('/').pop() || 'index.html';
+  const pageSegment = window.location.pathname.split('/').filter(Boolean).pop() || 'index.html';
+  const pageName = pageSegment.endsWith('.html') ? pageSegment : `${pageSegment}.html`;
   const currentSection = (() => {
     if (pageName.startsWith('admin')) return 'admin.html';
     if (pageName.startsWith('materiale')) return 'materiale.html';
@@ -29,21 +30,76 @@
     return translated === key ? (lang() === 'ru' ? fallbackRu : fallbackRo) : translated;
   };
   let navigationUser = null;
+  let navigationAdminAllowed = false;
 
-  const getLinks = () => [
-    { href: 'dashboard.html', label: label('nav-dashboard', 'Dashboard', 'Панель'), mark: 'D', authOnly: true },
-    { href: 'index.html', label: label('nav-home', 'Acasă', 'Главная'), mark: 'A', guestOnly: true },
-    { href: 'noutati.html', label: label('nav-news', 'Noutati', 'Новости'), mark: 'N' },
-    { href: 'register.html', label: label('nav-register', 'Inregistrare', 'Регистрация'), mark: 'I' },
-    { href: 'materiale.html', label: label('nav-materials', 'Materiale', 'Материалы'), mark: 'M' },
-    { href: 'exam.html', label: label('nav-exam', 'Examen', 'Экзамен'), mark: 'E' },
-    { href: 'galerie.html', label: label('nav-gallery', 'Galerie', 'Галерея'), mark: 'G' },
-    { href: 'admin.html', label: label('nav-admin', 'Admin', 'Админ'), mark: 'Ad', admin: true },
-  ];
+  const courseAliases = new Map([
+    ['orni', 'ORNI'],
+    ['dirijor', 'Dirijor'], ['dirijori', 'Dirijor'], ['dirijor de cor', 'Dirijor'], ['dirijori de cor', 'Dirijor'],
+    ['aerofone', 'Aerofone'],
+    ['coarde', 'Coarde'], ['viori', 'Coarde'], ['viori / coarde', 'Coarde'],
+  ]);
+  const coursePages = new Set([
+    'curs.html', 'register.html', 'materiale.html', 'materiale-curs.html', 'galerie.html',
+    'exam.html', 'examene.html', 'exam-muzical.html', 'exam-assignment.html', 'exam-submit.html',
+  ]);
 
-  function isActive(link) {
-    if (navigationUser && currentSection === 'index.html' && link.href === 'dashboard.html') return true;
-    return currentSection === link.href;
+  function currentCourse() {
+    if (pageName === 'repertoriu-dirijor.html' || pageName === 'profesori-vocal-dirijor.html') return 'Dirijor';
+    if (!coursePages.has(pageName)) return '';
+    const params = new URLSearchParams(window.location.search);
+    const course = params.get('course') ?? (pageName === 'galerie.html' ? params.get('category') : null);
+    return courseAliases.get(course?.trim().toLowerCase()) || '';
+  }
+
+  function courseLinks() {
+    return [
+      { course: 'ORNI', label: label('materials-course-orni', 'ORNI', 'ОРНИ'), mark: 'O' },
+      { course: 'Dirijor', label: lang() === 'ru' ? label('materials-course-dirijor', 'Dirijori de cor', 'Хоровое дирижирование') : 'Dirijori de cor', mark: 'DC' },
+      { course: 'Aerofone', label: label('materials-course-aerofone', 'Aerofone', 'Духовые инструменты'), mark: 'A' },
+      { course: 'Coarde', label: label('materials-course-coarde', 'Viori / Coarde', 'Скрипки / Струнные'), mark: 'C' },
+    ].map((link) => ({ ...link, href: `curs.html?course=${link.course}` }));
+  }
+
+  function getLinks() {
+    const home = navigationUser
+      ? { href: 'dashboard.html', label: label('nav-dashboard', 'Dashboard', 'Панель'), mark: 'D' }
+      : { href: 'index.html', label: label('nav-home', 'Acasă', 'Главная'), mark: 'A' };
+    const news = { href: 'noutati.html', label: label('nav-news', 'Noutăți', 'Новости'), mark: 'N' };
+    const admin = { href: 'admin.html', label: label('nav-admin', 'Admin', 'Админ'), mark: 'Ad', admin: true };
+    if (navigationUser && currentSection !== 'admin.html') return [home, ...courseLinks(), news, admin];
+    return [
+      home, news,
+      { href: 'register.html', label: label('nav-register', 'Înregistrare', 'Регистрация'), mark: 'I' },
+      { href: 'materiale.html', label: label('nav-materials', 'Materiale', 'Материалы'), mark: 'M' },
+      { href: 'exam.html', label: label('nav-exam', 'Examen', 'Экзамен'), mark: 'E' },
+      { href: 'galerie.html', label: label('nav-gallery', 'Galerie', 'Галерея'), mark: 'G' },
+      admin,
+    ];
+  }
+
+  function setCurrentNavLink(node, active) {
+    node.classList.toggle('active', active);
+    if (active) node.setAttribute('aria-current', node.dataset.navCourse && pageName !== 'curs.html' ? 'location' : 'page');
+    else node.removeAttribute('aria-current');
+  }
+
+  function createNavLink(link, kind, activeCourse) {
+    const desktop = kind === 'sidebar';
+    const node = document.createElement('a');
+    node.href = withRoot(link.href);
+    node.className = desktop ? 'mho-sidebar-link' : 'global-menu-link mho-mobile-link';
+    const active = link.course
+      ? activeCourse === link.course
+      : currentSection === link.href || (navigationUser && currentSection === 'index.html' && link.href === 'dashboard.html');
+    if (link.course) node.dataset.navCourse = link.course;
+    setCurrentNavLink(node, Boolean(active));
+    if (link.admin) {
+      node.dataset.adminLink = 'true';
+      node.classList.toggle('hidden', !navigationAdminAllowed);
+    }
+    const markClass = desktop ? 'mho-sidebar-mark' : 'mho-mobile-mark';
+    node.innerHTML = `<span class="${markClass}" aria-hidden="true">${link.mark}</span><span>${link.label}</span>`;
+    return node;
   }
 
   function avatarText(user) {
@@ -324,17 +380,8 @@
   const sidebarLogout = sidebar.querySelector('#mhoSidebarLogout');
 
   function renderSidebarLinks() {
-    sidebarLinks.innerHTML = '';
-    getLinks().forEach((link) => {
-      if (link.authOnly && !navigationUser) return;
-      if (link.guestOnly && navigationUser) return;
-      const a = document.createElement('a');
-      a.href = withRoot(link.href);
-      a.className = `mho-sidebar-link${isActive(link) ? ' active' : ''}${link.admin ? ' hidden' : ''}`;
-      if (link.admin) a.dataset.adminLink = 'true';
-      a.innerHTML = `<span class="mho-sidebar-mark">${link.mark}</span><span>${link.label}</span>`;
-      sidebarLinks.appendChild(a);
-    });
+    const activeCourse = currentCourse();
+    sidebarLinks.replaceChildren(...getLinks().map((link) => createNavLink(link, 'sidebar', activeCourse)));
     sidebar.querySelectorAll('[data-set-lang]').forEach((button) => {
       button.classList.toggle('active', button.dataset.setLang === lang());
     });
@@ -386,18 +433,8 @@
     toggle.setAttribute('aria-label', label('menu-toggle-label', 'Deschide meniul', 'Открыть меню'));
     drawer.setAttribute('aria-label', label('menu-drawer-label', 'Meniu', 'Меню'));
     drawerClose.setAttribute('aria-label', label('menu-close-label', 'Închide meniul', 'Закрыть меню'));
-    drawerLinks.innerHTML = '';
-    getLinks().forEach((link) => {
-      if (link.authOnly && !navigationUser) return;
-      if (link.guestOnly && navigationUser) return;
-      const a = document.createElement('a');
-      a.href = withRoot(link.href);
-      a.className = `global-menu-link mho-mobile-link${isActive(link) ? ' active' : ''}${link.admin ? ' hidden' : ''}`;
-      if (isActive(link)) a.setAttribute('aria-current', 'page');
-      if (link.admin) a.dataset.adminLink = 'true';
-      a.innerHTML = `<span class="mho-mobile-mark" aria-hidden="true">${link.mark}</span><span>${link.label}</span>`;
-      drawerLinks.appendChild(a);
-    });
+    const activeCourse = currentCourse();
+    drawerLinks.replaceChildren(...getLinks().map((link) => createNavLink(link, 'drawer', activeCourse)));
     const profile = document.createElement('a');
     profile.href = withRoot(navigationUser ? 'profile.html' : 'login.html?redirect=profile.html');
     profile.className = `global-menu-link mho-mobile-link${currentSection === 'profile.html' ? ' active' : ''}`;
@@ -494,6 +531,15 @@
     renderDrawerLinks();
   });
 
+  function refreshCurrentCourseLinks() {
+    const course = currentCourse();
+    document.querySelectorAll('[data-nav-course]').forEach((link) => {
+      setCurrentNavLink(link, link.dataset.navCourse === course);
+    });
+  }
+  window.addEventListener('mho:course-context-change', refreshCurrentCourseLinks);
+  window.addEventListener('popstate', refreshCurrentCourseLinks);
+
   function updateSidebarProfile(user, profile = null) {
     if (user) {
       sidebarProfile.classList.remove('is-hidden');
@@ -520,10 +566,18 @@
 
   function updateAuthUI(user) {
     navigationUser = user || null;
+    setAdminLinkAccess(false);
     if (sidebarBrand) sidebarBrand.href = withRoot(user ? 'dashboard.html' : 'index.html');
     updateSidebarProfile(user, null);
     renderSidebarLinks();
     renderDrawerLinks();
+  }
+
+  function setAdminLinkAccess(allowed) {
+    navigationAdminAllowed = allowed;
+    document.querySelectorAll('[data-admin-link="true"]').forEach((link) => {
+      link.classList.toggle('hidden', !navigationAdminAllowed);
+    });
   }
 
   async function createSharedFallback() {
@@ -602,18 +656,18 @@
   }
 
   async function refreshAdminLinks(user, shared) {
-    const adminLinks = Array.from(document.querySelectorAll('[data-admin-link="true"]'));
     if (!user || !shared?.getUserProfile || !shared?.userHasAdminAccess) {
-      adminLinks.forEach((link) => link.classList.add('hidden'));
+      setAdminLinkAccess(false);
       return;
     }
     try {
       const profile = await shared.getUserProfile(user.uid);
+      if (navigationUser?.uid !== user.uid) return;
       const canAccessAdmin = shared.userHasAdminAccess(profile, user.email);
-      adminLinks.forEach((link) => link.classList.toggle('hidden', !canAccessAdmin));
+      setAdminLinkAccess(canAccessAdmin);
     } catch (error) {
       console.error('Failed to update admin links:', error);
-      adminLinks.forEach((link) => link.classList.add('hidden'));
+      if (navigationUser?.uid === user.uid) setAdminLinkAccess(false);
     }
   }
 
@@ -629,6 +683,7 @@
           }
           try {
             const profile = await shared.getUserProfile(user.uid);
+            if (navigationUser?.uid !== user.uid) return;
             updateSidebarProfile(user, profile);
             const canAccessAdmin = shared.userHasAdminAccess(profile, user.email);
             window.MHOAnalytics?.identify?.(user.uid, {
@@ -637,8 +692,9 @@
               isAdmin: profile?.isAdmin === true || profile?.role === 'admin',
               isTeacher: profile?.isTeacher === true || profile?.role === 'teacher',
             });
-            document.querySelectorAll('[data-admin-link="true"]').forEach((link) => link.classList.toggle('hidden', !canAccessAdmin));
+            setAdminLinkAccess(canAccessAdmin);
           } catch (error) {
+            if (navigationUser?.uid !== user.uid) return;
             console.error('Failed to update navigation auth state:', error);
             window.MHOAnalytics?.identify?.(user.uid, {
               email: user.email || '',

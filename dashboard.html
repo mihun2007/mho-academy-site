@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="mobile.css?v=86d8ebced391">
     <link rel="stylesheet" href="scm-ivory-forest.css?v=58221a9bf5f0">
     <link rel="stylesheet" href="dashboard-ivory-forest.css?v=20261116-exam-tasks">
-    <script src="i18n.js?v=profesori-vocal-1"></script>
+    <script src="i18n.js?v=portal-cursuri-1"></script>
     <script src="safe-dom.js"></script>
     <script src="exam-config.js"></script>
     <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
@@ -401,6 +401,12 @@
 
             els.courseList.innerHTML = registrations.map((registration) => {
                 const { course, session, group, instrumentSlug, instrument } = registration;
+                const courseAliases = {
+                    orni: 'ORNI', dirijor: 'Dirijor', 'dirijor de cor': 'Dirijor', 'dirijori de cor': 'Dirijor',
+                    aerofone: 'Aerofone', coarde: 'Coarde', viori: 'Coarde', 'viori / coarde': 'Coarde',
+                };
+                const hubCourse = courseAliases[normalize(course)];
+                const hubHref = hubCourse ? contextHref('curs.html', hubCourse, instrumentSlug, session, group) : 'curs.html';
                 const details = [instrument, session, group].filter(Boolean).join(' / ');
                 const status = registration.status || t('dashboard-active', 'Activ');
                 return `
@@ -409,10 +415,7 @@
                         <p>${esc(details || t('dashboard-course-active', 'Înscriere activă'))}</p>
                         <span class="dashboard-course-status">${esc(status)}</span>
                         <div class="dashboard-course-actions">
-                            <a href="${esc(contextHref('materiale.html', course, instrumentSlug, session, group))}">${t('nav-materials', 'Materiale')}</a>
-                            <a href="${esc(contextHref('exam.html', course, instrumentSlug, session, group))}">${t('nav-exam', 'Examen')}</a>
-                            ${normalize(course) === 'dirijor' ? '<a href="repertoriu-dirijor.html">Repertoriu</a>' : ''}
-                            ${['dirijor', 'dirijor de cor', 'dirijori de cor'].includes(normalize(course)) ? `<a href="profesori-vocal-dirijor.html">${esc(t('conducting-vocal-teachers', 'Profesori de vocal'))}</a>` : ''}
+                            <a href="${esc(hubHref)}">${esc(t('dashboard-open-course', 'Deschide cursul'))}</a>
                             ${registration.id ? `<a href="register.html?edit=${esc(encodeURIComponent(registration.id))}">${esc(t('reg-edit-link', 'Editează înscrierea'))}</a>` : ''}
                         </div>
                     </article>
@@ -601,7 +604,7 @@
         });
     </script>
     <script src="posthog-analytics.js?v=20260530-posthog"></script>
-    <script src="mobile-menu.js?v=4158e30e56a2"></script>
+    <script src="mobile-menu.js?v=portal-cursuri-1"></script>
     <script src="public-auth.js?v=20260602-teacher-allowlist"></script>
 </body>
 </html>

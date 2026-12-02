@@ -1,104 +1,70 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ro">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Repertoriu pentru dirijat — MHO Music Academy</title>
-    <link rel="icon" href="Logo MHO Academy.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="mobile.css?v=86d8ebced391" />
-    <link rel="stylesheet" href="repertoire-student.css?v=20261028-foundation" />
-    <script src="i18n.js?v=20260603-bilingual-membership"></script>
-    <script src="safe-dom.js"></script>
-    <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
-  </head>
-  <body class="student-repertoire-page">
-    <main class="student-repertoire-shell">
-      <nav class="student-repertoire-breadcrumb">
-        <a href="dashboard.html">Dashboard</a><span>/</span
-        ><span>Repertoriu pentru dirijat</span>
-      </nav>
-      <header>
-        <h1>Repertoriu pentru dirijat</h1>
-        <p>
-          Alege cântarea pe care o vei dirija în cadrul cursurilor.
-        </p>
-      </header>
-      <div
-        id="studentRepertoireStatus"
-        class="student-repertoire-notice"
-        role="status"
-        aria-live="polite"
-      >
-        Se încarcă repertoriul…
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Repertoriu pentru dirijat - MHO Music Academy</title>
+  <link rel="icon" type="image/png" href="Logo MHO Academy.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="mobile.css?v=86d8ebced391">
+  <link rel="stylesheet" href="scm-ivory-forest.css?v=58221a9bf5f0">
+  <link rel="stylesheet" href="materials-center.css?v=portal-cursuri-1">
+  <script src="i18n.js?v=20260603-bilingual-membership"></script>
+  <script src="safe-dom.js"></script>
+  <script src="exam-config.js"></script>
+  <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
+</head>
+<body class="scm-interior scm-materials-center" data-materials-view="repertoire">
+  <header class="materials-center-top">
+    <nav class="materials-center-nav" aria-label="Navigare principală">
+      <div class="materials-center-nav-inner" data-mho-mobile-toggle-host>
+        <a class="materials-center-brand" href="index.html">MHO Music Academy</a>
+        <div class="materials-center-nav-links">
+          <a href="dashboard.html" data-i18n="nav-dashboard">Dashboard</a>
+          <a href="curs.html?course=Dirijor" data-i18n="materials-course-dirijor">Dirijori de cor</a>
+          <a href="exam.html" data-i18n="nav-exam">Examen</a>
+        </div>
       </div>
-      <section id="mySong" class="my-song" hidden>
-        <div>
-          <h2>Cântarea mea</h2>
-          <p id="mySongEdition"></p>
-        </div>
-        <div class="my-song-main">
-          <div>
-            <strong id="mySongTitle"></strong
-            ><small id="mySongComposer"></small
-            ><a id="mySongScore" target="_blank" rel="noopener"
-              >Deschide partitura ↗</a
-            >
-          </div>
-          <button id="changeSong" type="button">Anulează alegerea</button>
-        </div>
-      </section>
-      <section id="noSong" class="my-song empty-song" hidden>
-        <h2>Cântarea mea</h2>
-        <p>Nu ai rezervat încă o cântare. Alege una din lista de mai jos.</p>
-      </section>
-      <section class="available-songs">
-        <div class="available-heading">
-          <div>
-            <h2>Cântări disponibile</h2>
-            <p id="availableContext"></p>
-          </div>
-          <label class="student-song-search"
-            ><span>Caută cântări</span
-            ><input id="songSearch" type="search" placeholder="Titlu sau compozitor" autocomplete="off"
-          /></label>
-        </div>
-        <div id="studentSongList" class="student-song-list"></div>
-      </section>
-    </main>
-    <div id="confirmSongModal" class="student-song-modal" hidden>
-      <div class="student-song-backdrop" data-close-confirm></div>
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="confirmSongTitle"
-        tabindex="-1"
-      >
-        <h2 id="confirmSongTitle">Confirmă cântarea</h2>
-        <p id="confirmSongText"></p>
-        <div
-          id="confirmSongStatus"
-          class="student-repertoire-notice"
-          hidden
-        ></div>
-        <footer>
-          <button type="button" class="is-secondary" data-close-confirm>
-            Renunță</button
-          ><button id="confirmSongButton" type="button">
-            Confirmă alegerea
-          </button>
-        </footer>
-      </section>
-    </div>
-    <script
-      type="module"
-      src="repertoire-student.js?v=acces-repertoriu-public-1"
-    ></script>
-    <script src="mobile-menu.js?v=4158e30e56a2"></script>
-  </body>
+    </nav>
+  </header>
+  <main class="materials-center-shell">
+    <header class="materials-center-header">
+      <a class="materials-course-back" href="curs.html?course=Dirijor" data-materials-text="courseBack">Înapoi la Dirijori de cor</a>
+      <h1 data-materials-text="title">Repertoriu pentru dirijat</h1>
+      <p data-materials-text="subtitle">Consultă partiturile și alege cântarea pe care o vei dirija.</p>
+    </header>
+    <section class="materials-center-panel" aria-labelledby="materialsSelectionTitle">
+      <h2 id="materialsSelectionTitle" data-materials-text="selectionTitle">Alege repertoriul</h2>
+      <div class="materials-center-fields">
+        <label><span id="materialsSessionLabel">Cursul în care ai trecut</span><select id="materialsSession" aria-describedby="materialsSelectionHelp"></select></label>
+      </div>
+      <p id="materialsSelectionHelp" class="materials-center-help">Alege cursul indicat în foaia matricolă.</p>
+    </section>
+    <section class="materials-results" aria-live="polite" aria-busy="true" aria-labelledby="materialsResultsTitle">
+      <div class="materials-results-heading"><div><h2 id="materialsResultsTitle" data-materials-text="resultsTitle">Cântări disponibile</h2><p id="materialsResultsContext" data-materials-text="resultsPrompt">Alege cursul pentru a vedea cântările.</p></div></div>
+      <div id="materialsResultsMount" class="materials-results-mount"></div>
+    </section>
+  </main>
+  <dialog id="repertoireParticipantDialog" class="materials-repertoire-dialog" aria-labelledby="repertoireParticipantTitle" aria-describedby="repertoireParticipantSong">
+    <form id="repertoireParticipantForm" method="dialog">
+      <h2 id="repertoireParticipantTitle" data-repertoire-text="participantTitle">Confirmă alegerea</h2>
+      <p id="repertoireParticipantSong"></p>
+      <div class="materials-repertoire-name-fields">
+        <label><span data-repertoire-text="lastName">Nume</span><input name="lastName" autocomplete="family-name" maxlength="80" required></label>
+        <label><span data-repertoire-text="firstName">Prenume</span><input name="firstName" autocomplete="given-name" maxlength="80" required></label>
+      </div>
+      <p id="repertoireGuestNote" data-repertoire-text="guestNote" hidden>Revino în același browser pentru a schimba sau anula alegerea.</p>
+      <div class="materials-item-actions">
+        <button type="button" class="materials-open" id="repertoireParticipantBack" data-repertoire-text="participantBack">Înapoi</button>
+        <button type="submit" class="materials-download" data-repertoire-text="participantSubmit">Confirmă alegerea</button>
+      </div>
+    </form>
+  </dialog>
+  <footer class="materials-center-footer"><p>&copy; 2025 MHO Music Academy. <span data-i18n="footer-rights">Toate drepturile rezervate.</span></p></footer>
+  <script src="posthog-analytics.js?v=20260530-posthog"></script>
+  <script src="mobile-menu.js?v=portal-cursuri-1"></script>
+  <script type="module" src="materials-center.js?v=portal-cursuri-1"></script>
+</body>
 </html>
