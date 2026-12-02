@@ -66,7 +66,10 @@
       : { href: 'index.html', label: label('nav-home', 'Acasă', 'Главная'), mark: 'A' };
     const news = { href: 'noutati.html', label: label('nav-news', 'Noutăți', 'Новости'), mark: 'N' };
     const admin = { href: 'admin.html', label: label('nav-admin', 'Admin', 'Админ'), mark: 'Ad', admin: true };
-    if (navigationUser && currentSection !== 'admin.html') return [home, ...courseLinks(), news, admin];
+    const inCoursePortal = pageName === 'curs.html' || pageName === 'noutati.html' || Boolean(currentCourse());
+    if ((navigationUser || inCoursePortal) && currentSection !== 'admin.html') {
+      return [home, ...courseLinks(), news, admin];
+    }
     return [
       home, news,
       { href: 'register.html', label: label('nav-register', 'Înregistrare', 'Регистрация'), mark: 'I' },

@@ -20,12 +20,13 @@
             font-family: 'Inter', sans-serif;
         }
     </style>
-    <link rel="stylesheet" href="mobile.css?v=20260701-custom-group-picker">
+    <link rel="stylesheet" href="mobile.css?v=86d8ebced391">
     <link rel="stylesheet" href="glass-theme.css?v=20260602-cache-fix">
-    <link rel="stylesheet" href="scm-ivory-forest.css?v=20261020">
+    <link rel="stylesheet" href="scm-ivory-forest.css?v=58221a9bf5f0">
     <link rel="stylesheet" href="scm-news.css?v=20261020">
     <script src="i18n.js?v=20260603-bilingual-membership"></script>
     <script src="safe-dom.js"></script>
+    <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
 </head>
 <body class="news-page news-mobile-page scm-interior scm-news min-h-screen">
     <!-- Navigation -->
@@ -38,9 +39,7 @@
                 <div class="hidden md:flex space-x-4 items-center">
                     <a href="index.html" class="hover:bg-amber-700 px-4 py-2 rounded-lg transition" data-i18n="nav-home">Acasă</a>
                     <a href="noutati.html" class="bg-amber-700 px-4 py-2 rounded-lg transition" data-i18n="nav-news">Noutăți</a>
-                    <a href="register.html" class="hover:bg-amber-700 px-4 py-2 rounded-lg transition" data-i18n="nav-register">Înregistrare</a>
-                    <a href="exam.html" class="hover:bg-amber-700 px-4 py-2 rounded-lg transition" data-i18n="nav-exam">Examen</a>
-                    <a href="galerie.html" class="hover:bg-amber-700 px-4 py-2 rounded-lg transition" data-i18n="nav-gallery">Galerie</a>
+                    <a href="curs.html" class="hover:bg-amber-700 px-4 py-2 rounded-lg transition" data-news-copy="courses">Cursuri</a>
                     <a href="admin.html" class="hover:bg-amber-700 px-4 py-2 rounded-lg transition hidden" data-admin-link="true" data-i18n="nav-admin">Admin</a>
                 </div>
             </div>
@@ -192,49 +191,9 @@
 
     <!-- Firebase SDK -->
     <script type="module">
-        // Import Firebase modules
-        import { getApp, getApps, initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-        import { getFirestore, collection, query, onSnapshot, orderBy, addDoc, serverTimestamp, doc, setDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
-        import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+        import { collection, query, onSnapshot, orderBy, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
-        // Firebase configuration
-        const firebaseConfig = {
-            apiKey: "AIzaSyAV0_Buy_KKD4TSe-1IpByCVoZFoRJQaNE",
-            authDomain: "mho-music-academy.firebaseapp.com",
-            projectId: "mho-music-academy",
-            storageBucket: "mho-music-academy.firebasestorage.app",
-            messagingSenderId: "705322739069",
-            appId: "1:705322739069:web:422b6fd0c7a08ab8921814",
-            measurementId: "G-CF5HDVT6MK"
-        };
-
-        // Initialize Firebase
-        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const auth = getAuth(app);
-        
-        // Update online presence
-        async function updatePresence(isOnline, user) {
-            if (!user) return;
-
-            const userPresenceRef = doc(db, 'presence', user.uid);
-            
-            if (isOnline) {
-                await setDoc(userPresenceRef, {
-                    uid: user.uid,
-                    email: user.email,
-                    displayName: user.displayName || user.email.split('@')[0],
-                    photoURL: user.photoURL || null,
-                    lastSeen: serverTimestamp(),
-                    online: true
-                }, { merge: true });
-            } else {
-                await updateDoc(userPresenceRef, {
-                    online: false,
-                    lastSeen: serverTimestamp()
-                });
-            }
-        }
+        const { db, auth, onAuthStateChanged, signOut, updatePresence } = await window.FirebaseSharedReady;
 
         // DOM Elements
         const loadingState = document.getElementById('loadingState');
@@ -256,7 +215,7 @@
         const pageCopy = {
             ro: {
                 context: 'MHO MUSIC ACADEMY / COMUNITATE', all: 'Toate', announcements: 'Anunțuri', seminars: 'Seminare',
-                feed: 'Noutăți și seminare', filters: 'Filtrează noutățile', footerLinks: 'Link-uri rapide',
+                feed: 'Noutăți și seminare', filters: 'Filtrează noutățile', footerLinks: 'Link-uri rapide', courses: 'Cursuri',
                 footerContext: 'Platformă educațională', loadingTitle: 'Se încarcă noutățile',
                 loadingDescription: 'Pregătim cele mai recente informații pentru dumneavoastră.',
                 emptyAllTitle: 'Nimic nou momentan', emptyAllDescription: 'Anunțurile și seminarele vor apărea aici când sunt disponibile.',
@@ -268,7 +227,7 @@
             },
             ru: {
                 context: 'MHO MUSIC ACADEMY / СООБЩЕСТВО', all: 'Все', announcements: 'Объявления', seminars: 'Семинары',
-                feed: 'Новости и семинары', filters: 'Фильтр новостей', footerLinks: 'Быстрые ссылки',
+                feed: 'Новости и семинары', filters: 'Фильтр новостей', footerLinks: 'Быстрые ссылки', courses: 'Курсы',
                 footerContext: 'Образовательная платформа', loadingTitle: 'Загружаем новости',
                 loadingDescription: 'Подготавливаем актуальную информацию для вас.',
                 emptyAllTitle: 'Пока ничего нового', emptyAllDescription: 'Объявления и семинары появятся здесь, когда будут доступны.',
@@ -719,9 +678,7 @@
                     <nav aria-label="Link-uri Rapide" data-news-aria="footerLinks">
                         <a href="index.html" data-i18n="nav-home">Acasă</a>
                         <a href="noutati.html" data-i18n="nav-news">Noutăți</a>
-                        <a href="register.html" data-i18n="nav-register">Înregistrare</a>
-                        <a href="exam.html" data-i18n="nav-exam">Examen</a>
-                        <a href="galerie.html" data-i18n="nav-gallery">Galerie</a>
+                        <a href="curs.html" data-news-copy="courses">Cursuri</a>
                     </nav>
                 </div>
                 <details class="news-footer-contacts" open>
@@ -739,9 +696,8 @@
         </div>
     </footer>
 
-    <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
     <script src="posthog-analytics.js?v=20260530-posthog"></script>
-    <script src="mobile-menu.js?v=20260616-home-redirect"></script>
+    <script src="mobile-menu.js?v=cursuri-2"></script>
     <script src="public-auth.js?v=20260602-teacher-allowlist"></script>
 </body>
 </html>
