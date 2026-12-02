@@ -9,196 +9,17 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="mobile.css?v=20260701-custom-group-picker">
-    <link rel="stylesheet" href="glass-theme.css?v=20260602-cache-fix">
-    <link rel="stylesheet" href="public-glass-pages.css?v=20260616-glass-transparency">
-    <script src="i18n.js?v=20260701-dashboard-redesign"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="mobile.css?v=86d8ebced391">
+    <link rel="stylesheet" href="scm-ivory-forest.css?v=58221a9bf5f0">
+    <link rel="stylesheet" href="dashboard-ivory-forest.css?v=20261116-exam-tasks">
+    <script src="i18n.js?v=profesori-vocal-1"></script>
     <script src="safe-dom.js"></script>
     <script src="exam-config.js"></script>
     <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
-    <style>
-        .dashboard-shell {
-            max-width: 1180px;
-        }
-        .dashboard-hero h1,
-        .dashboard-shell [data-i18n="dashboard-quick-title"] {
-            font-family: 'Playfair Display', serif;
-        }
-        .dashboard-hero {
-            border-radius: 1.35rem;
-        }
-        .dashboard-hero,
-        .dashboard-panel,
-        .dashboard-card,
-        .dashboard-status-card,
-        .dashboard-stat,
-        .dashboard-row {
-            background: linear-gradient(145deg, rgba(255,255,255,.24), rgba(189,216,233,.12));
-            border: 1px solid rgba(255,255,255,.38);
-            box-shadow: 0 16px 40px rgba(0,29,57,.2), inset 0 1px 0 rgba(255,255,255,.35);
-            backdrop-filter: blur(26px) saturate(1.3);
-            -webkit-backdrop-filter: blur(26px) saturate(1.3);
-        }
-        .dashboard-panel,
-        .dashboard-card,
-        .dashboard-status-card { border-radius: 1.15rem; }
-        .dashboard-stat {
-            border-radius: 1rem;
-            min-height: 7rem;
-        }
-        .dashboard-action {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 2.65rem;
-            padding: .72rem 1rem;
-            border-radius: .85rem;
-            font-weight: 900;
-            text-decoration: none;
-            color: #fff;
-            background: linear-gradient(135deg, #7BBDE8, #4E8EA2 55%, #0A4174);
-            box-shadow: 0 18px 48px rgba(10,65,116,.38);
-        }
-        .dashboard-action.secondary {
-            color: #fff;
-            background: rgba(189,216,233,.18);
-            border: 1px solid rgba(255,255,255,.32);
-            box-shadow: none;
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-        }
-        .dashboard-list {
-            display: grid;
-            gap: .85rem;
-        }
-        .dashboard-row {
-            border-radius: .95rem;
-            padding: .95rem;
-        }
-        .dashboard-badge {
-            display: inline-flex;
-            align-items: center;
-            align-self: flex-start;
-            min-height: 2rem;
-            padding: .35rem .75rem;
-            border-radius: 999px;
-            font-size: .82rem;
-            font-weight: 900;
-            white-space: nowrap;
-        }
-        @media (max-width: 640px) {
-            .dashboard-shell {
-                padding-inline: .85rem;
-                padding-top: 1rem;
-                padding-bottom: 1.25rem;
-            }
-            .dashboard-hero {
-                padding: 1.35rem 1.2rem !important;
-                margin-bottom: 1rem !important;
-            }
-            .dashboard-hero h1 {
-                font-size: clamp(1.7rem, 8vw, 2.35rem) !important;
-                line-height: 1.08 !important;
-                letter-spacing: 0 !important;
-            }
-            .dashboard-hero p {
-                font-size: .98rem !important;
-                line-height: 1.5 !important;
-            }
-            .dashboard-hero .dashboard-action {
-                min-height: 2.55rem;
-                padding: .62rem .85rem;
-                border-radius: .75rem;
-                font-size: .95rem;
-            }
-            .dashboard-hero .grid {
-                gap: 1rem !important;
-            }
-            .dashboard-shell > section.grid.gap-4 {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: .7rem !important;
-                margin-bottom: 1rem !important;
-            }
-            .dashboard-stat {
-                min-height: 5.6rem;
-                padding: .9rem !important;
-                border-radius: .9rem;
-            }
-            .dashboard-stat p:first-child {
-                font-size: .68rem !important;
-                letter-spacing: .14em !important;
-            }
-            .dashboard-stat p:last-child {
-                margin-top: .3rem !important;
-                font-size: 2.1rem !important;
-                line-height: 1 !important;
-            }
-            .dashboard-panel {
-                padding: 1rem !important;
-                border-radius: .95rem !important;
-            }
-            .dashboard-panel h2 {
-                font-size: 1.45rem !important;
-                line-height: 1.12 !important;
-            }
-            .dashboard-panel p {
-                font-size: .92rem;
-            }
-            .dashboard-card {
-                padding: 1rem !important;
-                border-radius: .9rem !important;
-            }
-            .dashboard-card h3 {
-                font-size: 1.05rem !important;
-                line-height: 1.15 !important;
-            }
-            .dashboard-card p {
-                font-size: .82rem !important;
-                line-height: 1.35 !important;
-            }
-            .dashboard-row {
-                padding: .85rem !important;
-                border-radius: .85rem !important;
-            }
-            .dashboard-row h3 {
-                font-size: 1rem !important;
-            }
-            .dashboard-badge {
-                min-height: 1.75rem;
-                padding: .25rem .58rem;
-                font-size: .76rem;
-            }
-            main section.grid.gap-6 {
-                gap: 1rem !important;
-            }
-            .dashboard-hero,
-            .dashboard-panel {
-                border-radius: 1rem;
-            }
-        }
-        /* Public theme declares dark utility text with !important. Match its
-           specificity so dashboard copy uses the home page's light palette. */
-        .public-glass-page .dashboard-shell .text-gray-900,
-        .public-glass-page .dashboard-shell .text-gray-800,
-        .public-glass-page .dashboard-shell .text-gray-700,
-        .public-glass-page .dashboard-shell .text-gray-600,
-        .public-glass-page .dashboard-shell .text-gray-500,
-        .public-glass-page .dashboard-shell .text-gray-400,
-        .public-glass-page .dashboard-shell .text-\[\#0A4174\] {
-            color: #fff !important;
-        }
-        .public-glass-page .dashboard-shell .dashboard-hero p,
-        .public-glass-page .dashboard-shell .dashboard-card h3 {
-            color: #fff !important;
-        }
-        .dashboard-shell .dashboard-action.secondary,
-        .dashboard-shell .dashboard-action {
-            color: #fff !important;
-        }
-    </style>
+
 </head>
-<body class="public-glass-page min-h-screen">
+<body class="dashboard-page">
     <nav class="public-glass-nav text-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
@@ -216,106 +37,98 @@
         </div>
     </nav>
 
-    <main class="public-page-shell dashboard-shell mx-auto px-4 py-10">
-        <section class="dashboard-hero p-6 md:p-9 mb-6">
-            <div class="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
+    <main class="dashboard-main">
+        <div class="dashboard-shell">
+            <header class="dashboard-welcome">
                 <div>
-                    <p class="text-sm font-black uppercase tracking-[0.18em] text-[#0A4174]" data-i18n="dashboard-kicker">Platforma elevului</p>
-                    <h1 class="mt-3 text-3xl md:text-5xl font-black text-gray-900 tracking-tight">
-                        <span data-i18n="dashboard-greeting">Bine ai venit</span>, <span id="studentName">...</span>
-                    </h1>
-                    <p class="mt-4 max-w-2xl text-base md:text-lg font-semibold text-gray-650" data-i18n="dashboard-intro">Aici vezi ce ai de făcut la cursuri: înscrieri, examene, materiale și noutăți importante.</p>
+                    <p class="dashboard-eyebrow" data-i18n="dashboard-kicker">Platforma elevului</p>
+                    <h1><span data-i18n="dashboard-greeting">Bine ai revenit</span>, <span id="studentName">...</span>!</h1>
+                    <p id="welcomeContext" class="dashboard-context" aria-live="polite"><span class="dashboard-skeleton dashboard-skeleton-line"></span></p>
                 </div>
-                <div class="flex flex-col sm:flex-row lg:flex-col gap-3 lg:min-w-[13rem]">
-                    <a href="exam.html" class="dashboard-action" data-i18n="dashboard-action-exam">Mergi la examen</a>
-                    <a href="materiale.html" class="dashboard-action secondary" data-i18n="dashboard-action-materials">Vezi materiale</a>
-                </div>
-            </div>
-        </section>
+                <a id="welcomeExamAction" href="exam.html" class="dashboard-action is-primary" data-i18n="dashboard-see-exams">Vezi examenele</a>
+            </header>
 
-        <section class="grid gap-4 grid-cols-2 md:grid-cols-4 mb-6">
-            <div class="dashboard-stat p-5">
-                <p class="text-xs font-black uppercase tracking-[0.18em] text-gray-500" data-i18n="dashboard-stat-courses">Cursuri</p>
-                <p id="courseCount" class="mt-2 text-4xl font-black text-gray-900">0</p>
-            </div>
-            <div class="dashboard-stat p-5">
-                <p class="text-xs font-black uppercase tracking-[0.18em] text-gray-500" data-i18n="dashboard-stat-required">Examene necesare</p>
-                <p id="requiredCount" class="mt-2 text-4xl font-black text-gray-900">0</p>
-            </div>
-            <div class="dashboard-stat p-5">
-                <p class="text-xs font-black uppercase tracking-[0.18em] text-gray-500" data-i18n="dashboard-stat-submitted">Trimise</p>
-                <p id="submittedCount" class="mt-2 text-4xl font-black text-gray-900">0</p>
-            </div>
-            <div class="dashboard-stat p-5">
-                <p class="text-xs font-black uppercase tracking-[0.18em] text-gray-500" data-i18n="dashboard-stat-reviewed">Controlate</p>
-                <p id="reviewedCount" class="mt-2 text-4xl font-black text-gray-900">0</p>
-            </div>
-        </section>
+            <section class="dashboard-stats" aria-label="Rezumat">
+                <article class="dashboard-stat">
+                    <span class="dashboard-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h6.5A2.5 2.5 0 0 1 13 8v11a2.5 2.5 0 0 0-2.5-2.5H4Zm16 0h-4.5A2.5 2.5 0 0 0 13 8v11a2.5 2.5 0 0 1 2.5-2.5H20Z"/></svg></span>
+                    <div><p data-i18n="dashboard-stat-active-courses">Cursuri active</p><strong id="courseCount" class="is-loading">—</strong></div>
+                </article>
+                <article class="dashboard-stat">
+                    <span class="dashboard-stat-icon is-amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v5m0 4h.01M10.3 4.2 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"/></svg></span>
+                    <div><p data-i18n="dashboard-stat-to-submit">Examene de trimis</p><strong id="requiredCount" class="is-loading">—</strong></div>
+                </article>
+                <article class="dashboard-stat">
+                    <span class="dashboard-stat-icon is-gold" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                    <div><p data-i18n="dashboard-stat-in-review">În verificare</p><strong id="submittedCount" class="is-loading">—</strong></div>
+                </article>
+                <article class="dashboard-stat">
+                    <span class="dashboard-stat-icon is-green" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span>
+                    <div><p data-i18n="dashboard-stat-reviewed">Verificate</p><strong id="reviewedCount" class="is-loading">—</strong></div>
+                </article>
+            </section>
 
-        <section class="grid gap-6 lg:grid-cols-[1.4fr_.6fr] lg:items-start mb-6">
-            <div class="dashboard-panel p-5 md:p-6">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5">
-                    <div>
-                        <h2 class="text-2xl md:text-3xl font-black text-gray-900" data-i18n="dashboard-exams-title">Examenele mele</h2>
-                        <p class="text-gray-600 font-semibold" data-i18n="dashboard-exams-desc">Urmărește ce examene lipsesc, ce ai trimis și ce a fost controlat.</p>
+            <div class="dashboard-primary-grid">
+                <section id="exam-tasks" class="dashboard-panel dashboard-tasks" aria-labelledby="dashboardTasksTitle">
+                    <div class="dashboard-section-heading">
+                        <div><h2 id="dashboardTasksTitle" data-i18n="dashboard-tasks-title">Sarcini de examen</h2><p data-i18n="dashboard-tasks-desc">Cerințele și termenele pentru cursurile tale.</p></div>
                     </div>
-                    <a href="exam.html" class="dashboard-action secondary shrink-0" data-i18n="dashboard-open-exams">Deschide examene</a>
-                </div>
-                <div id="examStatusList" class="dashboard-list">
-                    <div class="dashboard-row text-center text-gray-500 font-bold" data-i18n="dashboard-loading">Se încarcă...</div>
-                </div>
+                    <div id="examStatusList" class="dashboard-list" aria-live="polite"><div class="dashboard-skeleton-card"></div><div class="dashboard-skeleton-card"></div></div>
+                </section>
+
+                <section class="dashboard-panel dashboard-courses" aria-labelledby="dashboardCoursesTitle">
+                    <div class="dashboard-section-heading"><div><p class="dashboard-section-kicker" data-i18n="dashboard-learning-label">Învățare</p><h2 id="dashboardCoursesTitle" data-i18n="dashboard-courses-title">Cursurile mele</h2></div></div>
+                    <div id="courseList" class="dashboard-list" aria-live="polite"><div class="dashboard-skeleton-card"></div></div>
+                </section>
             </div>
 
-            <div class="dashboard-panel p-5 md:p-6">
-                <h2 class="text-2xl font-black text-gray-900 mb-4" data-i18n="dashboard-courses-title">Cursurile mele</h2>
-                <div id="courseList" class="dashboard-list">
-                    <div class="dashboard-row text-center text-gray-500 font-bold" data-i18n="dashboard-loading">Se încarcă...</div>
+            <section class="dashboard-panel dashboard-activity" aria-labelledby="dashboardActivityTitle">
+                <div class="dashboard-section-heading dashboard-activity-heading">
+                    <div><p class="dashboard-section-kicker" data-i18n="dashboard-progress-label">Progres</p><h2 id="dashboardActivityTitle" data-i18n="dashboard-activity-title">Activitatea examenelor</h2><p data-i18n="dashboard-activity-desc">Trimiteri recente, verificări și rezultate.</p></div>
+                    <a href="profile.html" class="dashboard-text-link" data-i18n="dashboard-view-results">Vezi toate rezultatele</a>
                 </div>
-            </div>
-        </section>
+                <div id="examActivityList" class="dashboard-activity-list" aria-live="polite"><div class="dashboard-skeleton-card"></div></div>
+            </section>
 
-        <section class="mb-6">
-            <div class="mb-4">
-                <h2 class="text-2xl font-black text-gray-900" data-i18n="dashboard-quick-title">Acțiuni rapide</h2>
-                <p class="text-gray-600 font-semibold" data-i18n="dashboard-quick-desc">Deschide rapid secțiunile de care ai nevoie.</p>
-            </div>
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <a href="materiale.html" class="dashboard-card p-5 text-gray-900 no-underline">
-                    <p class="text-xs font-black uppercase tracking-[0.18em] text-[#0A4174]" data-i18n="nav-materials">Materiale</p>
-                    <h3 class="mt-2 text-xl font-black" data-i18n="dashboard-materials-title">Materiale de curs</h3>
-                    <p class="mt-2 text-sm font-semibold text-gray-600" data-i18n="dashboard-materials-desc">Deschide teoria, solfegiul și materialele încărcate.</p>
-                </a>
-                <a href="noutati.html" class="dashboard-card p-5 text-gray-900 no-underline">
-                    <p class="text-xs font-black uppercase tracking-[0.18em] text-[#0A4174]" data-i18n="nav-news">Noutăți</p>
-                    <h3 class="mt-2 text-xl font-black" data-i18n="dashboard-news-title">Noutăți și seminare</h3>
-                    <p class="mt-2 text-sm font-semibold text-gray-600" data-i18n="dashboard-news-desc">Vezi anunțuri importante pentru cursuri.</p>
-                </a>
-                <a href="profile.html" class="dashboard-card p-5 text-gray-900 no-underline">
-                    <p class="text-xs font-black uppercase tracking-[0.18em] text-[#0A4174]" data-i18n="nav-profile">Profil</p>
-                    <h3 class="mt-2 text-xl font-black" data-i18n="dashboard-profile-title">Datele mele</h3>
-                    <p class="mt-2 text-sm font-semibold text-gray-600" data-i18n="dashboard-profile-desc">Schimbă numele sau fotografia de profil.</p>
-                </a>
-            </div>
-        </section>
-
+            <section class="dashboard-quick" aria-labelledby="dashboardQuickTitle">
+                <div class="dashboard-section-heading"><div><p class="dashboard-section-kicker" data-i18n="dashboard-shortcuts-label">Scurtături</p><h2 id="dashboardQuickTitle" data-i18n="dashboard-quick-title">Acțiuni rapide</h2></div></div>
+                <div class="dashboard-quick-grid">
+                    <a href="materiale.html" class="dashboard-quick-link"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5.5h6.5A2.5 2.5 0 0 1 13 8v11a2.5 2.5 0 0 0-2.5-2.5H4Zm16 0h-4.5A2.5 2.5 0 0 0 13 8v11a2.5 2.5 0 0 1 2.5-2.5H20Z"/></svg><span data-i18n="dashboard-my-materials">Materialele mele</span></a>
+                    <a href="exam.html" class="dashboard-quick-link"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h10v4H7zM5 5v16h14V5M8 11h8M8 15h5"/></svg><span data-i18n="dashboard-all-exams">Toate examenele</span></a>
+                    <a href="profile.html" class="dashboard-quick-link"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg><span data-i18n="dashboard-my-profile">Profilul meu</span></a>
+                    <a href="noutati.html" class="dashboard-quick-link"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span data-i18n="nav-news">Noutăți</span></a>
+                </div>
+            </section>
+        </div>
     </main>
 
     <script type="module">
+        import {
+            assignmentDeadlineEnd, dirijorTheoryAssignmentSessions, dirijorTheoryFileSession,
+            dirijorTheorySession, dirijorTheorySessionPair,
+        } from './exam-assignment-context.js?v=20261116-dirijor-tasks';
+        import { hasTheoryExamFile } from './exam-theory-shared.js?v=20261116-dirijor-levels';
+
         const state = {
             user: null,
             profile: null,
             registrations: [],
             exams: [],
             assignments: [],
+            assignmentsLoadFailed: false,
+            theoryExams: [],
+            loaded: { registrations: false, exams: false, assignments: false, theoryExams: false },
         };
 
         const els = {
             studentName: document.getElementById('studentName'),
+            welcomeContext: document.getElementById('welcomeContext'),
+            welcomeExamAction: document.getElementById('welcomeExamAction'),
             courseCount: document.getElementById('courseCount'),
             requiredCount: document.getElementById('requiredCount'),
             submittedCount: document.getElementById('submittedCount'),
             reviewedCount: document.getElementById('reviewedCount'),
             examStatusList: document.getElementById('examStatusList'),
+            examActivityList: document.getElementById('examActivityList'),
             courseList: document.getElementById('courseList'),
             logoutBtn: document.getElementById('logoutBtn'),
         };
@@ -358,6 +171,38 @@
             return items.find((item) => normalize(item.instrument) === instrumentName || normalize(item.slug) === instrumentName)?.slug || '';
         }
 
+        function uniqueRegistrations() {
+            const unique = new Map();
+            state.registrations.forEach((registration) => {
+                const course = registration.courseType || registration.course || '';
+                if (!course) return;
+                const registeredGroup = registration.studentGroup || registration.group || '';
+                const dirijor = normalize(course) === 'dirijor';
+                const groupIsSession = dirijor ||
+                    (normalize(course) === 'orni' && /^Sesia (1-2|3-4|5-6|7)$/i.test(registeredGroup));
+                const group = groupIsSession ? '' : registeredGroup;
+                const recordedSession = registration.session || registration.courseLevel || registration.currentCourseLevel ||
+                    (groupIsSession ? registeredGroup : '');
+                const session = dirijor && !dirijorTheorySession(recordedSession) && dirijorTheorySession(registeredGroup)
+                    ? registeredGroup : recordedSession;
+                const instrumentSlug = inferInstrumentSlug(registration);
+                const instrument = registration.instrument || registration.voice || registration.selectedInstrument || '';
+                const key = [course, instrumentSlug || instrument, session, group].map(normalize).join('|');
+                if (!unique.has(key)) unique.set(key, { ...registration, course, session, group, instrumentSlug, instrument });
+            });
+            return Array.from(unique.values());
+        }
+
+        function contextHref(base, course, instrumentSlug, session, group) {
+            const params = new URLSearchParams();
+            if (course) params.set('course', course);
+            if (instrumentSlug) params.set('instrument', instrumentSlug);
+            if (session) params.set('session', session);
+            if (group) params.set('group', group);
+            const queryString = params.toString();
+            return `${base}${queryString ? `?${queryString}` : ''}`;
+        }
+
         function groupMatches(requiredGroup, examGroup) {
             const required = normalize(requiredGroup);
             const submitted = normalize(examGroup);
@@ -368,47 +213,133 @@
         function examMatchesRequirement(exam, requirement, requireGroupMatch = false) {
             if (normalize(exam.course || exam.courseType) !== normalize(requirement.course)) return false;
             if (requirement.type === 'theory' ? !examIsTheory(exam) : examIsTheory(exam)) return false;
+            if (normalize(requirement.course) === 'dirijor') {
+                if (requirement.type === 'practice' && normalize(exam.instrumentSlug) !== 'dirijor-chp') return false;
+                const examSession = exam.session || exam.group || '';
+                if (requirement.type === 'practice') return normalize(examSession) === normalize(requirement.session);
+
+                const savedSession = dirijorTheorySession(examSession);
+                if (savedSession) return savedSession === requirement.session;
+                const publishedExam = state.theoryExams.find((file) => file.id === exam.theoryExamId && normalize(file.course) === 'dirijor');
+                const inferred = (publishedExam && dirijorTheoryFileSession(publishedExam)) ||
+                    dirijorTheoryFileSession({ ...exam, title: exam.examTitle || exam.title });
+                return inferred ? inferred === requirement.session
+                    : dirijorTheorySessionPair(examSession) === dirijorTheorySessionPair(requirement.session);
+            }
             if (requirement.type === 'practice' && requirement.instrumentSlug && normalize(exam.instrumentSlug) !== normalize(requirement.instrumentSlug)) return false;
             return !requireGroupMatch || groupMatches(requirement.group, exam.session || exam.group || '');
         }
 
+        function assignmentsForRequirement(requirement) {
+            const course = normalize(requirement.course);
+            if (requirement.type === 'theory' && course !== 'dirijor') return [];
+            return state.assignments.filter((assignment) => {
+                if (normalize(assignment.course) !== course || normalize(assignment.instrumentSlug) !== normalize(requirement.instrumentSlug)) return false;
+                const level = assignment.session || assignment.group;
+                if (course === 'dirijor') {
+                    return requirement.type === 'theory'
+                        ? dirijorTheoryAssignmentSessions(assignment).includes(requirement.session)
+                        : normalize(level) === normalize(requirement.session);
+                }
+                if (course === 'orni') {
+                    return (!requirement.session || normalize(level) === normalize(requirement.session)) &&
+                        (!assignment.group || normalize(assignment.group) === normalize(requirement.group));
+                }
+                const group = requirement.group || requirement.session;
+                return Boolean(group) && normalize(assignment.group || level) === normalize(group);
+            });
+        }
+
+        function theoryExamIsAvailable(requirement) {
+            return state.theoryExams.some((exam) => {
+                if (normalize(exam.course) !== normalize(requirement.course)) return false;
+                const publishedGroup = exam.group || '';
+                const publishedSession = exam.session || exam.theorySession || '';
+                if (normalize(requirement.course) === 'dirijor') {
+                    return dirijorTheoryFileSession(exam) === requirement.session;
+                }
+                if (publishedSession && requirement.session && !groupMatches(requirement.session, publishedSession)) return false;
+                if (!requirement.group) return true;
+                if (!publishedGroup && !publishedSession) return true;
+                return groupMatches(requirement.group, publishedGroup) || groupMatches(requirement.group, publishedSession);
+            });
+        }
+
+        function effectiveDeadline(assignments) {
+            const dates = assignments.map(assignmentDeadlineEnd).filter(Boolean).sort((a, b) => b - a);
+            if (!dates.length) return null;
+            const deadline = dates[0];
+            return { date: deadline, expired: deadline.getTime() < Date.now() };
+        }
+
+        function deadlineForRequirement(requirement, assignments) {
+            if (requirement.session) return effectiveDeadline(assignments);
+            const publishedSessions = new Set(assignments.map((item) => normalize(item.session)).filter(Boolean));
+            return publishedSessions.size <= 1 ? effectiveDeadline(assignments) : null;
+        }
+
         function buildRequirements() {
             const unique = new Map();
-            state.registrations.forEach((registration) => {
-                const course = registration.courseType || registration.course || '';
-                if (!course) return;
-                const group = registration.studentGroup || registration.group || '';
-                const instrumentSlug = inferInstrumentSlug(registration);
-                const instrument = registration.instrument || registration.voice || '';
-                const key = `${normalize(course)}|${normalize(group)}|${normalize(instrumentSlug)}`;
-                if (!unique.has(key)) unique.set(key, { course, group, instrumentSlug, instrument });
+            uniqueRegistrations().forEach((registration) => {
+                const { course, session, group, instrumentSlug, instrument } = registration;
+                const key = `${normalize(course)}|${normalize(session)}|${normalize(group)}|${normalize(instrumentSlug)}`;
+                if (!unique.has(key)) unique.set(key, { course, session, group, instrumentSlug, instrument });
             });
 
-            const requirements = [];
+            const candidates = [];
             unique.forEach((item) => {
-                requirements.push({
+                if (normalize(item.course) === 'dirijor') {
+                    const theorySession = dirijorTheorySession(item.session);
+                    if (theorySession) candidates.push({
+                        ...item,
+                        session: theorySession,
+                        type: 'theory',
+                        instrument: 'Teorie',
+                        instrumentSlug: 'dirijor-teorie',
+                        title: t('admin-theory-default-title', 'Examen de teorie'),
+                        actionHref: contextHref('exam.html', item.course, '__theory__', theorySession, ''),
+                    });
+                    if (item.session) candidates.push({
+                        ...item,
+                        type: 'practice',
+                        instrument: 'CHP',
+                        instrumentSlug: 'dirijor-chp',
+                        title: `CHP - ${courseLabel(item.course)}`,
+                        actionHref: contextHref('exam.html', item.course, 'dirijor-chp', item.session, ''),
+                    });
+                    return;
+                }
+                candidates.push({
                     ...item,
                     type: 'theory',
-                    title: `${t('download-exam-title', 'Examen de teorie')} - ${courseLabel(item.course)}`,
-                    actionHref: `exam.html?course=${encodeURIComponent(item.course)}&instrument=__theory__`,
+                    title: t('admin-theory-default-title', 'Examen de teorie'),
+                    actionHref: contextHref('exam.html', item.course, '__theory__', item.session, item.group),
                 });
-                requirements.push({
+                candidates.push({
                     ...item,
                     type: 'practice',
                     title: `${t('common-practice', 'Interpretare')} - ${item.instrument || courseLabel(item.course)}`,
-                    actionHref: 'exam.html',
+                    actionHref: contextHref('exam.html', item.course, item.instrumentSlug, item.session, item.group),
                 });
             });
 
-            return requirements.map((requirement) => {
+            const distinct = new Map(candidates.map((item) => [item.actionHref, item]));
+            return Array.from(distinct.values(), (requirement) => {
                 const exam = state.exams.find((item) => examMatchesRequirement(item, requirement, true)) ||
                     state.exams.find((item) => examMatchesRequirement(item, requirement, false));
+                const assignments = assignmentsForRequirement(requirement);
+                const isPublished = requirement.type === 'theory'
+                    ? theoryExamIsAvailable(requirement) || assignments.length > 0
+                    : assignments.length > 0;
+                if (!exam && !isPublished) return null;
                 return {
                     ...requirement,
                     exam,
+                    assignments,
+                    deadline: deadlineForRequirement(requirement, assignments),
                     status: !exam ? 'missing' : (exam.reviewed === true || exam.status === 'reviewed' ? 'reviewed' : 'submitted'),
                 };
-            });
+            }).filter(Boolean);
         }
 
         function formatDate(value) {
@@ -418,93 +349,163 @@
         }
 
         function render() {
-            const profileName = state.profile?.name || [state.profile?.firstName, state.profile?.lastName].filter(Boolean).join(' ');
-            els.studentName.textContent = profileName || state.user?.displayName || state.user?.email?.split('@')[0] || t('profile-role-student', 'Elev');
+            const profileName = state.profile?.firstName || String(state.profile?.name || '').trim().split(/\s+/)[0];
+            const authName = String(state.user?.displayName || '').trim().split(/\s+/)[0];
+            els.studentName.textContent = profileName || authName || state.user?.email?.split('@')[0] || t('profile-role-student', 'Elev');
+
+            if (!state.loaded.registrations || !state.loaded.exams || !state.loaded.assignments || !state.loaded.theoryExams) return;
 
             const requirements = buildRequirements();
-            const submitted = requirements.filter((item) => item.status === 'submitted' || item.status === 'reviewed').length;
+            const missing = requirements.filter((item) => item.status === 'missing').length;
+            const submitted = requirements.filter((item) => item.status === 'submitted').length;
             const reviewed = requirements.filter((item) => item.status === 'reviewed').length;
 
-            els.courseCount.textContent = String(new Set(state.registrations.map((item) => normalize(item.courseType || item.course)).filter(Boolean)).size);
-            els.requiredCount.textContent = String(requirements.length);
+            els.courseCount.textContent = String(uniqueRegistrations().length);
+            els.requiredCount.textContent = String(missing);
             els.submittedCount.textContent = String(submitted);
             els.reviewedCount.textContent = String(reviewed);
+            [els.courseCount, els.requiredCount, els.submittedCount, els.reviewedCount].forEach((element) => element.classList.remove('is-loading'));
+
+            if (missing > 0) {
+                els.welcomeContext.textContent = missing === 1
+                    ? t('dashboard-context-one-missing', 'Ai un examen care trebuie trimis.')
+                    : t('dashboard-context-missing', `Ai ${missing} examene care trebuie trimise.`).replace('{count}', missing);
+                els.welcomeExamAction.classList.remove('hidden');
+            } else if (submitted > 0) {
+                els.welcomeContext.textContent = submitted === 1
+                    ? t('dashboard-context-one-pending', 'Ai un examen în curs de verificare.')
+                    : t('dashboard-context-pending', `Ai ${submitted} examene în curs de verificare.`).replace('{count}', submitted);
+                els.welcomeExamAction.classList.remove('hidden');
+            } else if (reviewed > 0) {
+                els.welcomeContext.textContent = t('dashboard-context-reviewed', 'Toate examenele tale au fost verificate.');
+                els.welcomeExamAction.classList.add('hidden');
+            } else if (uniqueRegistrations().length > 0 && requirements.length === 0) {
+                els.welcomeContext.textContent = t('dashboard-context-no-tasks', 'La moment nu sunt sarcini pentru cursurile tale.');
+                els.welcomeExamAction.classList.add('hidden');
+            } else {
+                els.welcomeContext.textContent = t('dashboard-context-start', 'Înscrierile, materialele și examenele tale vor apărea aici.');
+                els.welcomeExamAction.classList.add('hidden');
+            }
 
             renderCourses();
-            renderExams(requirements);
+            renderTasks(requirements);
+            renderActivity();
         }
 
         function renderCourses() {
-            if (!state.registrations.length) {
-                els.courseList.innerHTML = `<div class="dashboard-row text-center text-gray-600 font-bold">${t('dashboard-no-courses', 'Nu ai încă înscrieri active pe contul tău.')}</div><a class="dashboard-action" href="register.html">${t('student-widget-register', 'Înscrie-te la un curs')}</a>`;
+            const registrations = uniqueRegistrations();
+            if (!registrations.length) {
+                els.courseList.innerHTML = `<div class="dashboard-empty"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5.5h6.5A2.5 2.5 0 0 1 13 8v11a2.5 2.5 0 0 0-2.5-2.5H4Zm16 0h-4.5A2.5 2.5 0 0 0 13 8v11a2.5 2.5 0 0 1 2.5-2.5H20Z"/></svg><strong>${t('dashboard-no-courses-title', 'Nu ai cursuri active')}</strong><p>${t('dashboard-no-courses', 'Nu ai încă înscrieri active pe contul tău.')}</p><a class="dashboard-action is-primary" href="register.html">${t('student-widget-register', 'Înscrie-te la un curs')}</a></div>`;
                 return;
             }
 
-            const rows = state.registrations.map((registration) => {
-                const course = registration.courseType || registration.course || '';
-                const group = registration.studentGroup || registration.group || '';
-                const instrument = registration.instrument || registration.voice || registration.selectedInstrument || '';
-                const details = [instrument, group].filter(Boolean).join(' / ');
+            els.courseList.innerHTML = registrations.map((registration) => {
+                const { course, session, group, instrumentSlug, instrument } = registration;
+                const details = [instrument, session, group].filter(Boolean).join(' / ');
+                const status = registration.status || t('dashboard-active', 'Activ');
                 return `
-                    <div class="dashboard-row">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0">
-                                <h3 class="text-lg font-black text-gray-900">${esc(courseLabel(course))}</h3>
-                                <p class="mt-1 text-sm font-bold text-gray-600">${esc(details || t('dashboard-course-active', 'Înscriere activă'))}</p>
-                            </div>
-                            <span class="dashboard-badge bg-sky-100 text-sky-800">${t('dashboard-active', 'Activ')}</span>
+                    <article class="dashboard-course-card">
+                        <h3>${esc(courseLabel(course))}</h3>
+                        <p>${esc(details || t('dashboard-course-active', 'Înscriere activă'))}</p>
+                        <span class="dashboard-course-status">${esc(status)}</span>
+                        <div class="dashboard-course-actions">
+                            <a href="${esc(contextHref('materiale.html', course, instrumentSlug, session, group))}">${t('nav-materials', 'Materiale')}</a>
+                            <a href="${esc(contextHref('exam.html', course, instrumentSlug, session, group))}">${t('nav-exam', 'Examen')}</a>
+                            ${normalize(course) === 'dirijor' ? '<a href="repertoriu-dirijor.html">Repertoriu</a>' : ''}
+                            ${['dirijor', 'dirijor de cor', 'dirijori de cor'].includes(normalize(course)) ? `<a href="profesori-vocal-dirijor.html">${esc(t('conducting-vocal-teachers', 'Profesori de vocal'))}</a>` : ''}
+                            ${registration.id ? `<a href="register.html?edit=${esc(encodeURIComponent(registration.id))}">${esc(t('reg-edit-link', 'Editează înscrierea'))}</a>` : ''}
                         </div>
-                    </div>
+                    </article>
                 `;
             }).join('');
-            els.courseList.innerHTML = rows;
         }
 
-        function renderExams(requirements) {
-            const extraExams = state.exams.filter((exam) => !requirements.some((requirement) => requirement.exam?.id === exam.id));
-            if (!requirements.length && !extraExams.length) {
-                els.examStatusList.innerHTML = `<div class="dashboard-row text-center text-gray-600 font-bold">${t('dashboard-no-exams', 'Nu avem încă examene legate de contul tău.')}</div>`;
+        function deadlineLabel(deadline) {
+            if (!deadline?.date) return '';
+            const date = deadline.date.toLocaleDateString(window.i18n?.getLanguage?.() === 'ru' ? 'ru-RU' : 'ro-RO', { day: 'numeric', month: 'long', year: 'numeric' });
+            return deadline.expired
+                ? t('profile-deadline-expired', 'Termen expirat pe {date}').replace('{date}', date)
+                : t('dashboard-deadline', 'Termen: {date}').replace('{date}', date);
+        }
+
+        function sessionLabel(session) {
+            return String(session || '').replace(/^Sesia\b/i, t('materials-session-label', 'Curs'));
+        }
+
+        function renderAssignment(assignment, showSession) {
+            const title = assignment.title || t('exam-assignment-default-title', 'Cerința profesorului');
+            const details = [showSession ? sessionLabel(assignment.session) : '', deadlineLabel(effectiveDeadline([assignment]))]
+                .filter(Boolean).join(' · ');
+            return `
+                <section class="dashboard-assignment">
+                    <h4>${esc(title)}</h4>
+                    ${details ? `<p class="dashboard-row-copy">${esc(details)}</p>` : ''}
+                    ${assignment.message ? `<p class="dashboard-row-detail">${esc(assignment.message)}</p>` : ''}
+                </section>
+            `;
+        }
+
+        function renderTasks(requirements) {
+            const tasks = requirements.filter((item) => item.status === 'missing' || item.assignments.length > 0);
+            const loadError = state.assignmentsLoadFailed
+                ? `<p class="dashboard-row" role="alert">${t('dashboard-assignments-load-error', 'Nu am putut încărca sarcinile de examen.')}</p>`
+                : '';
+            if (!tasks.length) {
+                const noPublishedTasks = requirements.length === 0 && uniqueRegistrations().length > 0;
+                els.examStatusList.innerHTML = loadError || `<div class="dashboard-empty"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg><strong>${noPublishedTasks ? t('dashboard-no-published-tasks-title', 'La moment nu sunt sarcini') : t('dashboard-tasks-complete', 'Ești la zi')}</strong><p>${noPublishedTasks ? t('dashboard-no-published-tasks', 'Profesorii nu au publicat încă sarcini pentru cursurile tale.') : t('dashboard-no-tasks', 'Nu ai examene care necesită acțiune acum.')}</p></div>`;
                 return;
             }
 
-            const requirementRows = requirements.map((item) => {
-                const isMissing = item.status === 'missing';
-                const isReviewed = item.status === 'reviewed';
-                const badgeClass = isReviewed ? 'bg-green-100 text-green-800' : isMissing ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800';
-                const badge = isReviewed ? t('profile-status-reviewed', 'Controlat') : isMissing ? t('profile-status-missing', 'De dat') : t('profile-status-pending', 'În așteptare');
-                const meta = [courseLabel(item.course), item.type === 'theory' ? t('common-theory', 'Teorie') : t('common-practice', 'Interpretare'), item.group].filter(Boolean).join(' / ');
+            tasks.sort((a, b) => {
+                const pending = Number(b.status === 'missing') - Number(a.status === 'missing');
+                if (pending) return pending;
+                const expired = Number(Boolean(a.deadline?.expired)) - Number(Boolean(b.deadline?.expired));
+                if (expired) return expired;
+                return (a.deadline?.date?.getTime() || Infinity) - (b.deadline?.date?.getTime() || Infinity);
+            });
+
+            els.examStatusList.innerHTML = loadError + tasks.map((item) => {
+                const discipline = item.type === 'theory' ? t('common-theory', 'Teorie') : (item.instrument || t('common-practice', 'Interpretare'));
+                const meta = [courseLabel(item.course), discipline, sessionLabel(item.session), item.group].filter(Boolean).join(' / ');
+                const missing = item.status === 'missing';
+                const badge = missing
+                    ? (item.deadline?.expired ? t('profile-status-expired', 'Termen expirat') : t('profile-status-missing', 'De trimis'))
+                    : (item.status === 'reviewed' ? t('profile-status-reviewed', 'Verificat') : t('dashboard-stat-in-review', 'În verificare'));
+                const badgeClass = item.status === 'submitted' ? 'is-pending' : `is-${item.status}`;
+                const showSession = normalize(item.course) === 'orni' && !item.session;
                 return `
-                    <div class="dashboard-row">
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                            <div class="min-w-0">
-                                <p class="text-xs font-black uppercase tracking-[0.16em] text-[#0A4174]">${esc(meta)}</p>
-                                <h3 class="mt-1 text-lg font-black text-gray-900">${esc(item.title)}</h3>
-                                <p class="mt-1 text-sm font-bold text-gray-600">${isMissing ? t('profile-must-submit', 'Trebuie trimis examenul.') : `${t('profile-sent', 'Trimis')}: ${esc(formatDate(item.exam.timestamp || item.exam.createdAt))}`}</p>
-                            </div>
+                    <article class="dashboard-row">
+                        <div class="dashboard-row-head">
+                            <div><p class="dashboard-row-meta">${esc(meta)}</p><h3>${esc(item.title)}</h3></div>
                             <span class="dashboard-badge ${badgeClass}">${badge}</span>
                         </div>
-                        ${isMissing ? `<a class="dashboard-action secondary mt-3" href="${esc(item.actionHref)}">${t('profile-go-exam', 'Mergi la examen')}</a>` : ''}
-                    </div>
+                        ${item.assignments.map((assignment) => renderAssignment(assignment, showSession)).join('')}
+                        ${missing && !item.deadline?.expired ? `<div class="dashboard-row-actions"><a class="dashboard-action" href="${esc(item.actionHref)}">${t('dashboard-open-exam', 'Deschide examenul')}</a></div>` : ''}
+                    </article>
                 `;
             }).join('');
+        }
 
-            const extraRows = extraExams.map((exam) => {
+        function renderActivity() {
+            if (!state.exams.length) {
+                els.examActivityList.innerHTML = `<div class="dashboard-empty"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h10v4H7zM5 5v16h14V5M8 11h8M8 15h5"/></svg><strong>${t('dashboard-no-activity-title', 'Nicio activitate încă')}</strong><p>${t('dashboard-no-exams', 'Nu avem încă examene legate de contul tău.')}</p></div>`;
+                return;
+            }
+
+            els.examActivityList.innerHTML = state.exams.slice(0, 6).map((exam) => {
                 const reviewed = exam.reviewed === true || exam.status === 'reviewed';
+                const title = exam.examTitle || exam.title || t('profile-submitted-exam', 'Examen trimis');
+                const meta = [exam.courseLabel || courseLabel(exam.course || exam.courseType), exam.instrument, exam.session || exam.group].filter(Boolean).join(' / ');
+                const result = reviewed && exam.grade ? esc(exam.grade) : '—';
+                const comment = reviewed && exam.teacherNote ? `<p class="dashboard-row-detail">${esc(exam.teacherNote)}</p>` : '';
                 return `
-                    <div class="dashboard-row">
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                            <div class="min-w-0">
-                                <p class="text-xs font-black uppercase tracking-[0.16em] text-[#0A4174]">${esc([exam.courseLabel || exam.course, exam.instrument, exam.session || exam.group].filter(Boolean).join(' / '))}</p>
-                                <h3 class="mt-1 text-lg font-black text-gray-900">${esc(exam.examTitle || exam.title || t('profile-submitted-exam', 'Examen trimis'))}</h3>
-                                <p class="mt-1 text-sm font-bold text-gray-600">${t('profile-sent', 'Trimis')}: ${esc(formatDate(exam.timestamp || exam.createdAt))}</p>
-                            </div>
-                            <span class="dashboard-badge ${reviewed ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}">${reviewed ? t('profile-status-reviewed', 'Controlat') : t('profile-status-pending', 'În așteptare')}</span>
-                        </div>
-                    </div>
+                    <article class="dashboard-activity-item ${reviewed ? 'is-reviewed' : ''}">
+                        <span class="dashboard-activity-dot" aria-hidden="true"></span>
+                        <div><h3>${esc(title)}</h3><p>${esc(meta)} · ${esc(formatDate(exam.timestamp || exam.createdAt))}</p>${comment}</div>
+                        <div class="dashboard-activity-result"><strong>${result}</strong><span>${reviewed ? t('profile-status-reviewed', 'Verificat') : t('profile-status-pending', 'În verificare')}</span></div>
+                    </article>
                 `;
             }).join('');
-
-            els.examStatusList.innerHTML = requirementRows + extraRows;
         }
 
         window.FirebaseSharedReady.then(async (shared) => {
@@ -535,16 +536,20 @@
             onAuthStateChanged(auth, async (user) => {
                 stopListeners();
                 if (!user) {
-                    window.location.replace('login.html?redirect=dashboard.html');
+                    const redirect = window.location.hash === '#exam-tasks' ? 'dashboard.html#exam-tasks' : 'dashboard.html';
+                    window.location.replace(`login.html?redirect=${encodeURIComponent(redirect)}`);
                     return;
                 }
                 state.user = user;
                 state.profile = await getUserProfile(user.uid);
+                state.assignmentsLoadFailed = false;
+                state.loaded = { registrations: false, exams: false, assignments: false, theoryExams: false };
                 await updatePresence(true, user).catch(() => {});
                 render();
 
                 unsubscribers.push(onSnapshot(query(collection(db, 'registrations'), where('userId', '==', user.uid)), (snapshot) => {
-                    state.registrations = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+                    state.registrations = snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }));
+                    state.loaded.registrations = true;
                     render();
                 }));
                 unsubscribers.push(onSnapshot(query(collection(db, 'exams'), where('userId', '==', user.uid)), (snapshot) => {
@@ -554,10 +559,28 @@
                         const bd = b.timestamp?.toDate ? b.timestamp.toDate() : new Date(b.timestamp || b.createdAt || 0);
                         return bd - ad;
                     });
+                    state.loaded.exams = true;
                     render();
                 }));
                 unsubscribers.push(onSnapshot(query(collection(db, 'examAssignments')), (snapshot) => {
                     state.assignments = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+                    state.loaded.assignments = true;
+                    render();
+                }, (error) => {
+                    console.error('Dashboard exam assignments load failed:', error);
+                    state.assignments = [];
+                    state.assignmentsLoadFailed = true;
+                    state.loaded.assignments = true;
+                    render();
+                }));
+                unsubscribers.push(onSnapshot(query(collection(db, 'theory_exams')), (snapshot) => {
+                    state.theoryExams = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })).filter(hasTheoryExamFile);
+                    state.loaded.theoryExams = true;
+                    render();
+                }, (error) => {
+                    console.error('Dashboard theory exams load failed:', error);
+                    state.theoryExams = [];
+                    state.loaded.theoryExams = true;
                     render();
                 }));
             });
@@ -578,7 +601,7 @@
         });
     </script>
     <script src="posthog-analytics.js?v=20260530-posthog"></script>
-    <script src="mobile-menu.js?v=20260616-home-redirect"></script>
+    <script src="mobile-menu.js?v=4158e30e56a2"></script>
     <script src="public-auth.js?v=20260602-teacher-allowlist"></script>
 </body>
 </html>

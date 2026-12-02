@@ -1,5 +1,6 @@
 import { getApp, getApps, initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getFirestore, collection, getDocs, orderBy, query, where } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { dirijorTheoryFileSession, dirijorTheorySession } from './exam-assignment-context.js?v=20261116-dirijor-levels';
 
 // Keep the same default-app behavior as the dedicated theory pages.
 export function getTheoryFirestore(firebaseConfig) {
@@ -17,8 +18,16 @@ export async function getTheoryDocs(db, course, filters) {
   }
 }
 
-export async function findTheoryExams(db, course, session, group) {
-  let snapshot;
+export async function findTheoryExams(db, course, session, group, { requireFile = false } = {}) {
+  const filesFrom = (snapshot) => snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
+    .filter((exam) => !requireFile || hasTheoryExamFile(exam));
+  if (course === 'Dirijor') {
+    const level = dirijorTheorySession(session);
+    if (!level) return [];
+    const snapshot = await getDocs(query(collection(db, 'theory_exams'), where('course', '==', course)));
+    return filesFrom(snapshot).filter((exam) => dirijorTheoryFileSession(exam) === level).sort(newestFirst);
+  }
+
   const searches = [
     { session, group },
     { theorySession: session, group },
@@ -29,17 +38,21 @@ export async function findTheoryExams(db, course, session, group) {
   ];
 
   for (const filters of searches) {
-    snapshot = await getTheoryDocs(db, course, filters);
-    if (!snapshot.empty) break;
+    const snapshot = await getTheoryDocs(db, course, filters);
+    const exams = filesFrom(snapshot);
+    if (exams.length) return exams.sort(newestFirst);
   }
+  return [];
+}
 
-  const exams = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-  exams.sort((a, b) => {
-    const aDate = a.createdAt?.toDate ? a.createdAt.toDate() : new Date(a.createdAt || 0);
-    const bDate = b.createdAt?.toDate ? b.createdAt.toDate() : new Date(b.createdAt || 0);
-    return bDate - aDate;
-  });
-  return exams;
+function newestFirst(a, b) {
+  const aDate = a.createdAt?.toDate ? a.createdAt.toDate() : new Date(a.createdAt || 0);
+  const bDate = b.createdAt?.toDate ? b.createdAt.toDate() : new Date(b.createdAt || 0);
+  return bDate - aDate;
+}
+
+export function hasTheoryExamFile(exam) {
+  return typeof exam.fileURL === 'string' && exam.fileURL.trim().length > 0;
 }
 
 export async function downloadTheoryExam(exam) {

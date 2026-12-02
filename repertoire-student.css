@@ -1,0 +1,274 @@
+:root {
+  --sr-bg: #f8f7f3;
+  --sr-surface: #fff;
+  --sr-forest: #254c43;
+  --sr-heading: #193b32;
+  --sr-text: #242b29;
+  --sr-muted: #596560;
+  --sr-border: #e1e5e1;
+  --sr-soft: #edf3f0;
+  --sr-danger: #93443e;
+}
+.student-repertoire-page,
+.student-repertoire-page * {
+  box-sizing: border-box;
+}
+.student-repertoire-page {
+  margin: 0;
+  color: var(--sr-text);
+  background: var(--sr-bg);
+  font-family: Inter, system-ui, sans-serif;
+}
+.student-repertoire-shell {
+  width: min(calc(100% - 40px), 980px);
+  margin: auto;
+  padding: 2rem 0 4rem;
+}
+.student-repertoire-breadcrumb {
+  display: flex;
+  gap: 0.45rem;
+  color: var(--sr-muted);
+  font-size: 0.78rem;
+}
+.student-repertoire-breadcrumb a {
+  color: var(--sr-forest);
+  text-underline-offset: 3px;
+}
+.student-repertoire-page header {
+  margin: 1rem 0 1.6rem;
+}
+.student-repertoire-page h1,
+.student-repertoire-page h2 {
+  margin: 0;
+  color: var(--sr-heading);
+  font-family: Georgia, "Times New Roman", serif;
+}
+.student-repertoire-page h1 {
+  max-width: 760px;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.student-repertoire-page header p {
+  max-width: 70ch;
+  margin: 0.75rem 0 0;
+  color: var(--sr-muted);
+  line-height: 1.55;
+}
+.student-repertoire-notice {
+  padding: 0.8rem 1rem;
+  color: #315b50;
+  background: #e7f0ec;
+  border-radius: 10px;
+}
+.student-repertoire-notice.is-error {
+  color: #7a3732;
+  background: #f5e9e7;
+}
+.my-song,
+.available-songs {
+  margin-top: 1rem;
+  padding: 1.2rem 1.3rem;
+  background: #fff;
+  border: 1px solid var(--sr-border);
+  border-radius: 16px;
+  box-shadow: 0 14px 36px rgba(36, 43, 41, 0.05);
+}
+.my-song > div:first-child,
+.available-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.my-song h2,
+.available-songs h2 {
+  font-size: 1.5rem;
+}
+.my-song p,
+.available-songs p {
+  margin: 0.25rem 0 0;
+  color: var(--sr-muted);
+  font-size: 0.84rem;
+}
+.my-song-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--sr-border);
+}
+.my-song-main strong {
+  display: block;
+  color: var(--sr-heading);
+  font-size: 1.08rem;
+}
+.my-song-main small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--sr-muted);
+}
+.empty-song {
+  padding: 1.15rem 1.3rem;
+}
+.empty-song p {
+  margin: 0.35rem 0 0;
+}
+.student-song-search {
+  display: grid;
+  gap: 0.35rem;
+  min-width: min(100%, 250px);
+  color: var(--sr-muted);
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+.student-song-search input {
+  min-height: 40px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--sr-border);
+  border-radius: 9px;
+  color: var(--sr-text);
+  background: #fff;
+  font: inherit;
+}
+.my-song-main a {
+  display: inline-block;
+  margin-top: 0.35rem;
+  color: var(--sr-forest);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+.student-song-list {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+.student-song {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--sr-border);
+  border-radius: 12px;
+}
+.student-song h3 {
+  margin: 0;
+  color: var(--sr-heading);
+  font-size: 0.95rem;
+}
+.student-song p {
+  margin: 0.25rem 0 0;
+}
+.student-song a {
+  color: var(--sr-forest);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.student-song-places {
+  color: var(--sr-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.student-repertoire-page button {
+  min-height: 42px;
+  padding: 0.65rem 0.9rem;
+  color: #fff;
+  background: var(--sr-forest);
+  border: 1px solid var(--sr-forest);
+  border-radius: 9px;
+  font:
+    700 0.84rem Inter,
+    sans-serif;
+  cursor: pointer;
+}
+.student-repertoire-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.student-repertoire-page button.is-secondary {
+  color: var(--sr-forest);
+  background: #fff;
+  border-color: #bdc9c4;
+}
+.student-song-empty {
+  padding: 2rem;
+  color: var(--sr-muted);
+  text-align: center;
+}
+.student-song-modal[hidden] {
+  display: none;
+}
+.student-song-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+.student-song-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 42, 37, 0.62);
+}
+.student-song-modal section {
+  position: relative;
+  width: min(100%, 500px);
+  padding: 1.3rem;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 28px 80px rgba(20, 38, 33, 0.25);
+}
+.student-song-modal p {
+  color: var(--sr-muted);
+  line-height: 1.5;
+}
+.student-song-modal footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+.student-repertoire-page :focus-visible {
+  outline: 3px solid rgba(216, 185, 138, 0.82);
+  outline-offset: 2px;
+}
+.student-repertoire-page ::selection {
+  color: #fff;
+  background: var(--sr-forest);
+}
+@media (max-width: 700px) {
+  .student-repertoire-shell {
+    width: auto;
+    padding: 1rem 16px 3rem;
+  }
+  .student-repertoire-page h1 {
+    font-size: clamp(2.35rem, 13vw, 3.4rem);
+  }
+  .student-song {
+    grid-template-columns: 1fr;
+  }
+  .available-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .student-song-search {
+    min-width: 0;
+  }
+  .student-song button {
+    width: 100%;
+  }
+  .my-song-main {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .my-song-main button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Profesor de vocal pentru dirijat — MHO Music Academy</title>
+    <link rel="icon" href="Logo MHO Academy.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="mobile.css?v=86d8ebced391" />
+    <link rel="stylesheet" href="admin-repertoire.css?v=export-alegeri-1" />
+    <link rel="stylesheet" href="vocal-teachers-student.css?v=stil-repertoriu-1" />
+    <script src="i18n.js?v=20260603-bilingual-membership"></script>
+    <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
+  </head>
+  <body class="repertoire-page vocal-teachers-page">
+    <main class="repertoire-shell">
+      <nav class="repertoire-breadcrumb" aria-label="Navigare">
+        <a href="dashboard.html" data-i18n="nav-dashboard">Dashboard</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" data-vocal-copy="breadcrumb">Profesor de vocal</span>
+      </nav>
+      <header class="repertoire-header">
+        <div>
+          <h1 data-vocal-copy="heading">Alege profesorul de vocal</h1>
+          <p data-vocal-copy="intro">Pentru cursul de dirijat coral, poți rezerva un singur loc.</p>
+        </div>
+      </header>
+
+      <p id="vocalTeacherStatus" class="repertoire-notice vocal-teachers-notice" role="status" tabindex="-1">
+        Se încarcă profesorii de vocal…
+      </p>
+      <button id="vocalTeacherRetry" class="repertoire-secondary vocal-teachers-retry" type="button" data-vocal-copy="retry" hidden>Încearcă din nou</button>
+
+      <section id="vocalTeacherSelection" class="repertoire-panel vocal-teachers-selection" aria-labelledby="vocalTeacherSelectionTitle" hidden>
+        <h2 id="vocalTeacherSelectionTitle" data-vocal-copy="myTeacher">Profesorul meu</h2>
+        <p id="vocalTeacherSelectionName" class="vocal-teachers-selection-name"></p>
+      </section>
+
+      <section id="vocalTeacherCatalog" class="repertoire-panel" aria-labelledby="vocalTeacherCatalogTitle" hidden>
+        <div class="repertoire-panel-heading">
+          <h2 id="vocalTeacherCatalogTitle" data-vocal-copy="catalog">Profesori de vocal</h2>
+        </div>
+        <p id="vocalTeacherEmpty" class="vocal-teachers-empty" hidden></p>
+        <div id="vocalTeacherTable" class="repertoire-table-wrap vocal-teachers-table" hidden>
+          <table role="table" aria-labelledby="vocalTeacherCatalogTitle">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col" data-vocal-copy="teacherColumn">Profesor</th>
+                <th role="columnheader" scope="col" data-vocal-copy="placesColumn">Locuri disponibile</th>
+                <th role="columnheader" scope="col" data-vocal-copy="actionColumn">Acțiune</th>
+              </tr>
+            </thead>
+            <tbody id="vocalTeacherList" role="rowgroup"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="vocalTeacherDialog" class="repertoire-dialog vocal-teachers-dialog" aria-labelledby="vocalTeacherDialogTitle" aria-describedby="vocalTeacherDialogText">
+      <header>
+        <div>
+          <h2 id="vocalTeacherDialogTitle"></h2>
+          <p id="vocalTeacherDialogText"></p>
+        </div>
+      </header>
+      <form id="vocalTeacherDialogForm">
+        <p id="vocalTeacherDialogStatus" class="repertoire-form-status is-error" role="alert" hidden></p>
+        <footer>
+          <button id="vocalTeacherClose" type="button" class="repertoire-secondary" data-vocal-copy="back" autofocus>Înapoi</button>
+          <button id="vocalTeacherConfirm" type="submit" class="repertoire-primary" data-vocal-copy="confirm">Confirmă alegerea</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <script type="module" src="vocal-teachers-student.js?v=stil-repertoriu-1"></script>
+    <script src="mobile-menu.js?v=4158e30e56a2"></script>
+  </body>
+</html>

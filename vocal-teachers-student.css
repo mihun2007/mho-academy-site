@@ -1,0 +1,177 @@
+.vocal-teachers-page .repertoire-header h1 {
+  max-width: none;
+}
+
+.vocal-teachers-page .repertoire-header p {
+  max-width: 60ch;
+}
+
+.vocal-teachers-notice {
+  margin: 0 0 1rem;
+}
+
+.vocal-teachers-retry {
+  margin-bottom: 1rem;
+}
+
+.vocal-teachers-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  margin-bottom: 1rem;
+  padding-block: 0.9rem;
+}
+
+.vocal-teachers-selection h2 {
+  font-size: 1.25rem;
+}
+
+.vocal-teachers-selection.has-selection {
+  border-inline-start: 4px solid var(--rep-forest);
+  background: var(--rep-soft);
+}
+
+.vocal-teachers-selection-name {
+  min-width: 0;
+  margin: 0;
+  color: var(--rep-muted);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.vocal-teachers-selection.has-selection .vocal-teachers-selection-name {
+  color: var(--rep-heading);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.vocal-teachers-name {
+  color: var(--rep-heading);
+  overflow-wrap: anywhere;
+}
+
+.vocal-teachers-empty {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  border: 1px solid var(--rep-border);
+  border-radius: 12px;
+  color: var(--rep-muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.vocal-teachers-dialog {
+  position: fixed;
+  width: min(30rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 0;
+  color: var(--rep-text);
+}
+
+.vocal-teachers-dialog::backdrop {
+  background: rgba(24, 42, 37, 0.62);
+}
+
+.vocal-teachers-dialog p {
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.vocal-teachers-dialog footer {
+  flex-wrap: wrap;
+  margin-top: 0;
+}
+
+.vocal-teachers-page [hidden] {
+  display: none !important;
+}
+
+@media (min-width: 768px) {
+  .vocal-teachers-table :is(th, td):nth-child(2) {
+    width: 28%;
+  }
+
+  .vocal-teachers-table :is(th, td):last-child {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1024px) {
+  .vocal-teachers-page .mho-sidebar {
+    background: var(--rep-forest);
+    border-right-color: rgba(255, 255, 255, 0.13);
+    box-shadow: 10px 0 32px rgba(24, 58, 50, 0.16);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .vocal-teachers-page .mho-sidebar-brand strong {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+  }
+
+  .vocal-teachers-page .mho-sidebar-logo {
+    border-radius: 50%;
+  }
+
+  .vocal-teachers-page :is(.mho-sidebar-mark, .mho-sidebar-profile, .mho-sidebar-logout, .mho-sidebar-lang button) {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .vocal-teachers-page .mho-sidebar-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .vocal-teachers-page :is(.mho-sidebar-avatar, .mho-sidebar-lang button.active) {
+    color: var(--rep-heading);
+    background: var(--rep-accent);
+    border-color: var(--rep-accent);
+  }
+}
+
+@media (max-width: 1023px) {
+  .vocal-teachers-page .repertoire-breadcrumb {
+    min-height: 46px;
+    padding-inline-end: 56px;
+  }
+}
+
+@media (max-width: 767px) {
+  .vocal-teachers-page .repertoire-header {
+    padding-inline-end: 0;
+  }
+
+  .vocal-teachers-page .repertoire-header h1 {
+    font-size: clamp(2rem, 9vw, 3.15rem);
+  }
+
+  .vocal-teachers-selection {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .vocal-teachers-table tbody tr {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .vocal-teachers-page .vocal-teachers-table td {
+    display: block;
+    padding: 0;
+    text-align: left;
+  }
+
+  .vocal-teachers-table td::before {
+    content: none;
+  }
+
+  .vocal-teachers-table button {
+    width: 100%;
+  }
+}

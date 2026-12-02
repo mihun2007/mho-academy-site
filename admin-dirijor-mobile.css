@@ -1,0 +1,2443 @@
+@media (max-width: 768px), (max-width: 960px) and (orientation: landscape) and (pointer: coarse) {
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) {
+    --dirijor-mobile-gutter: 16px;
+    --dirijor-mobile-gap: 8px;
+    --dirijor-forest: #254c43;
+    --dirijor-soft: #edf3f0;
+    --dirijor-line: #dce5e0;
+    --dirijor-paper: #fff;
+    --dirijor-sheet-top: max(8px, env(safe-area-inset-top));
+    --dirijor-sheet-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) .mho-mobile-toggle {
+    position: absolute !important;
+    top: max(12px, env(safe-area-inset-top)) !important;
+    right: max(var(--dirijor-mobile-gutter), env(safe-area-inset-right)) !important;
+    width: 44px !important;
+    height: 44px !important;
+    border-color: var(--dirijor-line) !important;
+    background: var(--dirijor-paper) !important;
+    box-shadow: none !important;
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(
+    #adminDashboard, [role="dialog"]:not(.gallery-lightbox)
+  ) :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--dirijor-forest) !important;
+    outline-offset: 2px;
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(#adminDashboard, [role="dialog"]) select {
+    appearance: none !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    padding: 6px 28px 6px 9px !important;
+    font-size: 1rem;
+    text-overflow: ellipsis;
+    background-image: linear-gradient(45deg, transparent 50%, var(--dirijor-forest) 50%),
+      linear-gradient(135deg, var(--dirijor-forest) 50%, transparent 50%) !important;
+    background-position: right 15px center, right 11px center !important;
+    background-repeat: no-repeat !important;
+    background-size: 4px 4px !important;
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) [hidden] {
+    display: none !important;
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) #adminAccessLoading {
+    min-height: 100svh;
+    padding-inline: var(--dirijor-mobile-gutter);
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) #adminAccessLoading > div {
+    min-width: 0;
+    padding: 20px;
+    overflow-wrap: anywhere;
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(
+    .registration-modal, .students-modal, .repertoire-modal, .orni-exams-modal, .theory-modal,
+    .assignments-modal, .announcements-modal, .seminars-modal, .gallery-modal, .materials-modal
+  ) {
+    place-items: end center;
+    padding: var(--dirijor-sheet-top) max(8px, env(safe-area-inset-right))
+      var(--dirijor-sheet-bottom) max(8px, env(safe-area-inset-left));
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(
+    .registration-dialog, .students-dialog, .repertoire-dialog, .orni-exams-dialog, .theory-dialog,
+    .assignments-dialog, .announcements-dialog, .seminars-dialog, .gallery-dialog, .materials-dialog
+  ) {
+    width: min(100%, 38rem);
+    max-height: calc(100dvh - var(--dirijor-sheet-top) - var(--dirijor-sheet-bottom));
+    border-radius: 14px;
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(
+    .course-admin-shell, .registrations-shell, .students-shell, .orni-exams-shell,
+    .theory-shell, .assignments-shell, .materials-shell, .repertoire-shell,
+    .gallery-shell, .seminars-shell, .announcements-shell
+  ) {
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: max(12px, env(safe-area-inset-top)) max(var(--dirijor-mobile-gutter), env(safe-area-inset-right))
+      max(32px, env(safe-area-inset-bottom))
+      max(var(--dirijor-mobile-gutter), env(safe-area-inset-left));
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(
+    .course-admin-breadcrumb, .registrations-breadcrumb, .students-breadcrumb,
+    .orni-exams-breadcrumb, .theory-breadcrumb, .assignments-breadcrumb,
+    .materials-breadcrumb, .repertoire-breadcrumb, .gallery-breadcrumb,
+    .seminars-breadcrumb, .announcements-breadcrumb
+  ) {
+    display: none;
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(
+    .course-admin-back, .registrations-back-link, .students-back-link,
+    .orni-exams-back, .theory-back, .assignments-back, .materials-back, .repertoire-back
+  ) {
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: 44px;
+    max-width: calc(100% - 56px);
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: .3rem !important;
+    box-shadow: none !important;
+    font-size: .84rem;
+    text-underline-offset: 3px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(
+    .course-admin-header, .registrations-header, .students-header, .orni-exams-header,
+    .theory-header, .assignments-header, .materials-header, .repertoire-header,
+    .gallery-header, .seminars-header, .announcements-header
+  ) {
+    min-width: 0;
+    margin: 8px 0 12px;
+    padding: 0;
+    gap: var(--dirijor-mobile-gap);
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(
+    .course-admin-header, .registrations-header, .students-header, .orni-exams-header,
+    .theory-header, .assignments-header, .materials-header, .repertoire-header,
+    .gallery-header, .seminars-header, .announcements-header
+  ) h1 {
+    margin: 0;
+    font-size: 1.8125rem;
+    line-height: 1.14;
+    overflow-wrap: anywhere;
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(
+    .course-admin-header, .registrations-header, .students-header, .orni-exams-header,
+    .theory-header, .assignments-header, .materials-header, .repertoire-header,
+    .gallery-header, .seminars-header, .announcements-header
+  ) p {
+    display: none;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.gallery-header, .seminars-header, .announcements-header) > div:first-child {
+    display: flex;
+    min-height: 46px;
+    padding-inline-end: 56px;
+    align-items: center;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.gallery-header-actions, .seminars-header-actions, .announcements-header-actions) > a {
+    display: inline-flex !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 6px 8px !important;
+    box-shadow: none !important;
+    border-radius: 9px !important;
+    text-align: center !important;
+  }
+
+  .admin-course-page[data-admin-layout="dirijor"] .course-admin-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .admin-course-page[data-admin-layout="dirijor"] .course-admin-back {
+    justify-self: start;
+  }
+
+  .admin-course-page[data-admin-layout="dirijor"] .course-admin-header {
+    margin: 8px 0 0;
+  }
+
+  .admin-course-page[data-admin-layout="dirijor"] .course-admin-header h1 {
+    font-size: 2rem;
+  }
+
+  .admin-course-page[data-admin-layout="dirijor"] .course-admin-group {
+    min-width: 0;
+    margin-top: 20px;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  body[data-admin-layout="dirijor"] .course-admin-group-heading { margin-bottom: 8px; }
+  body[data-admin-layout="dirijor"] .course-admin-group-heading h2 {
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  body[data-admin-layout="dirijor"] :is(.course-admin-group-heading p, .course-admin-copy small) { display: none; }
+
+  body[data-admin-layout="dirijor"] .course-admin-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border: 1px solid var(--dirijor-line);
+    border-radius: 12px;
+    background: var(--dirijor-paper);
+  }
+
+  body[data-admin-layout="dirijor"] .course-admin-grid > :last-child:nth-child(odd) {
+    width: auto;
+    grid-column: auto;
+    justify-self: stretch;
+  }
+
+  body[data-admin-layout="dirijor"] .course-admin-card {
+    min-height: 50px;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 8px 12px !important;
+    grid-template: auto / 28px minmax(0, 1fr) 16px !important;
+    gap: 10px !important;
+    border: 0;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent;
+    transform: none;
+  }
+
+  body[data-admin-layout="dirijor"] .course-admin-card + .course-admin-card {
+    border-top: 1px solid var(--dirijor-line);
+  }
+
+  body[data-admin-layout="dirijor"] .course-admin-card:first-child {
+    border-start-start-radius: 11px !important;
+    border-start-end-radius: 11px !important;
+  }
+
+  body[data-admin-layout="dirijor"] .course-admin-card:last-child {
+    border-end-start-radius: 11px !important;
+    border-end-end-radius: 11px !important;
+  }
+
+  body[data-admin-layout="dirijor"] .course-admin-card:is(:hover, :active, :focus-visible) {
+    background: var(--dirijor-soft);
+  }
+
+  body[data-admin-layout="dirijor"] #adminDashboard .course-admin-card:focus-visible {
+    outline-offset: -3px;
+  }
+
+  body[data-admin-layout="dirijor"] .course-admin-card .course-admin-icon {
+    width: 28px;
+    height: 28px;
+    background: transparent;
+  }
+
+  body[data-admin-layout="dirijor"] .course-admin-icon svg { width: 20px; height: 20px; }
+  body[data-admin-layout="dirijor"] .course-admin-copy strong { font-size: .94rem; line-height: 1.28; overflow-wrap: anywhere; }
+
+  body[data-admin-layout="dirijor"] .course-admin-card .course-admin-arrow {
+    display: grid;
+    place-items: center;
+    font-size: 0;
+    transform: none;
+  }
+
+  body[data-admin-layout="dirijor"] .course-admin-arrow::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: solid var(--dirijor-forest);
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(
+    .orni-exams-toolbar, .theory-toolbar, .theory-fields, .assignments-selectors,
+    .announcements-toolbar, .seminars-toolbar, .gallery-filters,
+    .materials-selectors, .materials-toolbar, #assignmentForm
+  ) label:not(:has(input[type="checkbox"], input[type="radio"])) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    align-items: start !important;
+    margin-bottom: 0 !important;
+    gap: 3px;
+  }
+}
+
+@media (max-width: 359px) {
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) {
+    --dirijor-mobile-gutter: 12px;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 768px),
+  (min-width: 640px) and (max-width: 960px) and (orientation: landscape) and (pointer: coarse) {
+  .admin-course-page[data-admin-layout="dirijor"] .course-admin-shell {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+
+  .admin-course-page[data-admin-layout="dirijor"] :is(.course-admin-header, .course-admin-back) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Înscrieri, catalog și repertoriu */
+@media (max-width: 768px), (max-width: 960px) and (orientation: landscape) and (pointer: coarse) {
+  body[data-admin-layout="dirijor"] .registrations-summary {
+    display: grid;
+    grid-template-columns: minmax(76px, .38fr) minmax(0, 1fr);
+    gap: 6px;
+  }
+  body[data-admin-layout="dirijor"] .registrations-stat,
+  body[data-course="Dirijor"] .students-stat {
+    width: auto;
+    min-width: 0;
+    padding: 7px 9px;
+    border-radius: 9px;
+    box-shadow: none;
+  }
+  body[data-admin-layout="dirijor"] .registrations-stat { align-content: center; }
+  body[data-course="Dirijor"] .students-stat {
+    display: inline-flex;
+    width: fit-content;
+    align-items: baseline;
+    gap: 8px;
+  }
+  body[data-admin-layout="dirijor"] .registrations-stat span,
+  body[data-course="Dirijor"] .students-stat span {
+    font-size: .73rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  body[data-admin-layout="dirijor"] .registrations-stat strong,
+  body[data-course="Dirijor"] .students-stat strong {
+    margin-top: 2px;
+    font-size: 1.2rem;
+  }
+  body[data-admin-layout="dirijor"] .registration-period-summary {
+    min-width: 0;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: 9px;
+    box-shadow: none;
+  }
+  body[data-admin-layout="dirijor"] .registration-period-range:empty { display: none; }
+  body[data-admin-layout="dirijor"] .registration-period-summary :is(.registration-period-badge, .registration-period-range) {
+    font-size: .75rem;
+  }
+  body[data-admin-layout="dirijor"] .registration-period-summary button { min-height: 44px; }
+
+  body[data-admin-layout="dirijor"] .registrations-panel,
+  body[data-course="Dirijor"] .students-panel { margin-top: 12px; }
+  body[data-admin-layout="dirijor"] .registrations-panel-heading,
+  body[data-course="Dirijor"] .students-panel-heading { padding: 8px 10px; }
+  body[data-course="Dirijor"] .students-panel-heading {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 5px 8px;
+  }
+  body[data-course="Dirijor"] .students-add-button { width: auto; }
+  body[data-admin-layout="dirijor"] .registrations-toolbar,
+  body[data-course="Dirijor"] .students-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 8px;
+    padding: 6px 10px 9px;
+  }
+  body[data-admin-layout="dirijor"] .registrations-search,
+  body[data-course="Dirijor"] .students-search { grid-column: 1 / -1; }
+  body[data-admin-layout="dirijor"] .registrations-toolbar label,
+  body[data-course="Dirijor"] .students-toolbar label { min-width: 0; }
+  body[data-admin-layout="dirijor"] .registrations-toolbar label > span:first-child,
+  body[data-course="Dirijor"] .students-toolbar label > span:first-child { margin-bottom: 2px; }
+  body[data-admin-layout="dirijor"] .registrations-export,
+  body[data-course="Dirijor"] .students-export-button { padding-inline: 7px; }
+
+  /* Keep the mobile list to the student's name and the details action. */
+  body[data-admin-layout="dirijor"] .registrations-table-wrap table {
+    min-width: 0;
+    table-layout: fixed;
+  }
+  body[data-admin-layout="dirijor"] .registrations-table-wrap :is(th, td):nth-child(n+2):nth-child(-n+4) {
+    display: none;
+  }
+  body[data-admin-layout="dirijor"] .registrations-table-wrap th:last-child {
+    width: 7rem;
+    text-align: right;
+  }
+  body[data-admin-layout="dirijor"] .registrations-table-wrap :is(th, td) {
+    padding: 5px 8px;
+    overflow-wrap: anywhere;
+  }
+  body[data-admin-layout="dirijor"] .registration-actions {
+    justify-content: flex-end;
+  }
+  body[data-admin-layout="dirijor"] :is(.registration-student > small, .registration-actions .registration-delete-button) {
+    display: none;
+  }
+  body[data-admin-layout="dirijor"] .registration-detail-button {
+    max-width: 100%;
+    min-height: 44px;
+    padding: 4px 9px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  body[data-admin-layout="dirijor"] .registration-info-row {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: 8px;
+  }
+  body[data-admin-layout="dirijor"] .registration-info-row dt { overflow-wrap: anywhere; }
+  body[data-admin-layout="dirijor"] .registration-dialog-actions { flex-wrap: wrap; }
+  body[data-admin-layout="dirijor"] .registration-dialog-actions button {
+    max-width: 100%;
+    min-height: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  body[data-admin-layout="dirijor"] .registrations-state,
+  body[data-course="Dirijor"] .students-state { height: 78px; }
+
+  body[data-course="Dirijor"] .students-table-wrap table,
+  body[data-course="Dirijor"] .students-table-wrap tbody { display: block; min-width: 0; }
+  body[data-course="Dirijor"] .students-table-wrap thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .students-page[data-course="Dirijor"] .students-table-wrap tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px 7px;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--students-border);
+  }
+  body[data-course="Dirijor"] .students-table-wrap tbody tr:last-child { border-bottom: 0; }
+  body[data-course="Dirijor"] .students-table-wrap td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .students-page[data-course="Dirijor"] .students-table-wrap .students-state {
+    grid-column: 1 / -1;
+  }
+  .students-page[data-course="Dirijor"] .student-list-row > :not(.student-identity, .student-action-cell),
+  .students-page[data-course="Dirijor"] .student-list-row :is(.student-identity small, .student-desktop-copy, .student-save-button, .student-delete-button) {
+    display: none;
+  }
+  .students-page[data-course="Dirijor"] .student-list-row .student-mobile-copy { display: inline; }
+  .students-page[data-course="Dirijor"] .student-list-row .student-identity strong {
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .students-page[data-course="Dirijor"] .student-action-cell .student-actions { justify-content: flex-end; }
+  .students-page[data-course="Dirijor"] .student-list-row .student-details-button { min-width: 44px; }
+  body[data-course="Dirijor"] .student-actions { flex-wrap: wrap; gap: 4px; }
+  body[data-course="Dirijor"] .student-actions button {
+    min-height: 44px;
+    padding: 4px 7px;
+  }
+
+  body[data-admin-layout="dirijor"] .repertoire-edition-bar {
+    margin-bottom: 7px;
+    padding: 6px;
+  }
+  body[data-admin-layout="dirijor"] .repertoire-tabs { margin-bottom: 7px; padding: 3px; }
+  body[data-admin-layout="dirijor"] .repertoire-tabs button { min-height: 44px; }
+  body[data-admin-layout="dirijor"] .repertoire-panel { padding: 8px; }
+  body[data-admin-layout="dirijor"] .repertoire-panel-heading { gap: 6px; margin-bottom: 7px; }
+  body[data-admin-layout="dirijor"] .repertoire-search { gap: 2px; }
+  body[data-admin-layout="dirijor"] .repertoire-student-tools {
+    flex-direction: row;
+    align-items: end;
+    gap: 6px;
+  }
+  body[data-admin-layout="dirijor"] .repertoire-student-tools button {
+    min-width: 0;
+    max-width: 46%;
+    padding: 5px 7px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  body.repertoire-page[data-admin-layout="dirijor"] tbody { gap: 5px; }
+  body.repertoire-page[data-admin-layout="dirijor"] tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 4px 7px;
+    padding: 6px 8px;
+    border-radius: 8px;
+  }
+  body.repertoire-page[data-admin-layout="dirijor"] td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  body.repertoire-page[data-admin-layout="dirijor"] td::before {
+    display: block;
+    margin-bottom: 1px;
+    font-size: .69rem;
+    text-transform: none;
+  }
+  body.repertoire-page[data-admin-layout="dirijor"] td:is(:first-child, :last-child) {
+    grid-column: 1 / -1;
+  }
+  body.repertoire-page[data-admin-layout="dirijor"] td:is(:first-child, :last-child)::before {
+    content: none;
+  }
+  body.repertoire-page[data-admin-layout="dirijor"] td.repertoire-state { padding: 12px; text-align: center; }
+  body[data-admin-layout="dirijor"] #songsTableBody tr {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  }
+  body[data-admin-layout="dirijor"] #songsTableBody td:nth-child(3) {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  body[data-admin-layout="dirijor"] #songsTableBody td:nth-child(4) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  body[data-admin-layout="dirijor"] #songsTableBody td:nth-child(5),
+  body[data-admin-layout="dirijor"] #assignmentsTableBody td:nth-child(7) { grid-column: 2; }
+  body[data-admin-layout="dirijor"] .repertoire-row-actions { justify-content: flex-start; gap: 4px; }
+  body[data-admin-layout="dirijor"] .repertoire-action { min-height: 44px; padding: 4px 5px; }
+  body[data-admin-layout="dirijor"] .repertoire-score {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.registrations-toolbar, .registration-period-form, .repertoire-search, .repertoire-form-grid) :is(input:not([type="checkbox"]), select, textarea),
+  body[data-course="Dirijor"] :is(.students-toolbar, .students-form, .students-table-wrap) :is(input, select) {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  body[data-admin-layout="dirijor"] :is(.repertoire-primary, .repertoire-secondary, .registration-whatsapp) { min-height: 44px; }
+  body[data-admin-layout="dirijor"] :is(.registration-modal, .repertoire-modal),
+  body[data-course="Dirijor"] .students-modal {
+    z-index: 1300;
+  }
+  body[data-admin-layout="dirijor"] :is(.registration-dialog, .repertoire-dialog) > header,
+  body[data-course="Dirijor"] .students-dialog > header {
+    gap: 8px;
+    padding: 7px 10px;
+  }
+  body[data-admin-layout="dirijor"] .repertoire-dialog > header { position: sticky; top: 0; z-index: 1; }
+  body[data-admin-layout="dirijor"] .repertoire-close { flex: 0 0 44px; width: 44px; height: 44px; }
+  body[data-admin-layout="dirijor"] :is(.registration-dialog h2, .repertoire-dialog h2),
+  body[data-course="Dirijor"] .students-dialog h2 { font-size: 1.2rem; line-height: 1.25; }
+  body[data-admin-layout="dirijor"] :is(.registration-period-form, .registration-details, .registration-dialog-actions, .repertoire-dialog form, .repertoire-assignment-details),
+  body[data-course="Dirijor"] :is(.students-details, .students-form) { padding: 8px 10px; }
+  body[data-admin-layout="dirijor"] :is(.registration-info-row, .registration-detail-section),
+  body[data-course="Dirijor"] :is(.student-info-row, .student-detail-section) { padding-block: 5px; }
+  body[data-admin-layout="dirijor"] .registration-period-form,
+  body[data-course="Dirijor"] .students-form { gap: 6px; }
+  body[data-admin-layout="dirijor"] .repertoire-form-grid { gap: 7px; }
+  body[data-admin-layout="dirijor"] .repertoire-dialog footer { margin-top: 8px; flex-wrap: wrap; gap: 5px; }
+  body[data-admin-layout="dirijor"] .registration-period-form footer,
+  body[data-course="Dirijor"] .students-form footer {
+    flex-flow: row wrap;
+    gap: 5px;
+    padding-top: 6px;
+  }
+  body[data-admin-layout="dirijor"] .registration-period-form footer button,
+  body[data-course="Dirijor"] .students-form footer button {
+    flex: 1 1 8rem;
+    width: auto;
+  }
+  body[data-admin-layout="dirijor"] .registration-period-form input { min-width: 0; }
+}
+
+/* Examene și sarcini */
+@media (max-width: 768px), (max-width: 960px) and (orientation: landscape) and (pointer: coarse) {
+  /* Examene trimise */
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-stat, .theory-stat) {
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    box-shadow: none;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-stat, .theory-stat) span {
+    font-size: .75rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-stat, .theory-stat) strong {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-hub, .orni-exams-panel) { margin-top: 12px; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-section-heading h2, .orni-exams-panel-header h2, .theory-card-header h2, .theory-list-header h2, .assignments-list-card h2, .assignments-selector-card h2) {
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-category-grid {
+    margin-top: 8px;
+    gap: 8px;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-category-card {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    grid-template-areas: "icon title title" "icon summary summary" "counts counts action";
+    align-items: start;
+    min-height: 0;
+    min-width: 0;
+    padding: 10px;
+    gap: 4px 8px;
+    border-radius: 11px;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-category-card:focus-visible {
+    outline: 2px solid var(--oe-forest);
+    outline-offset: 2px;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-category-icon {
+    grid-area: icon;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-category-icon svg { width: 19px; height: 19px; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-category-card h3 {
+    grid-area: title;
+    margin: 0;
+    font-size: 1.08rem;
+    overflow-wrap: anywhere;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-category-card > p {
+    grid-area: summary;
+    margin: 0;
+    font-size: .78rem;
+    line-height: 1.35;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-category-stats {
+    grid-area: counts;
+    min-width: 0;
+    align-self: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding-top: 4px;
+    margin: 0;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-category-stats span {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-category-stats b { font-size: 1rem; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-category-action {
+    grid-area: action;
+    align-self: center;
+    margin: 4px 0 0;
+    max-width: 116px;
+    font-size: .75rem;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-panel-header, .orni-exams-toolbar, .theory-card-header, .theory-list-header, .theory-upload-form, .theory-toolbar) {
+    padding: 9px 10px;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-panel-header { gap: 7px; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-inline-back { min-height: 44px; margin-bottom: 0; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-summary { gap: 6px; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-summary span {
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 3px 7px;
+    padding: 5px 8px;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-summary b { font-size: 1rem; }
+
+  /* Filtre și rânduri */
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-toolbar, .theory-toolbar, .theory-fields, .assignments-selectors) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 6px 8px;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-search, .theory-search, .assignments-selectors label:first-child) { grid-column: 1 / -1; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-toolbar, .theory-toolbar, .theory-fields, .assignments-selectors) label { min-width: 0; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-toolbar, .theory-toolbar, .theory-fields, .assignments-selectors, .orni-exams-dialog-body, #editTheoryForm, #assignmentForm, .assignments-extend-body)
+    :is(input:not([type="checkbox"], [type="file"]), select, textarea) {
+    min-width: 0;
+    font-size: 16px;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-table-wrap, .theory-table-wrap) table {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-table-wrap, .theory-table-wrap) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-table-wrap, .theory-table-wrap) tbody { display: block; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-table-wrap, .theory-table-wrap) tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--oe-border, var(--ot-border));
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-table-wrap, .theory-table-wrap) tbody tr:last-child { border-bottom: 0; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-table-wrap, .theory-table-wrap) tbody td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-table-wrap tbody td:nth-child(1) { grid-area: 1 / 1; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-table-wrap tbody td:nth-child(2) { grid-area: 2 / 1 / auto / -1; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-table-wrap tbody td:nth-child(3) { grid-area: 3 / 1; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-table-wrap tbody td:nth-child(4) { grid-area: 4 / 1; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-table-wrap tbody td:nth-child(5) { grid-area: 1 / 2; justify-self: end; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-table-wrap tbody td:nth-child(6) { grid-area: 3 / 2 / span 2; justify-self: end; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .orni-exams-table-wrap tbody td.oe-table-state,
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-table-wrap tbody td.theory-table-state {
+    grid-area: 1 / 1 / auto / -1;
+    height: auto;
+    min-height: 65px;
+    display: grid;
+    place-content: center;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.oe-table-state, .theory-table-state) span { margin-inline: auto; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .oe-details-button { min-height: 44px; }
+
+  /* Fișiere de teorie */
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-card { margin-top: 12px; border-radius: 12px; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-fields { grid-template-columns: minmax(90px, .65fr) minmax(0, 1fr); }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-dropzone {
+    min-height: 58px;
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    grid-template-areas: "icon title" "icon hint";
+    justify-content: stretch;
+    align-content: center;
+    column-gap: 8px;
+    margin-top: 8px;
+    padding: 8px;
+    text-align: start;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-dropzone svg {
+    grid-area: icon;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-dropzone strong { grid-area: title; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-dropzone span { grid-area: hint; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-status { margin: 8px 10px 0; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-file-info { gap: 6px; overflow-wrap: anywhere; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-file-info button { min-height: 44px; flex-shrink: 0; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) #examFileUploadBtn { margin-top: 8px; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-table-wrap tbody td:nth-child(1) { grid-area: 2 / 1; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-table-wrap tbody td:nth-child(2) { grid-area: 1 / 1 / auto / -1; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-table-wrap tbody td:nth-child(3) { grid-area: 2 / 2; text-align: end; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-table-wrap tbody td:nth-child(4) { grid-area: 3 / 1 / auto / -1; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-actions { gap: 4px; flex-wrap: wrap; white-space: normal; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .theory-actions :is(a, button) {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    text-align: center;
+  }
+
+  /* Sarcini */
+  body.assignments-page[data-course="Dirijor"] .assignments-header-actions {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+  body.assignments-page[data-course="Dirijor"] .assignments-header-actions .assignments-text-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  body.assignments-page[data-course="Dirijor"] :is(.assignments-selector-card, .assignments-list-card) { margin-top: 12px; border-radius: 12px; }
+  body.assignments-page[data-course="Dirijor"] :is(.assignments-selector-card, .assignments-list-card > header, .assignments-list) {
+    padding: 9px 10px;
+    gap: 7px;
+  }
+  body.assignments-page[data-course="Dirijor"] .assignments-list-card > header { flex-flow: row wrap; align-items: center; }
+  body.assignments-page[data-course="Dirijor"] .assignments-list-actions {
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px 9px;
+  }
+  body.assignments-page[data-course="Dirijor"] .assignment-card { padding: 8px; border-radius: 9px; min-width: 0; }
+  body.assignments-page[data-course="Dirijor"] .assignment-card-head {
+    flex-flow: row wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 3px 8px;
+  }
+  body.assignments-page[data-course="Dirijor"] :is(.assignment-preview, .assignment-card-head h3) { overflow-wrap: anywhere; }
+  body.assignments-page[data-course="Dirijor"] .assignment-deadline { max-width: 100%; font-size: .75rem; overflow-wrap: anywhere; }
+  body.assignments-page[data-course="Dirijor"] .assignment-preview { margin-top: 5px; line-height: 1.4; }
+  body.assignments-page[data-course="Dirijor"] .assignment-card-actions { margin-top: 6px; gap: 4px; }
+  body.assignments-page[data-course="Dirijor"] .assignment-card-actions button { min-height: 44px; padding: 4px 8px; }
+  body.assignments-page[data-course="Dirijor"] .assignments-state { min-height: 72px; }
+
+  /* Ferestre de lucru */
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-dialog, .theory-dialog, .assignments-dialog) > header {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-dialog, .theory-dialog, .assignments-dialog) > header h2 {
+    font-size: 1.2rem;
+    overflow-wrap: anywhere;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-close, .theory-close, .assignments-close) {
+    flex: 0 0 44px;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.orni-exams-dialog-body, #editTheoryForm, #assignmentForm, .assignments-extend-body) {
+    padding: 9px 10px;
+    min-height: 0;
+    overflow: auto;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .oe-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 8px;
+  }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .oe-detail-grid > div { padding: 5px 0; min-width: 0; overflow-wrap: anywhere; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.oe-files, .oe-review) { margin-top: 8px; padding-top: 8px; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) .oe-file-list a { min-height: 44px; overflow-wrap: anywhere; }
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(.oe-dialog-actions, #editTheoryForm footer, #assignmentForm footer, .assignments-extend-body footer) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  body.assignments-page[data-course="Dirijor"] #assignmentForm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  body.assignments-page[data-course="Dirijor"] #assignmentForm :is(label:first-child, .assignments-message-field, .assignments-status, footer) { grid-column: 1 / -1; }
+  body.assignments-page[data-course="Dirijor"] #assignmentForm label { min-width: 0; }
+  body.assignments-page[data-course="Dirijor"] #assignmentMessage { min-height: 96px; }
+}
+
+/* Materiale, galerie, seminare și anunțuri */
+body[data-admin-layout="dirijor"] .seminars-registration-detail-actions {
+  display: none;
+}
+
+@media (max-width: 768px), (max-width: 960px) and (orientation: landscape) and (pointer: coarse) {
+  /* Announcements, seminars and materials share the same dense record layout. */
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(
+    .announcements-list-card,
+    .seminars-list-card,
+    .gallery-panel,
+    .materials-selector-card,
+    .materials-list-card
+  ) {
+    margin-top: 12px;
+    border-radius: 12px;
+  }
+
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(
+    .announcements-list-card,
+    .seminars-list-card,
+    .gallery-panel,
+    .materials-list-card
+  ) > header {
+    padding: 9px 10px;
+    gap: 6px;
+  }
+
+  :is(body[data-admin-layout="dirijor"], body[data-course="Dirijor"]) :is(
+    .announcements-list-card,
+    .seminars-list-card,
+    .gallery-panel,
+    .materials-selector-card,
+    .materials-list-card
+  ) h2 {
+    font-size: 1.175rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] :is(
+    .announcements-header-actions, .seminars-header-actions, .gallery-header-actions
+  ) {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  body[data-admin-layout="dirijor"] :is(
+    .announcements-header-actions, .seminars-header-actions, .gallery-header-actions
+  ) > * {
+    min-width: 0;
+    padding-inline: 6px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-toolbar, .seminars-toolbar) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-search, .seminars-search) {
+    grid-column: 1 / -1;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-table, .seminars-table),
+  body[data-course="Dirijor"] .materials-table {
+    min-width: 0;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-table, .seminars-table) tbody {
+    display: grid;
+    gap: 7px;
+    padding: 8px;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-table, .seminars-table) tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 8px;
+    margin: 0;
+    padding: 8px;
+    border-radius: 9px;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-table, .seminars-table) td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-table, .seminars-table) td::before {
+    margin-bottom: 2px;
+    line-height: 1.2;
+  }
+
+  body[data-admin-layout="dirijor"] .announcements-table tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  body[data-admin-layout="dirijor"] .announcements-table td:is(:nth-child(3), :nth-child(4)) {
+    grid-column: 1 / -1;
+  }
+
+  body[data-admin-layout="dirijor"] .announcements-table td:nth-child(5) {
+    grid-area: 1 / 3;
+  }
+
+  body[data-admin-layout="dirijor"] .announcements-table td::before {
+    text-transform: none;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-table, .seminars-table) td:last-child,
+  body[data-admin-layout="dirijor"] .seminars-table td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-table, .seminars-table) td:last-child::before,
+  body[data-admin-layout="dirijor"] .seminars-table td:first-child::before {
+    content: none;
+  }
+
+  body[data-admin-layout="dirijor"] .announcements-preview {
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-actions, .seminars-actions) {
+    display: grid;
+    gap: 5px;
+    margin-top: 3px;
+  }
+
+  body[data-admin-layout="dirijor"] .announcements-actions {
+    grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
+  }
+
+  body[data-admin-layout="dirijor"] .seminars-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-actions, .seminars-actions) button,
+  body[data-course="Dirijor"] .materials-row-actions :is(a, button) {
+    min-width: 0;
+    min-height: 44px;
+    padding: 5px;
+    font-size: .75rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-state, .seminars-state, .gallery-state),
+  body[data-course="Dirijor"] .materials-state {
+    min-height: 104px;
+    padding: 12px;
+  }
+
+  body[data-admin-layout="dirijor"] :is(
+    .announcements-dialog, .seminars-dialog, .gallery-dialog
+  ) > header,
+  body[data-course="Dirijor"] .materials-dialog > header {
+    flex-shrink: 0;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  body[data-admin-layout="dirijor"] :is(
+    .announcements-dialog, .seminars-dialog, .gallery-dialog
+  ) h2,
+  body[data-course="Dirijor"] .materials-dialog h2 {
+    font-size: 1.2rem;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] :is(
+    .announcements-dialog form, .seminars-dialog form, .gallery-dialog form,
+    .announcements-details-body, .seminars-details-body, .seminars-registration-toolbar,
+    .announcements-delete-body, .seminars-delete-body, .gallery-confirm-body
+  ),
+  body[data-course="Dirijor"] :is(.materials-dialog form, .materials-confirm-body) {
+    min-width: 0;
+    min-height: 0;
+    padding: 8px 10px;
+    gap: 7px;
+  }
+
+  body[data-admin-layout="dirijor"] :is(
+    .announcements-dialog footer, .seminars-dialog footer, .gallery-dialog footer
+  ),
+  body[data-course="Dirijor"] .materials-dialog footer {
+    padding: 8px 10px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  body[data-admin-layout="dirijor"] :is(
+    .announcements-dialog form footer, .seminars-dialog form footer, .gallery-dialog form footer,
+    .announcements-delete-body footer, .seminars-delete-body footer, .gallery-confirm-body footer
+  ),
+  body[data-course="Dirijor"] :is(.materials-dialog form footer, .materials-confirm-body footer) {
+    padding: 0;
+  }
+
+  body[data-admin-layout="dirijor"] :is(
+    .announcements-dialog footer, .seminars-dialog footer, .gallery-dialog footer
+  ) button,
+  body[data-course="Dirijor"] .materials-dialog footer button {
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+    flex: 1 1 7rem;
+    padding-inline: 6px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] :is(
+    .announcements-toolbar, .seminars-toolbar, .gallery-filters, .announcements-dialog,
+    .seminars-dialog, .gallery-dialog
+  ) :is(input:not([type="hidden"]), textarea, select),
+  body[data-course="Dirijor"] :is(.materials-selectors, .materials-toolbar, .materials-dialog) :is(
+    input:not([type="hidden"]), textarea, select
+  ) {
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  body[data-admin-layout="dirijor"] .seminars-registrations-dialog #registrationsList {
+    min-height: 0;
+    overflow: auto;
+  }
+
+  body[data-admin-layout="dirijor"] #registrationsList .seminars-table tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  body[data-admin-layout="dirijor"] #registrationsList .seminars-table td {
+    grid-column: auto;
+  }
+
+  body[data-admin-layout="dirijor"] #registrationsList :is(td:nth-child(2), td:nth-child(3), [data-delete-registration]) {
+    display: none;
+  }
+
+  body[data-admin-layout="dirijor"] #registrationsList .seminars-actions {
+    display: block;
+    margin: 0;
+  }
+
+  body[data-admin-layout="dirijor"] #registrationsList [data-registration-details] {
+    padding-inline: 9px;
+  }
+
+  body[data-admin-layout="dirijor"] .seminars-registration-detail-actions {
+    display: flex;
+  }
+
+  /* Use a useful thumbnail grid without putting any controls behind hover. */
+  body[data-admin-layout="dirijor"] .gallery-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  body[data-admin-layout="dirijor"] :is(
+    .gallery-albums-grid, .gallery-photos-grid, .gallery-selected-files
+  ) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.gallery-albums-grid, .gallery-photos-grid) {
+    padding: 8px;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-album-cover {
+    aspect-ratio: 16 / 9;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-album-copy {
+    display: block;
+    padding: 7px;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-album-copy :is(h3, p) {
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-album-copy p + p {
+    margin-top: 3px;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-photo-card {
+    aspect-ratio: 5 / 4;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-photo-actions {
+    inset: auto 3px 3px;
+    gap: 3px;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-photo-actions button {
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.gallery-photo-select, .gallery-selected-file button) {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-text-button {
+    min-height: 44px;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-dropzone,
+  body[data-course="Dirijor"] .materials-dropzone {
+    min-height: 96px;
+    padding: 8px;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.gallery-bulk, .gallery-load-more) {
+    padding: 6px 8px;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-lightbox figcaption {
+    overflow-wrap: anywhere;
+  }
+
+  /* Materials retains its own course selector and follows changes to it. */
+  body[data-course="Dirijor"] .materials-selector-card {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  body[data-course="Dirijor"] .materials-selectors {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  body[data-course="Dirijor"] .materials-selectors label:first-child {
+    grid-column: 1 / -1;
+  }
+
+  body[data-course="Dirijor"] .materials-list-card > header {
+    align-items: start;
+  }
+
+  body[data-course="Dirijor"] .materials-list-actions {
+    gap: 6px;
+  }
+
+  body[data-course="Dirijor"] .materials-list-actions .materials-primary {
+    flex: 0 1 auto;
+    padding-inline: 8px;
+  }
+
+  body[data-course="Dirijor"] .materials-toolbar {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    padding: 7px 8px;
+    gap: 6px;
+  }
+
+  body[data-course="Dirijor"] .materials-table tbody {
+    display: grid;
+    gap: 7px;
+    padding: 8px;
+  }
+
+  body[data-course="Dirijor"] .materials-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: 5px 8px;
+    margin: 0;
+    padding: 8px;
+    border-radius: 9px;
+  }
+
+  body[data-course="Dirijor"] .materials-table td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-course="Dirijor"] .materials-table td:is(:first-child, :last-child, :nth-child(4)) {
+    grid-column: 1 / -1;
+  }
+
+  body[data-course="Dirijor"] .materials-table td:is(:first-child, :last-child)::before {
+    content: none;
+  }
+
+  body[data-course="Dirijor"] .materials-table td::before {
+    margin-bottom: 2px;
+    font-size: .63rem;
+    line-height: 1.2;
+  }
+
+  body[data-course="Dirijor"] .materials-file {
+    min-height: 24px;
+    gap: 4px;
+  }
+
+  body[data-course="Dirijor"] .materials-file-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  body[data-course="Dirijor"] .materials-row-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 3px;
+  }
+
+  body[data-course="Dirijor"] .materials-row-actions :is(a, button) {
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+
+  body[data-course="Dirijor"] .materials-file-entry {
+    grid-template-columns: minmax(0, 1fr) fit-content(30%) 44px;
+    padding: 7px;
+    gap: 5px;
+  }
+
+  body[data-course="Dirijor"] .materials-file-entry > span {
+    overflow-wrap: anywhere;
+  }
+
+  body[data-course="Dirijor"] .materials-file-entry .remove-file {
+    width: 44px;
+    height: 44px;
+  }
+
+  body[data-course="Dirijor"] .materials-pagination {
+    padding: 7px 8px;
+  }
+}
+
+@media (min-width: 380px) and (max-width: 768px), (max-width: 960px) and (orientation: landscape) and (pointer: coarse) {
+  body[data-admin-layout="dirijor"] :is(
+    .announcements-dialog form, .seminars-dialog form, .gallery-dialog form,
+    .announcements-details-body, .seminars-details-body
+  ) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-full, .seminars-full, .gallery-full),
+  body[data-admin-layout="dirijor"] :is(.announcements-detail, .seminars-detail).full {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 480px) and (max-width: 768px), (max-width: 960px) and (orientation: landscape) and (pointer: coarse) {
+  body[data-admin-layout="dirijor"] :is(.gallery-photos-grid, .gallery-selected-files) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Controale de formular în listele de elevi */
+@media (max-width: 768px), (max-width: 960px) and (orientation: landscape) and (pointer: coarse) {
+  body[data-admin-layout="dirijor"] :is(.registrations-toolbar label, .registration-period-form label:not(.registration-period-toggle), .repertoire-search, .repertoire-form-grid label:not(.repertoire-checkbox)),
+  body[data-course="Dirijor"] :is(.students-toolbar label, .students-form label) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start !important;
+    margin-bottom: 0 !important;
+    gap: 2px;
+  }
+  body[data-admin-layout="dirijor"] :is(.registrations-toolbar, .registration-period-form, .repertoire-search, .repertoire-form-grid) input:not([type="checkbox"]),
+  body[data-course="Dirijor"] :is(.students-toolbar, .students-form) input {
+    min-width: 0 !important;
+    padding: 6px 9px !important;
+  }
+  body[data-admin-layout="dirijor"] #registrationSearch,
+  body[data-course="Dirijor"] #searchFilter { padding-inline-start: 2.25rem !important; }
+  body[data-course="Dirijor"] .students-add-button { font-size: .82rem !important; }
+  body[data-admin-layout="dirijor"] :is(.registrations-panel-heading, .repertoire-panel-heading) h2,
+  body[data-course="Dirijor"] .students-panel-heading h2 { font-size: 1.25rem; line-height: 1.2; }
+}
+
+/* Detaliile elevilor din catalog */
+.students-page .student-mobile-copy {
+  display: none;
+}
+
+@media (max-width: 768px), (max-width: 960px) and (orientation: landscape) and (pointer: coarse) {
+  .students-page[data-course="Dirijor"] .student-info-row {
+    align-items: start;
+    gap: 8px;
+  }
+
+  .students-page[data-course="Dirijor"] .student-info-row dt {
+    overflow-wrap: anywhere;
+  }
+
+  .students-page[data-course="Dirijor"] .student-info-row select {
+    max-width: 100%;
+  }
+
+  .students-page[data-course="Dirijor"] .student-detail-actions {
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--students-border);
+  }
+}
+
+/* Textele lungi și câmpurile din paginile Dirijori de cor pe telefon */
+@media (max-width: 768px), (max-width: 960px) and (orientation: landscape) and (pointer: coarse) {
+  body[data-admin-layout="dirijor"] :is(.course-admin-back, .orni-exams-back, .theory-back, .repertoire-back),
+  body.assignments-page[data-course="Dirijor"] :is(.assignments-back, .assignments-text-link),
+  body.materials-admin-page[data-course="Dirijor"] .materials-back {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.course-admin-back, .orni-exams-back, .theory-back, .repertoire-back) svg,
+  body.assignments-page[data-course="Dirijor"] .assignments-back svg,
+  body.materials-admin-page[data-course="Dirijor"] .materials-back svg {
+    flex-shrink: 0;
+  }
+
+  body[data-admin-layout="dirijor"] :is(
+    .orni-exams-dialog, .theory-dialog, .repertoire-dialog,
+    .announcements-dialog, .seminars-dialog, .gallery-dialog
+  ) > header > div,
+  body.assignments-page[data-course="Dirijor"] .assignments-dialog > header > div,
+  body.materials-admin-page[data-course="Dirijor"] .materials-dialog > header > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(
+    #editTheoryForm, .assignments-extend-body, #reservationForm,
+    .announcements-dialog form, .seminars-dialog form, .seminars-registration-toolbar,
+    .gallery-dialog form, .materials-dialog form
+  ) label:not([hidden], :has(input[type="checkbox"], input[type="radio"])) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: 3px;
+    margin-bottom: 0 !important;
+    align-items: start !important;
+    overflow-wrap: anywhere;
+  }
+
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(
+    .orni-exams-toolbar, .orni-exams-dialog-body, .theory-toolbar, .theory-fields, #editTheoryForm,
+    .assignments-selectors, #assignmentForm, .assignments-extend-body, #reservationForm,
+    .announcements-toolbar, .announcements-dialog form, .seminars-toolbar, .seminars-dialog form,
+    .seminars-registration-toolbar, .gallery-filters, .gallery-dialog form,
+    .materials-selectors, .materials-toolbar, .materials-dialog form
+  ) :is(input, textarea):not([type="checkbox"], [type="file"], [type="radio"]) {
+    min-width: 0 !important;
+    padding: 6px 9px !important;
+  }
+
+  body[data-admin-layout="dirijor"] :is(#examSearch, #theorySearch) {
+    padding-inline-start: 2.25rem !important;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.oe-review-check input, .repertoire-checkbox input, .gallery-photo-select) {
+    appearance: auto !important;
+    padding: 0 !important;
+  }
+
+  body[data-admin-layout="dirijor"] .oe-review-check input {
+    width: 20px !important;
+    flex: 0 0 20px;
+  }
+
+  body[data-admin-layout="dirijor"] .theory-dropzone {
+    display: grid !important;
+    align-items: center !important;
+    overflow-wrap: anywhere;
+    position: relative;
+  }
+
+  body[data-admin-layout="dirijor"] .theory-dropzone input {
+    width: 1px !important;
+    padding: 0 !important;
+  }
+
+  body[data-admin-layout="dirijor"] .theory-file-info {
+    flex-wrap: wrap;
+  }
+
+  body[data-admin-layout="dirijor"] .theory-file-info > span {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+
+  body[data-admin-layout="dirijor"] .orni-exams-table-wrap tbody tr {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+
+  body[data-admin-layout="dirijor"] .theory-table-wrap tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body[data-admin-layout="dirijor"] :is(.repertoire-action, .repertoire-badge, .oe-details-button, .oe-status),
+  body.assignments-page[data-course="Dirijor"] .assignment-card-actions button,
+  body.materials-admin-page[data-course="Dirijor"] .materials-row-actions :is(a, button) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] .repertoire-row-actions {
+    flex-wrap: wrap;
+  }
+
+  body.assignments-page[data-course="Dirijor"] #assignmentForm label[hidden] {
+    display: none !important;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-photo-card {
+    min-height: 100px;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-photo-select {
+    width: 44px !important;
+  }
+
+  body.materials-admin-page[data-course="Dirijor"] :is(.materials-file span:last-child, .materials-file-entry p) {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Detaliile elevilor din repertoriu */
+.repertoire-page :is(.repertoire-student-mobile-copy, .repertoire-student-details-button) {
+  display: none;
+}
+
+@media (max-width: 768px), (max-width: 960px) and (orientation: landscape) and (pointer: coarse) {
+  .repertoire-page[data-admin-layout="dirijor"] #repertoireStudentsBody .repertoire-student-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .repertoire-page[data-admin-layout="dirijor"] #repertoireStudentsBody .repertoire-student-row > :is(.repertoire-student-name, .repertoire-student-action-cell) {
+    grid-column: auto;
+  }
+
+  .repertoire-page[data-admin-layout="dirijor"] #repertoireStudentsBody .repertoire-student-row > :not(.repertoire-student-name, .repertoire-student-action-cell),
+  .repertoire-page[data-admin-layout="dirijor"] #repertoireStudentsBody .repertoire-student-row :is(.repertoire-student-name small, .repertoire-student-desktop-copy) {
+    display: none;
+  }
+
+  .repertoire-page[data-admin-layout="dirijor"] .repertoire-student-mobile-copy {
+    display: inline;
+    overflow-wrap: anywhere;
+  }
+
+  .repertoire-page[data-admin-layout="dirijor"] .repertoire-student-details-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+
+  .repertoire-page[data-admin-layout="dirijor"] #repertoireStudentDetails :is(h2, dd) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .repertoire-page[data-admin-layout="dirijor"] .repertoire-student-info {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .repertoire-page[data-admin-layout="dirijor"] .repertoire-student-info > div {
+    display: grid;
+    gap: 2px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rep-border);
+  }
+
+  .repertoire-page[data-admin-layout="dirijor"] .repertoire-student-info dt {
+    color: var(--rep-muted);
+    font-size: .75rem;
+    font-weight: 700;
+  }
+
+  .repertoire-page[data-admin-layout="dirijor"] .repertoire-student-info dd {
+    margin: 0;
+  }
+
+  .repertoire-page[data-admin-layout="dirijor"] #repertoireStudentDetailsActions:empty {
+    display: none;
+  }
+
+  .repertoire-page[data-admin-layout="dirijor"] #repertoireStudentDetailsActions .repertoire-row-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* Liste și formulare pentru conținutul cursului Dirijor. */
+body[data-admin-layout="dirijor"] .gallery-mobile-title {
+  display: none;
+}
+
+@media (max-width: 768px), (max-width: 960px) and (orientation: landscape) and (pointer: coarse) {
+  body:is([data-admin-layout="dirijor"], .materials-admin-page[data-course="Dirijor"]) :is(
+    .announcements-list-card, .seminars-list-card, .gallery-panel,
+    .materials-selector-card, .materials-list-card
+  ) {
+    border-color: var(--dirijor-line);
+    box-shadow: none;
+  }
+
+  body:is([data-admin-layout="dirijor"], .materials-admin-page[data-course="Dirijor"]) :is(
+    .announcements-list-card, .seminars-list-card, .gallery-panel, .materials-list-card
+  ) > header {
+    padding: 12px;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-list-card, .seminars-list-card) > header > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 8px;
+  }
+
+  body:is([data-admin-layout="dirijor"], .materials-admin-page[data-course="Dirijor"]) :is(
+    .announcements-list-card, .seminars-list-card, .gallery-panel, .materials-list-card, .materials-selector-card
+  ) h2 {
+    color: var(--dirijor-forest);
+    font-size: 1.25rem;
+  }
+
+  body:is([data-admin-layout="dirijor"], .materials-admin-page[data-course="Dirijor"]) :is(
+    .announcements-toolbar, .seminars-toolbar, .materials-toolbar
+  ) {
+    background: #f7f6f1;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  body:is([data-admin-layout="dirijor"], .materials-admin-page[data-course="Dirijor"]) :is(
+    .announcements-table, .seminars-table, .materials-table
+  ) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  body:is([data-admin-layout="dirijor"], .materials-admin-page[data-course="Dirijor"]) :is(
+    .announcements-table, .seminars-table, .materials-table
+  ) thead {
+    display: none;
+  }
+
+  body:is([data-admin-layout="dirijor"], .materials-admin-page[data-course="Dirijor"]) :is(
+    .announcements-list-card, .seminars-list-card, .materials-list-card
+  ) tbody {
+    display: grid;
+    gap: 0;
+    padding: 0;
+  }
+
+  body:is([data-admin-layout="dirijor"], .materials-admin-page[data-course="Dirijor"]) :is(
+    .announcements-list-card, .seminars-list-card, .materials-list-card
+  ) tbody tr {
+    display: grid;
+    padding: 12px;
+    gap: 8px;
+    border: 0;
+    border-radius: 0;
+  }
+
+  body:is([data-admin-layout="dirijor"], .materials-admin-page[data-course="Dirijor"]) :is(
+    .announcements-list-card, .seminars-list-card, .materials-list-card
+  ) tbody tr + tr {
+    border-top: 1px solid var(--dirijor-line);
+  }
+
+  body:is([data-admin-layout="dirijor"], .materials-admin-page[data-course="Dirijor"]) :is(
+    .announcements-list-card, .seminars-list-card, .materials-list-card
+  ) tbody td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    font-size: .875rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] .announcements-table tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: "place place place" "date course published" "preview preview preview" "actions actions actions";
+  }
+
+  body[data-admin-layout="dirijor"] .announcements-table td:nth-child(1) { grid-area: course; }
+  body[data-admin-layout="dirijor"] .announcements-table td:nth-child(2) { grid-area: date; }
+  body[data-admin-layout="dirijor"] .announcements-table td:nth-child(3) { grid-area: place; }
+  body[data-admin-layout="dirijor"] .announcements-table td:nth-child(4) { grid-area: preview; }
+  body[data-admin-layout="dirijor"] .announcements-table td:nth-child(5) { grid-area: published; }
+  body[data-admin-layout="dirijor"] .announcements-table td:last-child { grid-area: actions; }
+
+  body[data-admin-layout="dirijor"] .announcements-table td:nth-child(3) {
+    color: var(--dirijor-forest);
+    font-size: 1rem;
+    font-weight: 750;
+  }
+
+  body[data-admin-layout="dirijor"] .announcements-table td:is(:nth-child(3), :nth-child(4))::before {
+    content: none;
+  }
+
+  body[data-admin-layout="dirijor"] .announcements-preview {
+    color: #465953;
+    max-width: none;
+  }
+
+  body[data-admin-layout="dirijor"] .seminars-list-card .seminars-table tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "title title" "period status" "place count" "actions actions";
+  }
+
+  body[data-admin-layout="dirijor"] .seminars-list-card .seminars-table td:nth-child(1) { grid-area: title; }
+  body[data-admin-layout="dirijor"] .seminars-list-card .seminars-table td:nth-child(2) { grid-area: period; }
+  body[data-admin-layout="dirijor"] .seminars-list-card .seminars-table td:nth-child(3) { grid-area: place; }
+  body[data-admin-layout="dirijor"] .seminars-list-card .seminars-table td:nth-child(4) { grid-area: count; }
+  body[data-admin-layout="dirijor"] .seminars-list-card .seminars-table td:nth-child(5) { grid-area: status; }
+  body[data-admin-layout="dirijor"] .seminars-list-card .seminars-table td:last-child { grid-area: actions; }
+
+  body[data-admin-layout="dirijor"] .seminars-list-card .seminars-table strong,
+  body.materials-admin-page[data-course="Dirijor"] .materials-table strong {
+    color: var(--dirijor-forest);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  body[data-admin-layout="dirijor"] #registrationsList .seminars-table tbody {
+    gap: 0;
+    padding: 0 12px;
+  }
+
+  body[data-admin-layout="dirijor"] #registrationsList .seminars-table tr {
+    padding: 8px 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  body[data-admin-layout="dirijor"] #registrationsList .seminars-table tr + tr {
+    border-top: 1px solid var(--dirijor-line);
+  }
+
+  body[data-admin-layout="dirijor"] #registrationsList .seminars-table strong {
+    color: var(--dirijor-forest);
+    font-size: .9375rem;
+  }
+
+  body[data-admin-layout="dirijor"] #registrationDetailsBody .seminars-detail {
+    padding-bottom: 8px;
+  }
+
+  body[data-admin-layout="dirijor"] #registrationDetailsBody .seminars-detail p {
+    font-size: .9375rem;
+  }
+
+  body[data-admin-layout="dirijor"] :is(
+    .announcements-actions [data-details], .seminars-actions :is([data-details], [data-registration-details])
+  ),
+  body.materials-admin-page[data-course="Dirijor"] .materials-row-actions a {
+    color: var(--dirijor-forest);
+    background: var(--dirijor-soft);
+    border-color: #cbdad2;
+  }
+
+  body:is([data-admin-layout="dirijor"], .materials-admin-page[data-course="Dirijor"]) :is(
+    .announcements-actions, .seminars-actions, .materials-row-actions
+  ) :is(button, a):active {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-shell:has(#albumView:not([hidden])) #galleryPageTitle {
+    display: none;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-shell:has(#albumView:not([hidden])) .gallery-mobile-title {
+    display: inline;
+  }
+
+  body[data-admin-layout="dirijor"] #albumView > header > div:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 4px 8px;
+    width: 100%;
+  }
+
+  body[data-admin-layout="dirijor"] #albumTitle {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+
+  body[data-admin-layout="dirijor"] :is(#albumKicker, #albumMeta) {
+    margin-top: 0;
+    color: #465953 !important;
+    font-size: .8125rem !important;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] #albumsView > header .gallery-eyebrow,
+  body[data-admin-layout="dirijor"] .gallery-dialog .gallery-eyebrow {
+    display: none;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-album-card,
+  body[data-admin-layout="dirijor"] .gallery-photo-card {
+    border-color: var(--dirijor-line);
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-album-copy {
+    padding: 8px;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-album-copy h3 {
+    color: var(--dirijor-forest);
+    margin-bottom: 4px;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-photo-card {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-photo-card img,
+  body[data-admin-layout="dirijor"] .gallery-photo-card:not(:has(img))::before {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-photo-card:not(:has(img))::before {
+    content: "";
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-photo-actions {
+    position: static;
+    gap: 0;
+    background: var(--dirijor-paper);
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-photo-actions button {
+    min-height: 44px;
+    padding: 4px 2px;
+    background: var(--dirijor-paper);
+    color: var(--dirijor-forest);
+    border-radius: 0;
+    font-size: .75rem;
+    line-height: 1.25;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-photo-actions button + button {
+    border-inline-start: 1px solid var(--dirijor-line);
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-photo-actions .delete {
+    color: #943a34;
+    background: var(--dirijor-paper);
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-photo-actions button:focus-visible {
+    z-index: 1;
+    outline-offset: -3px;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-photo-actions button:active {
+    background: var(--dirijor-soft);
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-lightbox figcaption {
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  body.materials-admin-page[data-course="Dirijor"] .materials-selector-card {
+    padding: 12px;
+  }
+
+  body.materials-admin-page[data-course="Dirijor"] :is(.materials-list-card, .materials-confirm-dialog) .materials-eyebrow {
+    display: none;
+  }
+
+  body.materials-admin-page[data-course="Dirijor"] .materials-table tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "title title" "type date" "file file" "actions actions";
+  }
+
+  body.materials-admin-page[data-course="Dirijor"] .materials-table td:nth-child(1) { grid-area: title; }
+  body.materials-admin-page[data-course="Dirijor"] .materials-table td:nth-child(2) { grid-area: type; }
+  body.materials-admin-page[data-course="Dirijor"] .materials-table td:nth-child(3) { grid-area: file; }
+  body.materials-admin-page[data-course="Dirijor"] .materials-table td:nth-child(4) { grid-area: date; }
+  body.materials-admin-page[data-course="Dirijor"] .materials-table td:last-child { grid-area: actions; }
+
+  body.materials-admin-page[data-course="Dirijor"] .materials-file {
+    max-width: 100%;
+    gap: 8px;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-dialog, .seminars-dialog, .gallery-dialog)
+    form,
+  body.materials-admin-page[data-course="Dirijor"] .materials-dialog form {
+    padding: 12px;
+    gap: 8px;
+    scroll-padding-block-end: 72px;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.announcements-dialog, .seminars-dialog, .gallery-dialog)
+    form footer,
+  body.materials-admin-page[data-course="Dirijor"] .materials-dialog form footer {
+    position: sticky;
+    z-index: 1;
+    inset-block-end: 0;
+    padding: 8px 0 0;
+    border-top: 1px solid var(--dirijor-line);
+    background: var(--dirijor-paper);
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-dropzone,
+  body.materials-admin-page[data-course="Dirijor"] .materials-dropzone {
+    gap: 4px;
+    padding: 12px;
+    border-color: #809c90;
+    border-radius: 12px;
+    color: var(--dirijor-forest);
+    background: #f7faf8;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-dropzone :is(svg, small),
+  body.materials-admin-page[data-course="Dirijor"] .materials-dropzone :is(svg, small) {
+    margin: 0;
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-dropzone .gallery-text-button {
+    min-width: 44px;
+    margin: 0;
+    text-underline-offset: 3px;
+  }
+}
+
+/* Înscrieri, catalogul elevilor și repertoriul pentru dirijat */
+.students-page .students-filter-toggle[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 768px), (max-width: 960px) and (orientation: landscape) and (pointer: coarse) {
+  body[data-admin-layout="dirijor"] .registrations-panel,
+  body[data-course="Dirijor"] .students-panel,
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-panel {
+    box-shadow: none;
+    border-radius: 12px;
+  }
+
+  body[data-admin-layout="dirijor"] .registrations-panel-heading,
+  body[data-course="Dirijor"] .students-panel-heading {
+    padding: 8px 12px;
+  }
+
+  body[data-admin-layout="dirijor"] .registrations-panel-heading > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+  }
+
+  body[data-admin-layout="dirijor"] .registrations-panel-heading p,
+  body[data-course="Dirijor"] .students-panel-heading p {
+    margin-top: 0;
+    font-size: .8125rem;
+    line-height: 1.4;
+  }
+
+  body[data-admin-layout="dirijor"] .registrations-toolbar,
+  body[data-course="Dirijor"] .students-toolbar {
+    gap: 8px;
+    padding: 8px 12px 12px;
+  }
+
+  body[data-admin-layout="dirijor"] .registrations-toolbar #groupFilter,
+  body[data-course="Dirijor"] .students-toolbar #groupFilter {
+    min-width: 0;
+  }
+
+  body[data-admin-layout="dirijor"] .registrations-export,
+  body[data-course="Dirijor"] .students-export-button {
+    grid-column: auto;
+    min-height: 44px;
+    min-width: 0;
+    color: var(--dirijor-forest);
+    background: var(--dirijor-paper);
+    border: 1px solid var(--dirijor-line);
+    font-size: .8125rem;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  body[data-admin-layout="dirijor"] .registrations-export svg,
+  body[data-course="Dirijor"] .students-export-button svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+  }
+
+  body[data-course="Dirijor"] .students-filter-toggle:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 4px 8px;
+    background: var(--dirijor-soft);
+    border-color: var(--dirijor-line);
+    font-size: .8125rem;
+  }
+
+  body[data-course="Dirijor"] .students-filter-toggle::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+
+  body[data-course="Dirijor"] .students-filter-toggle[aria-expanded="true"]::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  body[data-course="Dirijor"] .students-filter-toggle:not([hidden])[aria-expanded="false"] ~ .students-advanced-filter {
+    display: none !important;
+  }
+
+  body[data-admin-layout="dirijor"] .registrations-table-wrap th:last-child {
+    width: 6.75rem;
+  }
+
+  body[data-admin-layout="dirijor"] .registrations-table-wrap :is(th, td) {
+    padding: 4px 12px;
+  }
+
+  .students-page[data-course="Dirijor"] .students-table-wrap tbody tr,
+  body.repertoire-page[data-admin-layout="dirijor"] #repertoireStudentsBody .repertoire-student-row {
+    padding: 4px 12px;
+  }
+
+  body[data-admin-layout="dirijor"] .registration-student strong,
+  .students-page[data-course="Dirijor"] .student-list-row .student-identity strong,
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-student-name strong {
+    color: #193b32;
+    font-size: .9375rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] .registration-detail-button,
+  .students-page[data-course="Dirijor"] .student-list-row .student-details-button,
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-student-details-button {
+    padding: 4px 8px;
+    color: var(--dirijor-forest);
+    background: var(--dirijor-soft);
+    border: 1px solid var(--dirijor-line);
+    border-radius: 8px;
+    font-size: .8125rem;
+    line-height: 1.3;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.registration-detail-button, .registrations-export):is(:active, :hover),
+  .students-page[data-course="Dirijor"] :is(.student-details-button, .students-export-button):is(:active, :hover),
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-student-details-button:is(:active, :hover) {
+    color: var(--dirijor-forest);
+    background: #e1ebe6;
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-edition-bar {
+    margin-bottom: 8px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-edition-bar button {
+    width: auto;
+    justify-self: start;
+    padding-inline: 12px;
+    color: var(--rep-muted);
+    background: var(--dirijor-paper);
+    border-color: var(--rep-border);
+    font-size: .8125rem;
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-tabs {
+    margin-bottom: 8px;
+    gap: 4px;
+    padding: 4px;
+    background: var(--dirijor-soft);
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-tabs button {
+    min-width: 0;
+    padding: 4px;
+    border: 1px solid transparent;
+    box-shadow: none;
+    overflow-wrap: anywhere;
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-tabs button[aria-selected="true"] {
+    border-color: var(--rep-border);
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-panel {
+    padding: 0;
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-panel-heading {
+    margin: 0;
+    padding: 12px;
+    border-bottom: 1px solid var(--rep-border);
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-panel-heading h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] :is(#assignmentsPanel, #studentsPanel) .repertoire-panel-heading > div:first-child {
+    display: none;
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-student-tools,
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-search {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-table-wrap {
+    border: 0;
+    border-radius: 0 0 11px 11px;
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-table-wrap table {
+    display: block;
+    min-width: 0 !important;
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-table-wrap thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] tbody {
+    display: grid;
+    gap: 0;
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] tbody tr {
+    gap: 4px 8px;
+    padding: 8px 12px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--rep-border);
+    border-radius: 0;
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] #songsTableBody td:nth-child(3):has(.repertoire-score)::before,
+  body.repertoire-page[data-admin-layout="dirijor"] #songsTableBody td:nth-child(4):has(.repertoire-badge)::before {
+    content: none;
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-score,
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-action {
+    font-size: .8125rem;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.registration-dialog, .repertoire-dialog) > header,
+  body[data-course="Dirijor"] .students-dialog > header {
+    align-items: center;
+    padding: 8px 12px;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.registration-dialog, .repertoire-dialog) > header div,
+  body[data-course="Dirijor"] .students-dialog > header div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.registration-dialog h2, .repertoire-dialog h2),
+  body[data-course="Dirijor"] .students-dialog h2 {
+    font-size: 1.25rem;
+  }
+
+  body[data-admin-layout="dirijor"] :is(.registration-details, .registration-period-form, .repertoire-dialog form, .repertoire-assignment-details),
+  body[data-course="Dirijor"] :is(.students-details, .students-form) {
+    min-height: 0;
+    padding: 8px 12px 12px;
+  }
+
+  body[data-admin-layout="dirijor"] .registration-info-row dd,
+  body[data-course="Dirijor"] .student-info-row dd {
+    font-size: .875rem;
+  }
+
+  body[data-admin-layout="dirijor"] .registration-dialog-actions {
+    padding: 8px 12px;
+  }
+
+  body[data-admin-layout="dirijor"] .registration-dialog-actions > button {
+    flex: 1 1 10rem;
+  }
+
+  body.repertoire-page[data-admin-layout="dirijor"] .repertoire-dialog footer > button {
+    flex: 1 1 8rem;
+  }
+}
+
+/* Examene practice, examene de teorie și sarcini */
+body[data-admin-layout="dirijor"] .exam-mobile-disclosure,
+body.assignments-page .assignments-selection-hint {
+  display: none;
+}
+
+@media (max-width: 768px), (max-width: 960px) and (orientation: landscape) and (pointer: coarse) {
+  /* Coada de lucrări */
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-category-grid {
+    gap: 0;
+    border: 1px solid var(--oe-border);
+    border-radius: 12px;
+    background: var(--dirijor-paper);
+  }
+
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-category-card {
+    grid-template-areas: "icon title next" "icon summary next" "icon counts next";
+    grid-template-columns: 36px minmax(0, 1fr) 18px;
+    align-items: center;
+    padding: 12px;
+    gap: 4px 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-category-card + .orni-exams-category-card {
+    border-top: 1px solid var(--oe-border);
+  }
+
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-category-card:is(:hover, :focus-visible, :active) {
+    transform: none;
+    background: var(--oe-soft);
+  }
+
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-category-card:focus-visible { outline-offset: -3px; }
+
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-category-card::after {
+    content: "";
+    grid-area: next;
+    justify-self: center;
+    width: 8px;
+    height: 8px;
+    border: solid var(--oe-forest);
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+  }
+
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-category-card .orni-exams-category-stats { padding: 0; }
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-category-action,
+  body.orni-exams-page[data-admin-layout="dirijor"]:has(#examDetail:not([hidden])) .orni-exams-stat { display: none; }
+
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-panel-header h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  body.orni-exams-page[data-admin-layout="dirijor"] :is(.orni-exams-panel-header, .orni-exams-toolbar) { padding: 8px 12px; }
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-summary small { font-size: .75rem; }
+
+  body[data-admin-layout="dirijor"] .exam-mobile-disclosure {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    color: var(--dirijor-forest);
+    background: var(--dirijor-paper);
+    border: 1px solid #cbd8d3;
+    border-radius: 8px;
+    font: inherit;
+    line-height: 1.3;
+    font-size: .82rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-admin-layout="dirijor"] .exam-mobile-disclosure svg {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-search-field #examSearch,
+  body.dirijor-theory-page[data-admin-layout="dirijor"] .theory-search #theorySearch {
+    padding-inline-start: 36px !important;
+  }
+  body[data-admin-layout="dirijor"] :is(.orni-exams-search-field, .theory-search) svg { pointer-events: none; }
+
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-toolbar { gap: 8px; }
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-search { grid-row: 1; }
+  body.orni-exams-page[data-admin-layout="dirijor"] #examFiltersToggle { grid-area: 2 / 1; }
+  body.orni-exams-page[data-admin-layout="dirijor"] #examFiltersToggle[aria-expanded="true"] { background: var(--oe-soft); }
+  body.orni-exams-page[data-admin-layout="dirijor"] #examFiltersCount {
+    min-width: 20px;
+    padding: 2px 4px;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--dirijor-forest);
+    font-size: .75rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+  body.orni-exams-page[data-admin-layout="dirijor"] #exportExamsExcelBtn {
+    grid-area: 2 / 2;
+    color: var(--dirijor-forest);
+    background: var(--dirijor-paper);
+    border: 1px solid #cbd8d3;
+  }
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-toolbar:not([data-filters-open]) > :is(#primaryFilterLabel, #secondaryFilterLabel, #statusFilterLabel),
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-toolbar > #secondaryFilterLabel[hidden] { display: none !important; }
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-table-wrap tbody tr { padding: 8px 12px; }
+  body.orni-exams-page[data-admin-layout="dirijor"] .orni-exams-table-wrap tbody :is(td:nth-child(3), td:nth-child(4)) {
+    color: var(--oe-muted);
+    font-size: .78rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Gestionarea examenelor de teorie */
+  body.dirijor-theory-page[data-admin-layout="dirijor"] #theoryUploadToggle {
+    width: 100%;
+    justify-content: flex-start;
+    color: #fff;
+    background: var(--dirijor-forest);
+    border-color: var(--dirijor-forest);
+  }
+
+  body.dirijor-theory-page[data-admin-layout="dirijor"] #theoryUploadToggle[aria-expanded="true"] {
+    color: var(--dirijor-forest);
+    background: var(--ot-soft);
+    border-color: #cbd8d3;
+  }
+
+  body.dirijor-theory-page[data-admin-layout="dirijor"] #theoryUploadPanel:not([data-upload-open]) { display: none; }
+  body.dirijor-theory-page[data-admin-layout="dirijor"] #theoryUploadPanel { margin-top: 8px; }
+  body.dirijor-theory-page[data-admin-layout="dirijor"] #theoryUploadPanel .theory-card-header,
+  body.dirijor-theory-page[data-admin-layout="dirijor"] #examFileUploadForm:has(#examFileInfo:not([hidden])) #fileDropZone { display: none !important; }
+  body.dirijor-theory-page[data-admin-layout="dirijor"] #fileDropZone {
+    justify-items: start;
+    min-height: 56px;
+    text-align: start;
+  }
+  body.dirijor-theory-page[data-admin-layout="dirijor"] #fileDropZone:focus-within {
+    outline: 2px solid var(--dirijor-forest);
+    outline-offset: 2px;
+  }
+
+  body.dirijor-theory-page[data-admin-layout="dirijor"] .theory-table-wrap tbody tr { padding: 8px 12px; }
+  body.dirijor-theory-page[data-admin-layout="dirijor"] .theory-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 80px), 1fr));
+    gap: 4px;
+    margin-top: 4px;
+  }
+  body.dirijor-theory-page[data-admin-layout="dirijor"] .theory-edit { background: var(--dirijor-paper); }
+
+  /* Context, listă și acțiuni pentru sarcini */
+  body.assignments-page[data-course="Dirijor"] .assignments-selector-card p[data-assignment-copy="selectionSubtitle"],
+  body.assignments-page[data-course="Dirijor"] .assignments-shell[data-context-incomplete] .assignments-list-card { display: none; }
+
+  body.assignments-page[data-course="Dirijor"] .assignments-shell[data-context-incomplete] .assignments-selection-hint {
+    display: block;
+    margin: 0;
+    color: var(--aa-muted);
+    font-size: .8rem;
+    line-height: 1.35;
+  }
+
+  body.assignments-page[data-course="Dirijor"] .assignments-list-card > header { display: grid; grid-template-columns: minmax(0, 1fr); }
+  body.assignments-page[data-course="Dirijor"] .assignments-list-actions { justify-content: space-between; }
+  body.assignments-page[data-course="Dirijor"] .assignments-list { padding: 0; gap: 0; }
+  body.assignments-page[data-course="Dirijor"] .assignment-card { padding: 12px; border: 0; border-radius: 0; }
+  body.assignments-page[data-course="Dirijor"] .assignment-card + .assignment-card { border-top: 1px solid var(--aa-border); }
+  body.assignments-page[data-course="Dirijor"] .assignment-card-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  body.assignments-page[data-course="Dirijor"] .assignment-card-actions :is([data-expand], [data-extend]) { background: var(--dirijor-paper); }
+  body.assignments-page[data-course="Dirijor"] .assignments-state { padding: 8px 12px; min-height: 64px; }
+
+  /* Panouri de editare pentru ecrane cu atingere */
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(.orni-exams-dialog, .theory-dialog, .assignments-dialog) > header {
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  }
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(.orni-exams-dialog-body, #editTheoryForm, #assignmentForm, .assignments-extend-body) {
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  }
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(.orni-exams-dialog, .theory-dialog, .assignments-dialog) > header > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(.orni-exams-dialog, .theory-dialog, .assignments-dialog) > header h2 { order: -1; }
+  body:is([data-admin-layout="dirijor"], [data-course="Dirijor"]) :is(.orni-exams-eyebrow, .theory-eyebrow, .assignments-eyebrow) {
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  body[data-admin-layout="dirijor"] .oe-review-check { min-height: 44px; }
+  body.dirijor-theory-page[data-admin-layout="dirijor"] #editTheoryForm {
+    grid-template-columns: minmax(88px, .65fr) minmax(0, 1fr);
+  }
+  body.dirijor-theory-page[data-admin-layout="dirijor"] #editTheoryForm > :is(p, .theory-status, footer) { grid-column: 1 / -1; }
+}
+
+@media (max-width: 359px) {
+  body[data-admin-layout="dirijor"] :is(.theory-toolbar, .theory-fields),
+  body[data-course="Dirijor"] :is(.assignments-selectors, .materials-selectors) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body[data-admin-layout="dirijor"] .gallery-filters {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+}

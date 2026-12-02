@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Profesori de vocal — MHO Music Academy</title>
+    <link rel="icon" href="Logo MHO Academy.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="mobile.css?v=86d8ebced391" />
+    <link rel="stylesheet" href="admin-dashboard.css?v=20261022-phase-2" />
+    <link rel="stylesheet" href="admin-design-system.css?v=20261026-repertoire" />
+    <link rel="stylesheet" href="admin-repertoire.css?v=export-alegeri-1" />
+    <link rel="stylesheet" href="admin-dirijor-mobile.css?v=polish-1" />
+    <link rel="stylesheet" href="admin-vocal-teachers.css?v=stil-repertoriu-1" />
+    <script src="i18n.js?v=export-alegeri-1"></script>
+    <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
+  </head>
+  <body data-admin-layout="dirijor" class="admin-page repertoire-page vocal-admin-page" data-course="Dirijor">
+    <div id="adminAccessLoading">
+      <div class="repertoire-access-card" role="status">
+        <h1 data-vocal-copy="checkingAccess">Verificăm accesul</h1>
+        <p id="vocalAdminAccessMessage" data-vocal-copy="checkingDescription">Verificăm rolul tău înainte de a deschide panoul.</p>
+      </div>
+    </div>
+    <div id="adminDashboard" class="hidden">
+      <main class="repertoire-shell">
+        <nav class="repertoire-breadcrumb" aria-label="Navigare" data-vocal-aria="breadcrumb">
+          <a href="admin.html" data-vocal-copy="administration">Administrare</a><span aria-hidden="true">/</span>
+          <a href="admin-dirijor.html" data-vocal-copy="course">Dirijori de cor</a><span aria-hidden="true">/</span>
+          <span aria-current="page" data-vocal-copy="title">Profesori de vocal</span>
+        </nav>
+        <a class="repertoire-back" href="admin-dirijor.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+          <span data-vocal-copy="back">Înapoi la Dirijori de cor</span>
+        </a>
+        <header class="repertoire-header">
+          <div>
+            <h1 data-vocal-copy="title">Profesori de vocal</h1>
+            <p data-vocal-copy="description">Stabilește câte locuri oferă fiecare profesor și vezi cine l-a ales.</p>
+          </div>
+          <button id="addVocalTeacher" class="repertoire-primary" type="button" disabled>
+            <span aria-hidden="true">+</span><span data-vocal-copy="add">Adaugă profesor</span>
+          </button>
+        </header>
+
+        <p id="vocalAdminStatus" class="repertoire-notice" role="status" hidden></p>
+
+        <section class="repertoire-edition-bar vocal-admin-overview" aria-label="Locuri la profesori" data-vocal-aria="overview">
+          <dl id="vocalAdminTotals" class="vocal-admin-totals" hidden>
+            <div><dt data-vocal-copy="availableTeachers">Profesori cu locuri</dt><dd id="vocalAdminAvailableTeachersCount">0</dd></div>
+            <div><dt data-vocal-copy="reservedPlaces">Locuri ocupate</dt><dd id="vocalAdminReservedCount">0</dd></div>
+            <div><dt data-vocal-copy="freePlaces">Locuri disponibile</dt><dd id="vocalAdminFreeCount">0</dd></div>
+          </dl>
+          <button id="refreshVocalTeachers" class="repertoire-secondary" type="button" aria-controls="vocalAdminRoster" data-vocal-copy="refresh" disabled>
+            Actualizează lista
+          </button>
+        </section>
+
+        <nav class="repertoire-tabs vocal-admin-tabs" role="tablist" aria-label="Secțiuni profesori de vocal" data-vocal-aria="sections">
+          <button id="vocalAdminTeachersTab" type="button" role="tab" aria-selected="true" aria-controls="vocalAdminTeachersPanel" data-vocal-copy="teachers">Profesori</button>
+          <button id="vocalAdminAssignmentsTab" type="button" role="tab" aria-selected="false" aria-controls="vocalAdminAssignmentsPanel" tabindex="-1" data-vocal-copy="assignments">Repartizări</button>
+        </nav>
+
+        <div id="vocalAdminRoster" aria-busy="true">
+          <section id="vocalAdminTeachersPanel" class="repertoire-panel vocal-admin-panel" role="tabpanel" aria-labelledby="vocalAdminTeachersTab">
+            <div class="repertoire-panel-heading">
+              <div>
+                <h2 data-vocal-copy="teachers">Profesori</h2>
+                <p id="vocalAdminTeacherCount"></p>
+              </div>
+              <label class="repertoire-search">
+                <span data-vocal-copy="searchTeachers">Caută profesori</span>
+                <input id="vocalAdminTeacherSearch" type="search" placeholder="Numele profesorului" data-vocal-placeholder="teacherPlaceholder" autocomplete="off" />
+              </label>
+            </div>
+            <div class="repertoire-table-wrap">
+              <table role="table" aria-label="Profesori" data-vocal-aria="teachers">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th scope="col" role="columnheader" data-vocal-copy="teacher">Profesor</th>
+                    <th scope="col" role="columnheader" data-vocal-copy="total">Locuri totale</th>
+                    <th scope="col" role="columnheader" data-vocal-copy="reserved">Ocupate</th>
+                    <th scope="col" role="columnheader" data-vocal-copy="available">Disponibile</th>
+                    <th scope="col" role="columnheader" data-vocal-copy="visibility">Vizibilitate</th>
+                    <th scope="col" role="columnheader" data-vocal-copy="actions">Acțiuni</th>
+                  </tr>
+                </thead>
+                <tbody id="vocalAdminTeacherList" role="rowgroup">
+                  <tr role="row"><td class="repertoire-state" role="cell" colspan="6" data-vocal-copy="loading">Se încarcă profesorii și alegerile…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="vocalAdminAssignmentsPanel" class="repertoire-panel vocal-admin-panel" role="tabpanel" aria-labelledby="vocalAdminAssignmentsTab" hidden>
+            <div class="repertoire-panel-heading">
+              <div>
+                <h2 data-vocal-copy="assignments">Repartizări</h2>
+                <p id="vocalAdminAssignmentCount"></p>
+              </div>
+              <div class="vocal-admin-filters">
+                <label class="repertoire-search">
+                  <span data-vocal-copy="searchAssignments">Caută repartizări</span>
+                  <input id="vocalAdminAssignmentSearch" type="search" placeholder="Cursant sau profesor" data-vocal-placeholder="assignmentPlaceholder" autocomplete="off" />
+                </label>
+                <label class="repertoire-select-field">
+                  <span data-vocal-copy="teacher">Profesor</span>
+                  <select id="vocalAdminAssignmentTeacher"><option value="" data-vocal-copy="allTeachers">Toți profesorii</option></select>
+                </label>
+              </div>
+            </div>
+            <div class="repertoire-table-wrap">
+              <table role="table" aria-label="Repartizări" data-vocal-aria="assignments">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th scope="col" role="columnheader" data-vocal-copy="student">Cursant</th>
+                    <th scope="col" role="columnheader" data-vocal-copy="teacher">Profesor</th>
+                  </tr>
+                </thead>
+                <tbody id="vocalAdminAssignmentList" role="rowgroup"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <dialog id="vocalTeacherEditor" class="repertoire-dialog vocal-admin-editor" aria-labelledby="vocalEditorTitle">
+        <header>
+          <h2 id="vocalEditorTitle" data-vocal-copy="add">Adaugă profesor</h2>
+          <button id="closeVocalTeacher" class="repertoire-close" type="button" aria-label="Închide" data-vocal-aria="close">×</button>
+        </header>
+        <form id="vocalTeacherForm">
+          <fieldset id="vocalTeacherFields" class="repertoire-form-grid vocal-admin-fields">
+            <label class="is-wide">
+              <span data-vocal-copy="name">Nume și prenume</span>
+              <input id="vocalTeacherName" type="text" required maxlength="120" autocomplete="off" autofocus />
+            </label>
+            <label class="is-wide">
+              <span data-vocal-copy="capacity">Număr total de locuri</span>
+              <input id="vocalTeacherCapacity" type="number" min="0" max="1000" step="1" required inputmode="numeric" aria-describedby="vocalCapacityHint" />
+              <small id="vocalCapacityHint" data-vocal-copy="capacityHelp">Poți seta 0 locuri pentru un profesor nou.</small>
+            </label>
+            <div class="is-wide">
+              <label class="repertoire-checkbox vocal-admin-visibility">
+                <input id="vocalTeacherActive" type="checkbox" checked aria-describedby="vocalVisibilityHint" />
+                <span data-vocal-copy="studentVisibility">Afișează profesorul cursanților</span>
+              </label>
+              <small id="vocalVisibilityHint" class="vocal-admin-field-hint" data-vocal-copy="visibilityHelp">Cursanții își păstrează locurile când ascunzi profesorul.</small>
+            </div>
+          </fieldset>
+          <p id="vocalEditorStatus" class="repertoire-form-status is-error" role="alert" hidden></p>
+          <footer>
+            <button id="cancelVocalTeacher" class="repertoire-secondary" type="button" data-vocal-copy="cancel">Anulează</button>
+            <button id="saveVocalTeacher" class="repertoire-primary" type="submit" data-vocal-copy="save">Salvează profesorul</button>
+          </footer>
+        </form>
+      </dialog>
+    </div>
+    <script src="admin-gate.js"></script>
+    <script src="mobile-menu.js?v=4158e30e56a2"></script>
+    <script type="module" src="admin-vocal-teachers.js?v=stil-repertoriu-1"></script>
+  </body>
+</html>

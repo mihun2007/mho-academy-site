@@ -1,0 +1,195 @@
+/* MHO administration design system: stable primitives shared by every admin surface. */
+:root {
+  --admin-ds-canvas: #f8f7f3;
+  --admin-ds-surface: #ffffff;
+  --admin-ds-forest: #254c43;
+  --admin-ds-forest-deep: #193b32;
+  --admin-ds-text: #242b29;
+  --admin-ds-muted: #596560;
+  --admin-ds-border: #e1e5e1;
+  --admin-ds-soft: #edf3f0;
+  --admin-ds-accent: #d8b98a;
+  --admin-ds-danger: #93443e;
+  --admin-ds-space-1: .25rem;
+  --admin-ds-space-2: .5rem;
+  --admin-ds-space-3: .75rem;
+  --admin-ds-space-4: 1rem;
+  --admin-ds-space-5: 1.5rem;
+  --admin-ds-space-6: 2rem;
+  --admin-ds-space-7: 3rem;
+  --admin-ds-radius-sm: 9px;
+  --admin-ds-radius-md: 14px;
+  --admin-ds-radius-lg: 16px;
+  --admin-ds-shadow: 0 14px 36px rgba(36, 43, 41, .05);
+  --admin-ds-font-body: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --admin-ds-font-display: Georgia, "Times New Roman", serif;
+}
+
+.admin-page,
+.admin-page * { box-sizing: border-box; }
+
+body.admin-page {
+  min-width: 0;
+  margin: 0;
+  overflow-x: hidden;
+  color: var(--admin-ds-text);
+  background: var(--admin-ds-canvas) !important;
+  font-family: var(--admin-ds-font-body);
+}
+
+/* Icon safety: size only known navigation icons, never every SVG on the page. */
+.admin-page :is(
+  .registrations-back-link,
+  .students-back-link,
+  .assignments-back,
+  .materials-back,
+  .gallery-back,
+  .seminars-back,
+  .announcements-back,
+  .admin-section-back,
+  .course-admin-back
+) > svg {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px;
+  max-width: 18px;
+  flex: 0 0 18px;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: none !important;
+}
+
+.admin-page :is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid rgba(216, 185, 138, .82) !important;
+  outline-offset: 2px;
+}
+
+.admin-page :is(input, select, textarea) {
+  color: var(--admin-ds-text);
+  caret-color: var(--admin-ds-forest);
+}
+
+.admin-page :is(button, input, select, textarea):disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* Reusable primitives for new and progressively migrated administration pages. */
+.admin-page .admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--admin-ds-space-4);
+  margin-bottom: var(--admin-ds-space-5);
+}
+
+.admin-page .admin-card {
+  padding: var(--admin-ds-space-5);
+  border: 1px solid var(--admin-ds-border);
+  border-radius: var(--admin-ds-radius-lg);
+  box-shadow: var(--admin-ds-shadow);
+}
+
+.admin-page .admin-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--admin-ds-space-2);
+  padding: var(--admin-ds-space-2) var(--admin-ds-space-4);
+  border: 1px solid var(--admin-ds-forest);
+  border-radius: var(--admin-ds-radius-sm);
+  color: #fff;
+  background: var(--admin-ds-forest);
+  font: 600 .9rem/1 var(--admin-ds-font-body);
+}
+
+.admin-page .admin-button:hover { background: var(--admin-ds-forest-deep); }
+
+.admin-page .admin-field {
+  min-height: 42px;
+  padding: var(--admin-ds-space-2) var(--admin-ds-space-3);
+  border: 1px solid var(--admin-ds-border);
+  border-radius: var(--admin-ds-radius-sm);
+  background: var(--admin-ds-surface);
+}
+
+.admin-page .admin-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--admin-ds-border);
+  border-radius: var(--admin-ds-radius-md);
+}
+
+.admin-page :is(.admin-card, .registrations-panel, .students-panel, .assignments-panel,
+  .materials-selector-card, .materials-list-card, .gallery-panel, .seminars-panel,
+  .announcements-panel) {
+  background: var(--admin-ds-surface);
+  border-color: var(--admin-ds-border);
+}
+
+/* Course-section pages must never fall back to the retired blue/glass canvas. */
+body.admin-page.admin-course-section-page {
+  background: var(--admin-ds-canvas) !important;
+  background-image: none !important;
+}
+
+body.admin-page.admin-course-section-page::before,
+body.admin-page.admin-course-section-page::after,
+.admin-course-section-page .admin-course-shell::before,
+.admin-course-section-page .admin-course-shell::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Legacy utility bundles may otherwise repaint headings over a forest banner. */
+.admin-page.admin-course-section-page [class*="bg-gradient"] :is(h1, h2, h3, h4, p, span, label) {
+  color: #ffffff !important;
+  text-shadow: none !important;
+}
+
+.admin-page :is(th, .registrations-table th, .students-table th) {
+  font-size: max(.75rem, 12px);
+}
+
+/* Primary actions retain white text regardless of legacy Tailwind color utilities. */
+.admin-page #galleryUploadBtn,
+.admin-page #galleryUploadBtn *,
+.admin-page .gallery-primary,
+.admin-page .gallery-primary * {
+  color: #ffffff !important;
+}
+
+.admin-page #galleryUploadBtn,
+.admin-page .gallery-primary {
+  background: var(--admin-ds-forest) !important;
+  background-image: none !important;
+  border-color: var(--admin-ds-forest) !important;
+}
+
+.admin-page #galleryUploadBtn:hover,
+.admin-page .gallery-primary:hover { background: var(--admin-ds-forest-deep) !important; }
+
+.admin-page ::selection { color: #fff; background: var(--admin-ds-forest); }
+
+@media (max-width: 767px) {
+  .admin-page table { max-width: 100%; }
+  .admin-page :is(.overflow-x-auto, .registrations-table-wrap, .students-table-wrap,
+    .assignments-table-wrap, .materials-table-wrap) {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-page *, .admin-page *::before, .admin-page *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

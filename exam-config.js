@@ -121,24 +121,12 @@ window.MHO_EXAM_CATALOG = [
     "icon": "♪",
     "items": [
       {
-        "slug": "dirijor-soprane",
-        "instrument": "Soprane",
-        "href": "exam/dirijor-soprane.html"
+        "slug": "dirijor-solfegiu",
+        "instrument": "Solfegiu"
       },
       {
-        "slug": "dirijor-alt",
-        "instrument": "Alt",
-        "href": "exam/dirijor-alt.html"
-      },
-      {
-        "slug": "dirijor-tenor",
-        "instrument": "Tenor",
-        "href": "exam/dirijor-tenor.html"
-      },
-      {
-        "slug": "dirijor-bas",
-        "instrument": "Bas",
-        "href": "exam/dirijor-bas.html"
+        "slug": "dirijor-chp",
+        "instrument": "CHP"
       }
     ]
   }
@@ -280,30 +268,16 @@ window.MHO_EXAM_INSTRUMENTS = [
   {
     "course": "Dirijor",
     "courseLabel": "Dirijor de cor",
-    "slug": "dirijor-soprane",
-    "instrument": "Soprane",
-    "pageTitle": "Examen Dirijor de cor - Soprane"
+    "slug": "dirijor-solfegiu",
+    "instrument": "Solfegiu",
+    "pageTitle": "Examen Dirijor de cor - Solfegiu"
   },
   {
     "course": "Dirijor",
     "courseLabel": "Dirijor de cor",
-    "slug": "dirijor-alt",
-    "instrument": "Alt",
-    "pageTitle": "Examen Dirijor de cor - Alt"
-  },
-  {
-    "course": "Dirijor",
-    "courseLabel": "Dirijor de cor",
-    "slug": "dirijor-tenor",
-    "instrument": "Tenor",
-    "pageTitle": "Examen Dirijor de cor - Tenor"
-  },
-  {
-    "course": "Dirijor",
-    "courseLabel": "Dirijor de cor",
-    "slug": "dirijor-bas",
-    "instrument": "Bas",
-    "pageTitle": "Examen Dirijor de cor - Bas"
+    "slug": "dirijor-chp",
+    "instrument": "CHP",
+    "pageTitle": "Examen Dirijor de cor - CHP"
   }
 ];
 window.MHO_EXAM_FIREBASE_CONFIG = {

@@ -6,6 +6,15 @@
   const getT = () => (window.i18n ? window.i18n.t : (key) => key);
   const lang = () => (window.i18n?.getLanguage?.() === 'ru' ? 'ru' : 'ro');
   const rootPrefix = window.location.pathname.includes('/exam/') ? '../' : '';
+  const mobileOnly = window.MHONavigationMobileOnly === true;
+  if (mobileOnly) document.body.classList.add('mho-shared-mobile-only');
+  if (!document.querySelector('link[data-mho-mobile-navigation]')) {
+    const navigationStyles = document.createElement('link');
+    navigationStyles.rel = 'stylesheet';
+    navigationStyles.href = `${rootPrefix}mobile-navigation.css?v=d79703dd3732`;
+    navigationStyles.dataset.mhoMobileNavigation = 'true';
+    document.head.appendChild(navigationStyles);
+  }
   const pageName = window.location.pathname.split('/').pop() || 'index.html';
   const currentSection = (() => {
     if (pageName.startsWith('admin')) return 'admin.html';
@@ -23,7 +32,7 @@
 
   const getLinks = () => [
     { href: 'dashboard.html', label: label('nav-dashboard', 'Dashboard', 'Панель'), mark: 'D', authOnly: true },
-    { href: 'index.html', label: label('nav-home', 'Acasa', 'Главная'), mark: 'A', guestOnly: true },
+    { href: 'index.html', label: label('nav-home', 'Acasă', 'Главная'), mark: 'A', guestOnly: true },
     { href: 'noutati.html', label: label('nav-news', 'Noutati', 'Новости'), mark: 'N' },
     { href: 'register.html', label: label('nav-register', 'Inregistrare', 'Регистрация'), mark: 'I' },
     { href: 'materiale.html', label: label('nav-materials', 'Materiale', 'Материалы'), mark: 'M' },
@@ -33,6 +42,7 @@
   ];
 
   function isActive(link) {
+    if (navigationUser && currentSection === 'index.html' && link.href === 'dashboard.html') return true;
     return currentSection === link.href;
   }
 
@@ -44,22 +54,6 @@
   function shortUserName(user) {
     if (!user) return label('nav-login', 'Autentificare', 'Войти');
     return user.displayName || user.email?.split('@')[0] || 'Profil';
-  }
-
-  function isPublicHomePage() {
-    const normalizedPath = window.location.pathname.replace(/\/+$/, '');
-    return normalizedPath === '' ||
-      normalizedPath.endsWith('/index.html') ||
-      normalizedPath === rootPrefix.replace(/\/+$/, '');
-  }
-
-  function redirectHomeForLoggedUser(user) {
-    if (!user || !isPublicHomePage()) return false;
-    const target = withRoot('dashboard.html');
-    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    if (current.includes('dashboard.html')) return false;
-    window.location.replace(target);
-    return true;
   }
 
   const style = document.createElement('style');
@@ -286,7 +280,7 @@
     }
   `;
   document.head.appendChild(style);
-  document.body.classList.add('mho-sidebar-enabled');
+  if (!mobileOnly) document.body.classList.add('mho-sidebar-enabled');
 
   const sidebar = document.createElement('nav');
   sidebar.className = 'mho-sidebar';
@@ -318,7 +312,7 @@
       </div>
     </div>
   `;
-  document.body.prepend(sidebar);
+  if (!mobileOnly) document.body.prepend(sidebar);
 
   const sidebarLinks = sidebar.querySelector('#mhoSidebarLinks');
   const sidebarBrand = sidebar.querySelector('.mho-sidebar-brand');
@@ -360,44 +354,74 @@
 
   // Compact drawer for small screens.
   const toggle = document.createElement('button');
-  toggle.className = 'global-menu-toggle';
+  toggle.className = 'global-menu-toggle mho-mobile-toggle';
+  toggle.type = 'button';
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', 'mhoMobileDrawer');
   toggle.setAttribute('aria-label', label('menu-toggle-label', 'Deschide meniul', 'Открыть меню'));
   toggle.innerHTML = '<span class="line"></span><span class="line"></span><span class="line"></span>';
 
   const drawer = document.createElement('nav');
-  drawer.className = 'global-menu-drawer';
+  drawer.id = 'mhoMobileDrawer';
+  drawer.className = 'global-menu-drawer mho-mobile-drawer mho-mobile-nav';
   drawer.setAttribute('aria-label', label('menu-drawer-label', 'Meniu', 'Меню'));
   drawer.innerHTML = `
-    <div class="drawer-header">
-      <div class="drawer-logo"><span>MHO</span> Academy</div>
-      <div class="flex mt-4 gap-2 justify-center lang-switcher-mobile">
+    <div class="drawer-header mho-mobile-header">
+      <a class="drawer-logo mho-mobile-brand" href="${withRoot('index.html')}">
+        <img src="${withRoot('Logo MHO Academy.png')}" alt="">
+        <span>MHO <em>Academy</em></span>
+      </a>
+      <button class="mho-mobile-close" type="button" aria-label="${label('menu-close-label', 'Închide meniul', 'Закрыть меню')}"></button>
+    </div>
+    <div class="lang-switcher-mobile mho-mobile-language" aria-label="${label('language-label', 'Limbă', 'Язык')}">
         <button class="px-3 py-1 rounded text-sm font-bold bg-white/20 text-white" data-set-lang="ro">RO</button>
         <button class="px-3 py-1 rounded text-sm font-bold bg-white/20 text-white" data-set-lang="ru">RU</button>
-      </div>
     </div>
-    <div class="drawer-links" id="mhoDrawerLinks"></div>
+    <div class="drawer-links mho-mobile-links" id="mhoDrawerLinks"></div>
   `;
   const drawerLinks = drawer.querySelector('#mhoDrawerLinks');
+  const drawerClose = drawer.querySelector('.mho-mobile-close');
 
   function renderDrawerLinks() {
     toggle.setAttribute('aria-label', label('menu-toggle-label', 'Deschide meniul', 'Открыть меню'));
     drawer.setAttribute('aria-label', label('menu-drawer-label', 'Meniu', 'Меню'));
+    drawerClose.setAttribute('aria-label', label('menu-close-label', 'Închide meniul', 'Закрыть меню'));
     drawerLinks.innerHTML = '';
     getLinks().forEach((link) => {
       if (link.authOnly && !navigationUser) return;
       if (link.guestOnly && navigationUser) return;
       const a = document.createElement('a');
       a.href = withRoot(link.href);
-      a.className = `global-menu-link${isActive(link) ? ' active' : ''}${link.admin ? ' hidden' : ''}`;
+      a.className = `global-menu-link mho-mobile-link${isActive(link) ? ' active' : ''}${link.admin ? ' hidden' : ''}`;
+      if (isActive(link)) a.setAttribute('aria-current', 'page');
       if (link.admin) a.dataset.adminLink = 'true';
-      a.innerHTML = `<span style="margin-right: 12px; font-size: 1rem; font-weight: 900;">${link.mark}</span> ${link.label}`;
+      a.innerHTML = `<span class="mho-mobile-mark" aria-hidden="true">${link.mark}</span><span>${link.label}</span>`;
       drawerLinks.appendChild(a);
     });
     const profile = document.createElement('a');
-    profile.href = withRoot('profile.html');
-    profile.className = `global-menu-link${currentSection === 'profile.html' ? ' active' : ''}`;
-    profile.innerHTML = `<span style="margin-right: 12px; font-size: 1rem; font-weight: 900;">P</span> ${label('nav-profile', 'Profil', 'Профиль')}`;
+    profile.href = withRoot(navigationUser ? 'profile.html' : 'login.html?redirect=profile.html');
+    profile.className = `global-menu-link mho-mobile-link${currentSection === 'profile.html' ? ' active' : ''}`;
+    if (currentSection === 'profile.html') profile.setAttribute('aria-current', 'page');
+    profile.innerHTML = `<span class="mho-mobile-mark" aria-hidden="true">${navigationUser ? 'P' : 'C'}</span><span>${navigationUser ? label('nav-profile', 'Profil', 'Профиль') : label('nav-login', 'Autentificare', 'Войти')}</span>`;
     drawerLinks.appendChild(profile);
+    if (!navigationUser) {
+      const signup = document.createElement('a');
+      signup.href = withRoot('signup.html');
+      signup.className = 'global-menu-link mho-mobile-link';
+      signup.innerHTML = `<span class="mho-mobile-mark" aria-hidden="true">C</span><span>${lang() === 'ru' ? 'Создать аккаунт' : 'Creează cont'}</span>`;
+      drawerLinks.appendChild(signup);
+    } else {
+      const logout = document.createElement('button');
+      logout.type = 'button';
+      logout.className = 'global-menu-link mho-mobile-link';
+      logout.dataset.mobileLogout = 'true';
+      logout.innerHTML = `<span class="mho-mobile-mark" aria-hidden="true">↪</span><span>${label('nav-logout', 'Deconectare', 'Выйти')}</span>`;
+      drawerLinks.appendChild(logout);
+    }
+    drawer.querySelectorAll('[data-set-lang]').forEach((button) => {
+      button.classList.toggle('active', button.dataset.setLang === lang());
+      button.setAttribute('aria-pressed', String(button.dataset.setLang === lang()));
+    });
   }
 
   window.__updateMobileMenuLabels = () => {
@@ -407,20 +431,28 @@
   renderDrawerLinks();
 
   const overlay = document.createElement('div');
-  overlay.className = 'global-menu-overlay';
+  overlay.className = 'global-menu-overlay mho-mobile-overlay';
+  let returnFocus = null;
   const open = () => {
+    returnFocus = document.activeElement;
     toggle.classList.add('active');
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-label', label('menu-close-label', 'Închide meniul', 'Закрыть меню'));
+    toggle.style.setProperty('display', 'none', 'important');
     drawer.classList.add('open');
     overlay.classList.add('visible');
-    document.body.style.overflow = 'hidden';
-    document.body.style.touchAction = 'none';
+    document.body.classList.add('mho-mobile-nav-open');
+    requestAnimationFrame(() => drawer.querySelector('.mho-mobile-link:not(.hidden)')?.focus({ preventScroll: true }));
   };
   const close = () => {
     toggle.classList.remove('active');
+    toggle.style.removeProperty('display');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', label('menu-toggle-label', 'Deschide meniul', 'Открыть меню'));
     drawer.classList.remove('open');
     overlay.classList.remove('visible');
-    document.body.style.overflow = '';
-    document.body.style.touchAction = '';
+    document.body.classList.remove('mho-mobile-nav-open');
+    returnFocus?.focus?.({ preventScroll: true });
   };
 
   toggle.addEventListener('click', (event) => {
@@ -437,10 +469,23 @@
     if (event.target.closest('a')) close();
   });
   overlay.addEventListener('click', close);
+  drawerClose.addEventListener('click', close);
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') close();
+    if (event.key === 'Escape' && drawer.classList.contains('open')) close();
+    if (event.key !== 'Tab' || !drawer.classList.contains('open')) return;
+    const focusable = Array.from(drawer.querySelectorAll('a:not(.hidden), button:not([disabled])'));
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
   });
-  document.body.appendChild(toggle);
+  const toggleHost = document.querySelector('[data-mho-mobile-toggle-host]') || document.body;
+  toggleHost.appendChild(toggle);
   document.body.appendChild(drawer);
   document.body.appendChild(overlay);
 
@@ -577,7 +622,6 @@
     sharedReady
       .then((shared) => {
         shared.onAuthStateChanged(shared.auth, async (user) => {
-          if (redirectHomeForLoggedUser(user)) return;
           updateAuthUI(user);
           if (!user) {
             refreshAdminLinks(user, shared);
@@ -604,6 +648,14 @@
           }
         });
         sidebarLogout.addEventListener('click', async () => {
+          const user = shared.auth.currentUser;
+          if (user && shared.updatePresence) await shared.updatePresence(false, user).catch(() => {});
+          window.MHOAnalytics?.reset?.();
+          await shared.signOut(shared.auth);
+          window.location.href = withRoot('index.html');
+        });
+        drawer.addEventListener('click', async (event) => {
+          if (!event.target.closest('[data-mobile-logout]')) return;
           const user = shared.auth.currentUser;
           if (user && shared.updatePresence) await shared.updatePresence(false, user).catch(() => {});
           window.MHOAnalytics?.reset?.();

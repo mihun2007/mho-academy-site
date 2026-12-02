@@ -60,8 +60,17 @@
           console.warn('Could not refresh auth token before admin check:', error);
         }
 
-        const { allowed } = await requireAdminAccess();
+        const { allowed, profile } = await requireAdminAccess();
         if (allowed) {
+          try {
+            const scope = await import('./teacher-scope.js?v=profesori-vocal-1');
+            const result = await scope.applyTeacherScope(window.FirebaseShared, user, profile);
+            if (result?.redirected) return;
+          } catch (scopeError) {
+            console.error('Teacher scope could not be verified:', scopeError);
+            window.location.replace('index.html');
+            return;
+          }
           showAuthorizedState();
           resolveAccessReady?.(true);
         }
@@ -71,4 +80,17 @@
       console.error('Failed to initialize admin gate:', error);
       rejectAccessReady?.(error);
     });
+})();
+
+// Course subpages share their visual header and course-aware navigation.
+// Load it centrally so legacy pages do not need duplicated markup or handlers.
+(() => {
+  if (!/admin-(aerofone|coarde|dirijor)-(inscrieri|examene-teorie|examene|galerie|seminare|anunturi)\.html$/i.test(location.pathname)) return;
+  const load = () => {
+    const script = document.createElement('script');
+    script.src = 'admin-course-context.js?v=20261109-exam-hub';
+    document.head.append(script);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load, { once: true });
+  else load();
 })();
