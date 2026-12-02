@@ -314,116 +314,90 @@ body.scm-course-hub :is(.course-hub-card, .course-hub-breadcrumb a):focus-visibl
 }
 
 .course-hub-card-icon {
+  --icon-size: 37px;
   position: relative;
   display: grid;
-  width: 37px;
-  height: 37px;
+  width: var(--icon-size);
+  height: var(--icon-size);
   flex-shrink: 0;
   place-items: center;
+}
+
+.course-hub-section--highlights .course-hub-card-icon {
+  --icon-size: 44px;
+}
+
+.course-hub-card-icon:is([data-icon="orni"], [data-icon="dirijor"], [data-icon="aerofone"], [data-icon="coarde"]) {
   border-radius: 9px;
   color: #285447;
   background: #e7efe8;
 }
 
-.course-hub-section--highlights .course-hub-card-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 11px;
-  color: #f5e9d7;
-  background: #244f42;
+.course-hub-card-icon:is([data-icon="orni"], [data-icon="aerofone"], [data-icon="coarde"])::before {
+  font: 24px/1 Georgia, serif;
+  content: "♫";
 }
 
-.course-hub-section--highlights li:nth-child(2) .course-hub-card-icon {
-  color: #6d461f;
-  background: #e8d7b8;
+/* The six card icons use bounds measured in the supplied 2172 × 724 sprite. */
+.course-hub-card-icon[data-icon="repertoire"] {
+  --tile-x: 349;
+  --tile-y: 55;
+  --tile-width: 278;
+  --tile-height: 259;
 }
 
-.course-hub-card-icon::before,
-.course-hub-card-icon::after {
-  position: absolute;
-  box-sizing: border-box;
+.course-hub-card-icon[data-icon="vocal"] {
+  --tile-x: 1132;
+  --tile-y: 56;
+  --tile-width: 279;
+  --tile-height: 260;
+}
+
+.course-hub-card-icon[data-icon="registration"] {
+  --tile-x: 310;
+  --tile-y: 371;
+  --tile-width: 329;
+  --tile-height: 277;
+}
+
+.course-hub-card-icon[data-icon="materials"] {
+  --tile-x: 718;
+  --tile-y: 371;
+  --tile-width: 328;
+  --tile-height: 277;
+}
+
+.course-hub-card-icon[data-icon="exams"] {
+  --tile-x: 1126;
+  --tile-y: 371;
+  --tile-width: 328;
+  --tile-height: 277;
+}
+
+.course-hub-card-icon[data-icon="gallery"] {
+  --tile-x: 1533;
+  --tile-y: 371;
+  --tile-width: 329;
+  --tile-height: 277;
+}
+
+.course-hub-card-icon:is([data-icon="repertoire"], [data-icon="vocal"], [data-icon="registration"], [data-icon="materials"], [data-icon="exams"], [data-icon="gallery"])::before {
+  width: 100%;
+  aspect-ratio: var(--tile-width) / var(--tile-height);
+  border-radius: 23% / 25%;
+  background-image: url("assets/course-card-icons.webp");
+  background-repeat: no-repeat;
+  background-size: calc(100% * 2172 / var(--tile-width)) auto;
+  background-position:
+    calc(-1 * var(--icon-size) * var(--tile-x) / var(--tile-width))
+    calc(-1 * var(--icon-size) * var(--tile-y) / var(--tile-width));
   content: "";
 }
 
-.course-hub-card-icon[data-icon="registration"]::before,
-.course-hub-card-icon[data-icon="exams"]::before {
-  top: 9px;
-  left: 12px;
-  width: 14px;
-  height: 18px;
-  border: 1.5px solid;
-  border-radius: 2px;
-}
-
-.course-hub-card-icon[data-icon="registration"]::after {
-  top: 14px;
-  left: 16px;
-  width: 6px;
-  height: 1.5px;
-  background: currentColor;
-  box-shadow: 0 4px currentColor, 0 8px currentColor;
-}
-
-.course-hub-card-icon[data-icon="exams"]::after {
-  top: 15px;
-  left: 16px;
-  width: 7px;
-  height: 5px;
-  border: solid currentColor;
-  border-width: 0 0 1.5px 1.5px;
-  transform: rotate(-42deg);
-}
-
-.course-hub-card-icon[data-icon="materials"]::before {
-  width: 20px;
-  height: 15px;
-  border: 1.5px solid;
-  border-radius: 2px 2px 3px 3px;
-}
-
-.course-hub-card-icon[data-icon="materials"]::after {
-  width: 1.5px;
-  height: 14px;
-  background: currentColor;
-}
-
-.course-hub-card-icon[data-icon="gallery"]::before {
-  width: 20px;
-  height: 15px;
-  border: 1.5px solid;
-  border-radius: 3px;
-}
-
-.course-hub-card-icon[data-icon="gallery"]::after {
-  top: 19px;
-  width: 8px;
-  height: 6px;
-  border: solid currentColor;
-  border-width: 1.5px 1.5px 0 0;
-  transform: rotate(-45deg);
-}
-
-.course-hub-card-icon[data-icon="vocal"]::before {
-  top: 9px;
-  width: 8px;
-  height: 14px;
-  border: 1.5px solid;
-  border-radius: 6px;
-}
-
-.course-hub-card-icon[data-icon="vocal"]::after {
-  top: 17px;
-  width: 14px;
-  height: 12px;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px;
-  border-radius: 0 0 8px 8px;
-  background: linear-gradient(currentColor, currentColor) center bottom / 1.5px 3px no-repeat;
-}
-
-.course-hub-card-icon:is([data-icon="repertoire"], [data-icon="orni"], [data-icon="aerofone"], [data-icon="coarde"])::before {
-  font: 24px/1 Georgia, serif;
-  content: "♫";
+.course-hub-card-icon[data-icon="dirijor"]::before,
+.course-hub-card-icon[data-icon="dirijor"]::after {
+  position: absolute;
+  content: "";
 }
 
 .course-hub-card-icon[data-icon="dirijor"]::before {
