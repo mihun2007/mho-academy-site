@@ -167,10 +167,17 @@ function render() {
 document.body.prepend(document.querySelector('.course-hub-skip'));
 const hero = document.getElementById('courseHubHero');
 hero.dataset.course = courseKey;
-if (courseKey === 'coarde' || courseKey === 'orni') {
+const coverSizes = {
+  aerofone: [2172, 724],
+  coarde: [1916, 821],
+  orni: [1916, 821],
+};
+const coverSize = coverSizes[courseKey];
+if (coverSize) {
   const cover = hero.querySelector('.course-hub-hero-image');
-  cover.width = 1916;
-  cover.height = 821;
+  const [width, height] = coverSize;
+  cover.width = width;
+  cover.height = height;
   cover.src = `assets/course-${courseKey}-cover.webp`;
 }
 

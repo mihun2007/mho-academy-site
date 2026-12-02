@@ -137,7 +137,7 @@ body.scm-course-hub .mho-sidebar {
   object-position: 65% 54%;
 }
 
-.course-hub-hero:is([data-course="coarde"], [data-course="orni"]) .course-hub-hero-image {
+.course-hub-hero:is([data-course="aerofone"], [data-course="coarde"], [data-course="orni"]) .course-hub-hero-image {
   width: 100%;
   object-position: right 64%;
 }
