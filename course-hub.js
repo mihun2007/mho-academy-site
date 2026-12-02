@@ -167,11 +167,11 @@ function render() {
 document.body.prepend(document.querySelector('.course-hub-skip'));
 const hero = document.getElementById('courseHubHero');
 hero.dataset.course = courseKey;
-if (courseKey === 'coarde') {
+if (courseKey === 'coarde' || courseKey === 'orni') {
   const cover = hero.querySelector('.course-hub-hero-image');
   cover.width = 1916;
   cover.height = 821;
-  cover.src = 'assets/course-coarde-cover.webp';
+  cover.src = `assets/course-${courseKey}-cover.webp`;
 }
 
 window.addEventListener('mho:language-change', render);
