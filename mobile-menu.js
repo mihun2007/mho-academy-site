@@ -11,7 +11,7 @@
   if (!document.querySelector('link[data-mho-mobile-navigation]')) {
     const navigationStyles = document.createElement('link');
     navigationStyles.rel = 'stylesheet';
-    navigationStyles.href = `${rootPrefix}mobile-navigation.css?v=cursuri-2`;
+    navigationStyles.href = `${rootPrefix}mobile-navigation.css?v=cursuri-3`;
     navigationStyles.dataset.mhoMobileNavigation = 'true';
     document.head.appendChild(navigationStyles);
   }
@@ -424,13 +424,17 @@
       </a>
       <button class="mho-mobile-close" type="button" aria-label="${label('menu-close-label', 'Închide meniul', 'Закрыть меню')}"></button>
     </div>
-    <div class="lang-switcher-mobile mho-mobile-language" aria-label="${label('language-label', 'Limbă', 'Язык')}">
-        <button class="px-3 py-1 rounded text-sm font-bold bg-white/20 text-white" data-set-lang="ro">RO</button>
-        <button class="px-3 py-1 rounded text-sm font-bold bg-white/20 text-white" data-set-lang="ru">RU</button>
-    </div>
     <div class="drawer-links mho-mobile-links" id="mhoDrawerLinks"></div>
+    <div class="mho-mobile-footer">
+      <div class="mho-mobile-account" role="group"></div>
+      <div class="lang-switcher-mobile mho-mobile-language" aria-label="${label('language-label', 'Limbă', 'Язык')}">
+        <button type="button" data-set-lang="ro">RO</button>
+        <button type="button" data-set-lang="ru">RU</button>
+      </div>
+    </div>
   `;
   const drawerLinks = drawer.querySelector('#mhoDrawerLinks');
+  const drawerAccount = drawer.querySelector('.mho-mobile-account');
   const drawerClose = drawer.querySelector('.mho-mobile-close');
   const drawerBrand = drawer.querySelector('.mho-mobile-brand');
 
@@ -439,32 +443,38 @@
     drawer.setAttribute('aria-label', label('menu-drawer-label', 'Meniu', 'Меню'));
     drawerClose.setAttribute('aria-label', label('menu-close-label', 'Închide meniul', 'Закрыть меню'));
     const focusedLink = document.activeElement?.closest('.mho-mobile-link');
-    const restoreFocus = drawer.classList.contains('open') && drawerLinks.contains(focusedLink);
+    const restoreFocus = drawer.classList.contains('open')
+      && (drawerLinks.contains(focusedLink) || drawerAccount.contains(focusedLink));
     const focusedHref = focusedLink?.getAttribute('href');
     const activeCourse = currentCourse();
-    drawerLinks.replaceChildren(...getLinks().map((link) => createNavLink(link, 'drawer', activeCourse)));
+    const links = getLinks();
+    drawerLinks.replaceChildren(...links.filter(link => !link.admin).map(link => createNavLink(link, 'drawer', activeCourse)));
+    drawerAccount.setAttribute('aria-label', label('menu-account-label', 'Cont', 'Аккаунт'));
+    drawerAccount.replaceChildren();
     const profile = document.createElement('a');
     profile.href = withRoot(navigationUser ? 'profile.html' : 'login.html?redirect=profile.html');
     profile.className = `global-menu-link mho-mobile-link${currentSection === 'profile.html' ? ' active' : ''}`;
     if (currentSection === 'profile.html') profile.setAttribute('aria-current', 'page');
     profile.innerHTML = `<span class="mho-mobile-mark" aria-hidden="true">${navigationUser ? 'P' : 'C'}</span><span>${navigationUser ? label('nav-profile', 'Profil', 'Профиль') : label('nav-login', 'Autentificare', 'Войти')}</span>`;
-    drawerLinks.appendChild(profile);
+    drawerAccount.appendChild(profile);
     if (!navigationUser) {
       const signup = document.createElement('a');
       signup.href = withRoot('signup.html');
       signup.className = 'global-menu-link mho-mobile-link';
       signup.innerHTML = `<span class="mho-mobile-mark" aria-hidden="true">C</span><span>${lang() === 'ru' ? 'Создать аккаунт' : 'Creează cont'}</span>`;
-      drawerLinks.appendChild(signup);
+      drawerAccount.appendChild(signup);
     } else {
+      const adminLink = links.find(link => link.admin);
+      if (adminLink) drawerAccount.appendChild(createNavLink(adminLink, 'drawer', activeCourse));
       const logout = document.createElement('button');
       logout.type = 'button';
       logout.className = 'global-menu-link mho-mobile-link';
       logout.dataset.mobileLogout = 'true';
       logout.innerHTML = `<span class="mho-mobile-mark" aria-hidden="true">↪</span><span>${label('nav-logout', 'Deconectare', 'Выйти')}</span>`;
-      drawerLinks.appendChild(logout);
+      drawerAccount.appendChild(logout);
     }
     if (restoreFocus) {
-      const visibleLinks = [...drawerLinks.querySelectorAll('.mho-mobile-link:not(.hidden)')];
+      const visibleLinks = [...drawer.querySelectorAll('.mho-mobile-link:not(.hidden)')];
       const matchingLink = visibleLinks.find(link => focusedHref
         ? link.getAttribute('href') === focusedHref
         : link.hasAttribute('data-mobile-logout'));

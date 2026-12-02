@@ -299,6 +299,37 @@ body.landing-menu-open .mho-mobile-drawer:not([hidden]) {
   align-items: stretch;
 }
 
+.mho-mobile-footer {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding-block-start: 12px;
+  border-top: 1px solid var(--mho-nav-border);
+}
+
+.mho-mobile-account {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mho-mobile-account .mho-mobile-link {
+  width: auto !important;
+  min-height: 44px !important;
+  padding: 6px 9px !important;
+  border-color: var(--mho-nav-border) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  font-size: 0.8rem !important;
+}
+
+.mho-mobile-account .mho-mobile-mark {
+  display: none !important;
+}
+
+.mho-mobile-footer .mho-mobile-language {
+  margin: 0 !important;
+}
+
 .mho-mobile-link {
   width: 100% !important;
   min-height: 51px !important;
