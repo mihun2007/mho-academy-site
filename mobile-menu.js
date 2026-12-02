@@ -11,7 +11,7 @@
   if (!document.querySelector('link[data-mho-mobile-navigation]')) {
     const navigationStyles = document.createElement('link');
     navigationStyles.rel = 'stylesheet';
-    navigationStyles.href = `${rootPrefix}mobile-navigation.css?v=cursuri-1`;
+    navigationStyles.href = `${rootPrefix}mobile-navigation.css?v=cursuri-2`;
     navigationStyles.dataset.mhoMobileNavigation = 'true';
     document.head.appendChild(navigationStyles);
   }
@@ -61,12 +61,13 @@
   }
 
   function getLinks() {
-    const home = navigationUser
+    const isAccountPage = pageName === 'dashboard.html' || pageName === 'profile.html';
+    const home = (navigationUser || isAccountPage)
       ? { href: 'dashboard.html', label: label('nav-dashboard', 'Dashboard', 'Панель'), mark: 'D' }
       : { href: 'index.html', label: label('nav-home', 'Acasă', 'Главная'), mark: 'A' };
     const news = { href: 'noutati.html', label: label('nav-news', 'Noutăți', 'Новости'), mark: 'N' };
     const admin = { href: 'admin.html', label: label('nav-admin', 'Admin', 'Админ'), mark: 'Ad', admin: true };
-    const inCoursePortal = pageName === 'curs.html' || pageName === 'noutati.html' || Boolean(currentCourse());
+    const inCoursePortal = isAccountPage || pageName === 'curs.html' || pageName === 'noutati.html' || Boolean(currentCourse());
     if ((navigationUser || inCoursePortal) && currentSection !== 'admin.html') {
       return [home, ...courseLinks(), news, admin];
     }
@@ -418,8 +419,8 @@
   drawer.innerHTML = `
     <div class="drawer-header mho-mobile-header">
       <a class="drawer-logo mho-mobile-brand" href="${withRoot('index.html')}">
-        <img src="${withRoot('Logo MHO Academy.png')}" alt="">
-        <span>MHO <em>Academy</em></span>
+        <span class="mho-mobile-logo" aria-hidden="true">MHO</span>
+        <span class="mho-mobile-brand-name">MHO Music Academy</span>
       </a>
       <button class="mho-mobile-close" type="button" aria-label="${label('menu-close-label', 'Închide meniul', 'Закрыть меню')}"></button>
     </div>
@@ -431,11 +432,15 @@
   `;
   const drawerLinks = drawer.querySelector('#mhoDrawerLinks');
   const drawerClose = drawer.querySelector('.mho-mobile-close');
+  const drawerBrand = drawer.querySelector('.mho-mobile-brand');
 
   function renderDrawerLinks() {
     toggle.setAttribute('aria-label', label('menu-toggle-label', 'Deschide meniul', 'Открыть меню'));
     drawer.setAttribute('aria-label', label('menu-drawer-label', 'Meniu', 'Меню'));
     drawerClose.setAttribute('aria-label', label('menu-close-label', 'Închide meniul', 'Закрыть меню'));
+    const focusedLink = document.activeElement?.closest('.mho-mobile-link');
+    const restoreFocus = drawer.classList.contains('open') && drawerLinks.contains(focusedLink);
+    const focusedHref = focusedLink?.getAttribute('href');
     const activeCourse = currentCourse();
     drawerLinks.replaceChildren(...getLinks().map((link) => createNavLink(link, 'drawer', activeCourse)));
     const profile = document.createElement('a');
@@ -457,6 +462,13 @@
       logout.dataset.mobileLogout = 'true';
       logout.innerHTML = `<span class="mho-mobile-mark" aria-hidden="true">↪</span><span>${label('nav-logout', 'Deconectare', 'Выйти')}</span>`;
       drawerLinks.appendChild(logout);
+    }
+    if (restoreFocus) {
+      const visibleLinks = [...drawerLinks.querySelectorAll('.mho-mobile-link:not(.hidden)')];
+      const matchingLink = visibleLinks.find(link => focusedHref
+        ? link.getAttribute('href') === focusedHref
+        : link.hasAttribute('data-mobile-logout'));
+      (matchingLink || visibleLinks[0])?.focus({ preventScroll: true });
     }
     drawer.querySelectorAll('[data-set-lang]').forEach((button) => {
       button.classList.toggle('active', button.dataset.setLang === lang());
@@ -570,7 +582,9 @@
   function updateAuthUI(user) {
     navigationUser = user || null;
     setAdminLinkAccess(false);
-    if (sidebarBrand) sidebarBrand.href = withRoot(user ? 'dashboard.html' : 'index.html');
+    const home = withRoot(user ? 'dashboard.html' : 'index.html');
+    sidebarBrand.href = home;
+    drawerBrand.href = home;
     updateSidebarProfile(user, null);
     renderSidebarLinks();
     renderDrawerLinks();

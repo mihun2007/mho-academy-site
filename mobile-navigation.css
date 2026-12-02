@@ -118,6 +118,7 @@ body.landing-menu-open .mho-mobile-overlay {
 }
 
 .mho-mobile-drawer.global-menu-drawer {
+  --mho-nav-forest: var(--hub-pine, #254c43);
   padding: 0 18px max(20px, env(safe-area-inset-bottom)) !important;
 }
 
@@ -193,6 +194,24 @@ body.landing-menu-open .mho-mobile-drawer:not([hidden]) {
 .mho-mobile-brand em {
   color: var(--mho-nav-gold);
   font-style: normal;
+}
+
+.mho-mobile-logo {
+  display: inline-grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.13);
+  color: var(--mho-nav-text);
+  font-size: 0.87rem;
+}
+
+.mho-mobile-brand-name {
+  min-width: 0;
+  white-space: normal;
 }
 
 .mho-mobile-close {
@@ -286,8 +305,8 @@ body.landing-menu-open .mho-mobile-drawer:not([hidden]) {
   display: flex !important;
   align-items: center;
   justify-content: flex-start !important;
-  gap: 0 !important;
-  padding: 10px 15px !important;
+  gap: 0.7rem !important;
+  padding: 8px 10px !important;
   margin: 0 !important;
   border: 1px solid transparent !important;
   border-radius: 11px !important;
@@ -320,8 +339,8 @@ body.landing-menu-open .mho-mobile-drawer:not([hidden]) {
 .mho-mobile-link[aria-current="location"],
 .mho-mobile-link[aria-current="page"] {
   border-color: rgba(216,186,138,.45) !important;
-  background: var(--mho-nav-gold) !important;
-  color: var(--mho-nav-forest) !important;
+  background: rgba(216, 186, 138, 0.16) !important;
+  color: var(--mho-nav-text) !important;
   font-weight: 750 !important;
 }
 
@@ -334,7 +353,23 @@ body.landing-menu-open .mho-mobile-drawer:not([hidden]) {
 }
 
 .mho-mobile-mark {
-  display: none !important;
+  display: inline-grid !important;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid var(--mho-nav-border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.10);
+  color: var(--mho-nav-text);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.mho-mobile-link:is(.active, [aria-current="page"], [aria-current="location"]) .mho-mobile-mark {
+  border-color: var(--mho-nav-gold);
+  background: var(--mho-nav-gold);
+  color: var(--mho-nav-forest);
 }
 
 .mho-mobile-link.hidden,
