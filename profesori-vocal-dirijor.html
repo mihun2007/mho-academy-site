@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="mobile.css?v=86d8ebced391" />
     <link rel="stylesheet" href="admin-repertoire.css?v=export-alegeri-1" />
-    <link rel="stylesheet" href="vocal-teachers-student.css?v=stil-repertoriu-1" />
+    <link rel="stylesheet" href="vocal-teachers-student.css?v=schimbare-profesor-1" />
     <script src="i18n.js?v=20260603-bilingual-membership"></script>
     <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
   </head>
@@ -36,13 +36,21 @@
       <button id="vocalTeacherRetry" class="repertoire-secondary vocal-teachers-retry" type="button" data-vocal-copy="retry" hidden>Încearcă din nou</button>
 
       <section id="vocalTeacherSelection" class="repertoire-panel vocal-teachers-selection" aria-labelledby="vocalTeacherSelectionTitle" hidden>
-        <h2 id="vocalTeacherSelectionTitle" data-vocal-copy="myTeacher">Profesorul meu</h2>
-        <p id="vocalTeacherSelectionName" class="vocal-teachers-selection-name"></p>
+        <div class="vocal-teachers-selection-copy">
+          <h2 id="vocalTeacherSelectionTitle" tabindex="-1" data-vocal-copy="myTeacher">Profesorul meu</h2>
+          <p id="vocalTeacherSelectionName" class="vocal-teachers-selection-name"></p>
+        </div>
+        <button id="vocalTeacherChange" class="repertoire-secondary" type="button" aria-expanded="false" aria-controls="vocalTeacherCatalog" hidden>
+          Schimbă profesorul
+        </button>
       </section>
 
       <section id="vocalTeacherCatalog" class="repertoire-panel" aria-labelledby="vocalTeacherCatalogTitle" hidden>
         <div class="repertoire-panel-heading">
-          <h2 id="vocalTeacherCatalogTitle" data-vocal-copy="catalog">Profesori de vocal</h2>
+          <div>
+            <h2 id="vocalTeacherCatalogTitle" tabindex="-1">Profesori de vocal</h2>
+            <p id="vocalTeacherChangeHint" data-vocal-copy="changeHint" hidden>Locul la profesorul tău rămâne rezervat până confirmi schimbarea.</p>
+          </div>
         </div>
         <p id="vocalTeacherEmpty" class="vocal-teachers-empty" hidden></p>
         <div id="vocalTeacherTable" class="repertoire-table-wrap vocal-teachers-table" hidden>
@@ -76,7 +84,7 @@
       </form>
     </dialog>
 
-    <script type="module" src="vocal-teachers-student.js?v=stil-repertoriu-1"></script>
+    <script type="module" src="vocal-teachers-student.js?v=schimbare-profesor-1"></script>
     <script src="mobile-menu.js?v=cursuri-4"></script>
   </body>
 </html>

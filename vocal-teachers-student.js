@@ -19,6 +19,9 @@ const copy = {
     noPlaces: "Fără locuri disponibile",
     choose: "Alege profesorul",
     change: "Schimbă profesorul",
+    backToTeacher: "Renunță la schimbare",
+    chooseAnother: "Alege alt profesor",
+    changeHint: "Locul la profesorul tău rămâne rezervat până confirmi schimbarea.",
     forTeacher: (action, teacher) => `${action} (${teacher})`,
     confirmTitle: "Confirmă alegerea",
     changeTitle: "Confirmă schimbarea",
@@ -28,6 +31,8 @@ const copy = {
     confirm: "Confirmă alegerea",
     saving: "Se salvează…",
     saved: "Alegerea ta a fost salvată.",
+    savedChange: "Profesorul tău a fost schimbat.",
+    selectionChanged: "Alegerea ta s-a modificat între timp. Verifică profesorul curent înainte de a continua.",
     loading: "Se încarcă profesorii de vocal…",
     retry: "Încearcă din nou",
     denied: "Această pagină este disponibilă cursanților înscriși la dirijat coral.",
@@ -58,6 +63,9 @@ const copy = {
     noPlaces: "Нет свободных мест",
     choose: "Выбрать преподавателя",
     change: "Сменить преподавателя",
+    backToTeacher: "Отменить смену",
+    chooseAnother: "Выберите другого преподавателя",
+    changeHint: "Место у вашего преподавателя сохранится до подтверждения смены.",
     forTeacher: (action, teacher) => `${action} «${teacher}»`,
     confirmTitle: "Подтвердите выбор",
     changeTitle: "Подтвердите смену преподавателя",
@@ -67,6 +75,8 @@ const copy = {
     confirm: "Подтвердить выбор",
     saving: "Сохранение…",
     saved: "Ваш выбор сохранён.",
+    savedChange: "Вы сменили преподавателя.",
+    selectionChanged: "Ваш выбор изменился. Проверьте текущего преподавателя перед продолжением.",
     loading: "Загружаем список преподавателей по вокалу…",
     retry: "Попробовать снова",
     denied: "Эта страница доступна учащимся, записанным на курс хорового дирижирования.",
@@ -85,7 +95,11 @@ const nodes = {
   retry: byId("vocalTeacherRetry"),
   selection: byId("vocalTeacherSelection"),
   selectionName: byId("vocalTeacherSelectionName"),
+  selectionTitle: byId("vocalTeacherSelectionTitle"),
+  change: byId("vocalTeacherChange"),
+  changeHint: byId("vocalTeacherChangeHint"),
   catalog: byId("vocalTeacherCatalog"),
+  catalogTitle: byId("vocalTeacherCatalogTitle"),
   table: byId("vocalTeacherTable"),
   empty: byId("vocalTeacherEmpty"),
   list: byId("vocalTeacherList"),
@@ -102,7 +116,8 @@ let uid;
 let data = null;
 let catalogReady = false;
 let pageStatus = "loading";
-let targetTeacher = null;
+let changing = false;
+let pendingChoice = null;
 let dialogError = "";
 let saving = false;
 
@@ -113,7 +128,7 @@ const errorCode = (error) => error.code?.split("/").pop();
 function renderStatus() {
   nodes.status.hidden = !pageStatus;
   nodes.status.textContent = messages()[pageStatus] || "";
-  nodes.status.classList.toggle("is-error", Boolean(pageStatus && pageStatus !== "loading" && pageStatus !== "saved"));
+  nodes.status.classList.toggle("is-error", Boolean(pageStatus && !["loading", "saved", "savedChange"].includes(pageStatus)));
   nodes.retry.hidden = !["retryLoad", "savedRetryLoad"].includes(pageStatus);
 }
 
@@ -123,13 +138,17 @@ function setStatus(status) {
 }
 
 function openDialog(teacher) {
-  targetTeacher = teacher;
+  pendingChoice = {
+    teacherId: teacher.id,
+    teacherName: teacher.name,
+    expectedTeacherId: data.selection?.teacherId ?? null,
+  };
   dialogError = "";
   renderDialog();
   nodes.dialog.showModal();
 }
 
-function teacherRow(teacher, changing) {
+function teacherRow(teacher) {
   const text = messages();
   const available = places(teacher);
   const row = document.createElement("tr");
@@ -145,12 +164,11 @@ function teacherRow(teacher, changing) {
   availability.textContent = available ? text.available(available) : text.noPlaces;
 
   const button = document.createElement("button");
-  const action = changing ? text.change : text.choose;
   button.type = "button";
-  button.className = changing ? "repertoire-secondary" : "repertoire-primary";
-  button.textContent = action;
+  button.className = "repertoire-primary";
+  button.textContent = text.choose;
   button.disabled = !available;
-  button.setAttribute("aria-label", text.forTeacher(action, teacher.name));
+  button.setAttribute("aria-label", text.forTeacher(text.choose, teacher.name));
   button.addEventListener("click", () => openDialog(teacher));
 
   for (const content of [heading, availability, button]) {
@@ -164,30 +182,40 @@ function teacherRow(teacher, changing) {
 function renderCatalog() {
   const text = messages();
   const selection = data?.selection;
-  const teachers = catalogReady
+  const showCatalog = catalogReady && (!selection || changing);
+  const teachers = showCatalog
     ? data.teachers.filter((teacher) => teacher.active && teacher.id !== selection?.teacherId)
     : [];
   nodes.selection.hidden = !data;
   nodes.selection.classList.toggle("has-selection", Boolean(selection));
   nodes.selectionName.textContent = selection?.teacherName || text.noSelection;
-  nodes.catalog.hidden = !catalogReady;
+  nodes.change.hidden = !selection;
+  nodes.change.disabled = !catalogReady && !changing;
+  nodes.change.textContent = changing ? text.backToTeacher : text.change;
+  nodes.change.className = changing ? "repertoire-secondary" : "repertoire-primary";
+  nodes.change.setAttribute("aria-expanded", String(changing && showCatalog));
+  nodes.changeHint.hidden = !changing;
+  nodes.catalogTitle.textContent = changing ? text.chooseAnother : text.catalog;
+  nodes.catalog.hidden = !showCatalog;
   nodes.table.hidden = teachers.length === 0;
   nodes.empty.hidden = teachers.length > 0;
   nodes.empty.textContent = selection ? text.noAlternatives : text.empty;
-  nodes.list.replaceChildren(...teachers.map((teacher) => teacherRow(teacher, Boolean(selection))));
+  nodes.list.replaceChildren(...teachers.map(teacherRow));
 }
 
 function renderDialog() {
-  if (!targetTeacher) return;
+  if (!pendingChoice) return;
   const text = messages();
-  nodes.dialogTitle.textContent = data.selection ? text.changeTitle : text.confirmTitle;
-  const description = data.selection ? text.changeText : text.chooseText;
-  nodes.dialogText.textContent = description(targetTeacher.name);
+  const isChange = pendingChoice.expectedTeacherId !== null;
+  nodes.dialogTitle.textContent = isChange ? text.changeTitle : text.confirmTitle;
+  const description = isChange ? text.changeText : text.chooseText;
+  nodes.dialogText.textContent = description(pendingChoice.teacherName);
   nodes.dialogStatus.hidden = !dialogError;
   nodes.dialogStatus.textContent = text[dialogError] || "";
   nodes.confirm.disabled = saving;
   nodes.close.disabled = saving;
-  nodes.confirm.textContent = saving ? text.saving : text.confirm;
+  const confirmation = isChange ? text.changeTitle : text.confirm;
+  nodes.confirm.textContent = saving ? text.saving : confirmation;
 }
 
 function applyCopy() {
@@ -209,11 +237,12 @@ function signIn() {
 function denyAccess() {
   data = null;
   catalogReady = false;
+  changing = false;
   renderCatalog();
   setStatus("denied");
 }
 
-async function loadCatalog(notice = "") {
+async function loadCatalog({ notice = "", focus = false } = {}) {
   const requestedBy = uid;
   catalogReady = false;
   renderCatalog();
@@ -222,6 +251,7 @@ async function loadCatalog(notice = "") {
     const result = await getConductingVocalTeachers();
     if (requestedBy !== uid) return;
     data = result;
+    changing = changing && Boolean(result.selection);
     catalogReady = true;
     renderCatalog();
     setStatus(notice);
@@ -229,25 +259,49 @@ async function loadCatalog(notice = "") {
     if (requestedBy !== uid) return;
     const code = errorCode(error);
     if (["unauthenticated", "permission-denied"].includes(code)) denyAccess();
-    else setStatus(notice === "saved" ? "savedRetryLoad" : "retryLoad");
+    else setStatus(["saved", "savedChange"].includes(notice) ? "savedRetryLoad" : "retryLoad");
   }
-  if (notice && !nodes.status.hidden) nodes.status.focus();
+  if (notice || focus) focusCatalogResult();
+}
+
+function focusCatalogResult() {
+  if (!nodes.status.hidden) nodes.status.focus();
+  else if (!nodes.catalog.hidden) nodes.catalogTitle.focus();
+  else if (!nodes.change.hidden) nodes.change.focus();
+}
+
+async function toggleChange() {
+  if (!data?.selection || saving) return;
+  if (changing) {
+    changing = false;
+    if (catalogReady) setStatus("");
+    renderCatalog();
+    (catalogReady ? nodes.change : nodes.selectionTitle).focus();
+    return;
+  }
+  if (!catalogReady) return;
+
+  changing = true;
+  await loadCatalog();
+  if (changing || !data?.selection) focusCatalogResult();
 }
 
 async function confirmTeacher(event) {
   event.preventDefault();
-  if (!targetTeacher || saving) return;
+  if (!pendingChoice || saving) return;
+  const { teacherId, expectedTeacherId } = pendingChoice;
   const requestedBy = uid;
   saving = true;
   dialogError = "";
   renderDialog();
 
   try {
-    const { selection } = await selectConductingVocalTeacher({ teacherId: targetTeacher.id });
+    const { selection } = await selectConductingVocalTeacher({ teacherId, expectedTeacherId });
     if (requestedBy !== uid) return;
     data = { ...data, selection };
+    changing = false;
     nodes.dialog.close();
-    await loadCatalog("saved");
+    await loadCatalog({ notice: expectedTeacherId === null ? "saved" : "savedChange" });
   } catch (error) {
     if (requestedBy !== uid) return;
     const code = errorCode(error);
@@ -255,9 +309,13 @@ async function confirmTeacher(event) {
       nodes.dialog.close();
       denyAccess();
       nodes.status.focus();
+    } else if (code === "failed-precondition" && error.details?.reason === "selection-changed") {
+      changing = false;
+      nodes.dialog.close();
+      await loadCatalog({ notice: "selectionChanged" });
     } else if (["resource-exhausted", "not-found", "failed-precondition"].includes(code)) {
       nodes.dialog.close();
-      await loadCatalog(code === "resource-exhausted" ? "full" : "unavailable");
+      await loadCatalog({ notice: code === "resource-exhausted" ? "full" : "unavailable" });
     } else dialogError = "retrySave";
   } finally {
     if (requestedBy === uid) {
@@ -274,9 +332,10 @@ nodes.dialog.addEventListener("cancel", (event) => {
   if (saving) event.preventDefault();
 });
 nodes.dialog.addEventListener("close", () => {
-  targetTeacher = null;
+  if (!nodes.dialog.open) pendingChoice = null;
 });
-nodes.retry.addEventListener("click", () => loadCatalog());
+nodes.change.addEventListener("click", toggleChange);
+nodes.retry.addEventListener("click", () => loadCatalog({ focus: true }));
 window.addEventListener("mho:language-change", applyCopy);
 applyCopy();
 
@@ -286,6 +345,7 @@ try {
     if (user?.uid === uid && uid) return;
     uid = user?.uid;
     data = null;
+    changing = false;
     saving = false;
     if (nodes.dialog.open) nodes.dialog.close();
     if (user) loadCatalog();

@@ -90,15 +90,22 @@ function createConductingVocalTeacherCallables(db, requireAdmin, findEnrollment)
   const selectConductingVocalTeacher = onCall((request) => db.runTransaction(async (transaction) => {
     const enrollment = await requireEnrollment(request, transaction);
     const teacherId = validateTeacherId(request.data?.teacherId);
+    const expectedTeacherId = request.data?.expectedTeacherId;
+    if (expectedTeacherId != null) validateTeacherId(expectedTeacherId);
     const selectionRef = selections.doc(request.auth.uid);
     const nextTeacherRef = teachers.doc(teacherId);
     const [ownSelection, nextTeacher] = await transaction.getAll(selectionRef, nextTeacherRef);
     const teacher = nextTeacher.data();
     if (!teacher) throw new HttpsError('not-found', 'Profesorul nu a fost găsit.');
 
-    const previousTeacherId = ownSelection.get('teacherId');
+    const previousTeacherId = ownSelection.get('teacherId') ?? null;
     const selection = selectionCard(teacherId, teacher.name);
     if (previousTeacherId === teacherId) return { selection };
+    if (expectedTeacherId !== undefined && expectedTeacherId !== previousTeacherId) {
+      throw new HttpsError('failed-precondition', 'Alegerea ta s-a schimbat. Verifică profesorul selectat și încearcă din nou.', {
+        reason: 'selection-changed',
+      });
+    }
     if (!teacher.active) {
       throw new HttpsError('failed-precondition', 'Profesorul nu mai poate fi ales.');
     }
