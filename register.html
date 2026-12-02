@@ -782,10 +782,21 @@
             return text[window.i18n?.getLanguage?.() === 'ru' ? 'ru' : 'ro'][key] || key;
         }
         function selectedRegistrationState() {
-            if (!courseTypeSelect.value) return { key:'select', open:true };
+            const course = courseTypeSelect.value;
+            if (!course) return { key:'select', open:true };
             if (!registrationSettingsLoaded) return { key:'checking', open:false };
             if (registrationSettingsFailed) return { key:'invalid', open:false };
-            return registrationPeriodHelpers.status(registrationSettings.get(courseTypeSelect.value));
+
+            const setting = registrationSettings.get(course);
+            if (setting || course !== 'Dirijor') return registrationPeriodHelpers.status(setting);
+
+            // Match the registration callable when Dirijor has no saved settings.
+            const now = new Date();
+            const year = now.getUTCFullYear();
+            return registrationPeriodHelpers.status({
+                startAt: new Date(Date.UTC(year, 8, 30, 21)),
+                endAt: new Date(Date.UTC(year, 10, 30, 22) - 1),
+            }, now);
         }
         function setRegistrationControls(open) {
             for (const control of form.elements) {
@@ -815,7 +826,6 @@
             if (state.key === 'unconfigured') {
                 registrationPeriodNotice.hidden = true;
                 setRegistrationControls(true);
-                updateDirijorRegistrationAccessState();
                 return;
             }
             const date = registrationPeriodHelpers.format(state.key === 'scheduled' ? state.start : state.end, periodLocale(), registrationPeriodHelpers.DEFAULT_TIME_ZONE);
@@ -824,10 +834,6 @@
             registrationPeriodNotice.className = `registration-period-notice${state.key === 'scheduled' ? ' is-scheduled' : state.open ? '' : ' is-closed'}`;
             registrationPeriodNotice.hidden = false;
             setRegistrationControls(state.open);
-        }
-
-        function isDirijorCourseSelected() {
-            return courseTypeSelect.value === 'Dirijor';
         }
 
         function selectedOptionLabel(select) {
@@ -887,31 +893,6 @@
 
             studentInstrumentSelect.disabled = !selectedCourse;
             studentInstrumentSelect.value = Array.from(studentInstrumentSelect.options).some((option) => option.value === currentValue) ? currentValue : '';
-        }
-
-        function isDateInDirijorRegistrationWindow(date = new Date()) {
-            const year = date.getUTCFullYear();
-            const start = new Date(Date.UTC(year, 8, 30, 21, 0, 0, 0));
-            const end = new Date(Date.UTC(year, 10, 30, 21, 59, 59, 999));
-
-            return date >= start && date <= end;
-        }
-
-        function getDirijorRegistrationWindowMessage() {
-            return window.i18n
-                ? window.i18n.t('error-dirijor-registration-window')
-                : 'Înregistrările la cursurile de Dirijor sunt deschise doar în perioada 1 octombrie - 30 noiembrie.';
-        }
-
-        function updateDirijorRegistrationAccessState() {
-            if (editRegistrationId) return;
-            const isDirijorOutsideWindow = isDirijorCourseSelected() && !registrationSettings.has('Dirijor') && !isDateInDirijorRegistrationWindow();
-
-            submitBtn.disabled = isDirijorOutsideWindow || submittingRegistration;
-
-            if (isDirijorOutsideWindow) {
-                showStatus(getDirijorRegistrationWindowMessage(), 'error');
-            }
         }
 
         function toggleChurchMemberFields() {
@@ -1165,7 +1146,6 @@
             }
 
             toggleChurchMemberFields();
-            updateDirijorRegistrationAccessState();
             updateInstrumentOptions();
             renderRegistrationPeriod();
 
@@ -1224,7 +1204,6 @@
         window.addEventListener('mho:language-change', () => {
             courseTypeSelect.dispatchEvent(new Event('change'));
             updateInstrumentOptions();
-            updateDirijorRegistrationAccessState();
             if (editingRegistration) restoreSavedCourseOptions();
             renderRegistrationPeriod();
             updateEducationLength();
@@ -1232,22 +1211,35 @@
         });
 
         function watchPublicRegistrationPeriods() {
-          registrationSettingsUnsubscribe?.();
-          registrationSettingsLoaded = false;
-          registrationSettingsFailed = false;
-          renderRegistrationPeriod();
-          registrationSettingsUnsubscribe = onSnapshot(collection(db, 'registrationSettings'), (snapshot) => {
-            registrationSettings.clear();
-            snapshot.docs.forEach((record) => registrationSettings.set(record.id, record.data()));
-            registrationSettingsLoaded = true;
+            registrationSettingsUnsubscribe?.();
+            registrationSettingsLoaded = false;
             registrationSettingsFailed = false;
             renderRegistrationPeriod();
-          }, (error) => {
-            console.error('Registration settings could not be loaded:', error);
-            registrationSettingsLoaded = true;
-            registrationSettingsFailed = true;
-            renderRegistrationPeriod();
-          });
+
+            function showSettingsUnavailable() {
+                registrationSettingsLoaded = true;
+                registrationSettingsFailed = true;
+                renderRegistrationPeriod();
+            }
+
+            const timeout = setTimeout(showSettingsUnavailable, 10000);
+            const unsubscribe = onSnapshot(collection(db, 'registrationSettings'), { includeMetadataChanges: true }, (snapshot) => {
+                if (snapshot.metadata.fromCache) return;
+                clearTimeout(timeout);
+                registrationSettings.clear();
+                snapshot.docs.forEach((record) => registrationSettings.set(record.id, record.data()));
+                registrationSettingsLoaded = true;
+                registrationSettingsFailed = false;
+                renderRegistrationPeriod();
+            }, (error) => {
+                clearTimeout(timeout);
+                console.error('Registration settings could not be loaded:', error);
+                showSettingsUnavailable();
+            });
+            registrationSettingsUnsubscribe = () => {
+                clearTimeout(timeout);
+                unsubscribe();
+            };
         }
         retryPublicRegistrationPeriod.addEventListener('click', watchPublicRegistrationPeriods);
         if (!editRegistrationId) {
@@ -1372,16 +1364,9 @@
                 window.location.assign(signInUrl);
                 return;
             }
-            if (!editingRegistration) {
-                if (!selectedRegistrationState().open) {
-                    renderRegistrationPeriod();
-                    showStatus(registrationPeriodMessage.textContent || periodCopy('closed'), 'error');
-                    return;
-                }
-                if (isDirijorCourseSelected() && !registrationSettings.has('Dirijor') && !isDateInDirijorRegistrationWindow()) {
-                    showStatus(getDirijorRegistrationWindowMessage(), 'error');
-                    return;
-                }
+            if (!editingRegistration && !selectedRegistrationState().open) {
+                renderRegistrationPeriod();
+                return;
             }
             if (!validateFormFields()) return;
             if (!editingRegistration) {
