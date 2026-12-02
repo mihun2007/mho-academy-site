@@ -8,8 +8,9 @@
   const rootPrefix = window.location.pathname.includes('/exam/') ? '../' : '';
   const mobileOnly = window.MHONavigationMobileOnly === true;
   if (mobileOnly) document.body.classList.add('mho-shared-mobile-only');
-  if (!document.querySelector('link[data-mho-mobile-navigation]')) {
-    const navigationStyles = document.createElement('link');
+  let navigationStyles = document.querySelector('link[data-mho-mobile-navigation]');
+  if (!navigationStyles) {
+    navigationStyles = document.createElement('link');
     navigationStyles.rel = 'stylesheet';
     navigationStyles.href = `${rootPrefix}mobile-navigation.css?v=cursuri-3`;
     navigationStyles.dataset.mhoMobileNavigation = 'true';
@@ -118,6 +119,9 @@
 
   const style = document.createElement('style');
   style.textContent = `
+    body:not(.mho-mobile-nav-ready) :is(.mho-mobile-toggle, .mho-mobile-drawer, .mho-mobile-overlay) {
+      display: none !important;
+    }
     body.mho-sidebar-enabled {
       padding-left: 18.5rem !important;
     }
@@ -340,6 +344,9 @@
     }
   `;
   document.head.appendChild(style);
+  const showMobileNavigation = () => document.body.classList.add('mho-mobile-nav-ready');
+  if (navigationStyles.sheet) showMobileNavigation();
+  else navigationStyles.addEventListener('load', showMobileNavigation, { once: true });
   if (!mobileOnly) document.body.classList.add('mho-sidebar-enabled');
 
   const sidebar = document.createElement('nav');
@@ -399,8 +406,6 @@
     const langButton = event.target.closest('[data-set-lang]');
     if (!langButton) return;
     window.i18n?.setLanguage?.(langButton.dataset.setLang);
-    renderSidebarLinks();
-    window.__updateMobileMenuLabels?.();
   });
 
   // Compact drawer for small screens.
@@ -506,7 +511,7 @@
     document.body.classList.add('mho-mobile-nav-open');
     requestAnimationFrame(() => drawer.querySelector('.mho-mobile-link:not(.hidden)')?.focus({ preventScroll: true }));
   };
-  const close = () => {
+  const close = (restoreFocus = true) => {
     toggle.classList.remove('active');
     toggle.style.removeProperty('display');
     toggle.setAttribute('aria-expanded', 'false');
@@ -514,7 +519,8 @@
     drawer.classList.remove('open');
     overlay.classList.remove('visible');
     document.body.classList.remove('mho-mobile-nav-open');
-    returnFocus?.focus?.({ preventScroll: true });
+    if (restoreFocus) returnFocus?.focus?.({ preventScroll: true });
+    returnFocus = null;
   };
 
   toggle.addEventListener('click', (event) => {
@@ -525,13 +531,15 @@
     const langButton = event.target.closest('[data-set-lang]');
     if (langButton) {
       window.i18n?.setLanguage?.(langButton.dataset.setLang);
-      window.__updateMobileMenuLabels?.();
       return;
     }
     if (event.target.closest('a')) close();
   });
-  overlay.addEventListener('click', close);
-  drawerClose.addEventListener('click', close);
+  overlay.addEventListener('click', () => close());
+  drawerClose.addEventListener('click', () => close());
+  window.matchMedia('(min-width: 1024px)').addEventListener?.('change', (event) => {
+    if (event.matches && drawer.classList.contains('open')) close(false);
+  });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && drawer.classList.contains('open')) close();
     if (event.key !== 'Tab' || !drawer.classList.contains('open')) return;
@@ -550,11 +558,6 @@
   toggleHost.appendChild(toggle);
   document.body.appendChild(drawer);
   document.body.appendChild(overlay);
-
-  window.addEventListener('mho:language-change', () => {
-    renderSidebarLinks();
-    renderDrawerLinks();
-  });
 
   function refreshCurrentCourseLinks() {
     const course = currentCourse();

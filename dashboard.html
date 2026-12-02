@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="page-title-dashboard">Dashboard Elev - MHO Music Academy</title>
     <meta name="description" content="Dashboard-ul elevului MHO Music Academy cu inscrieri, examene, materiale si actiuni rapide." data-i18n-content="meta-desc-dashboard">
-    <link rel="icon" type="image/png" href="Logo MHO Academy.png">
+    <link rel="icon" type="image/webp" href="assets/mho-logo-small.webp">
+    <link rel="preload" href="mobile-navigation.css?v=cursuri-3" as="style">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +17,7 @@
     <script src="i18n.js?v=portal-cursuri-1"></script>
     <script src="safe-dom.js"></script>
     <script src="exam-config.js"></script>
-    <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
+    <script src="firebase-shared.js?v=portal-20261202"></script>
 
 </head>
 <body class="dashboard-page">
@@ -348,11 +349,19 @@
             return date.toLocaleDateString(window.i18n?.getLanguage?.() === 'ru' ? 'ru-RU' : 'ro-RO');
         }
 
-        function render() {
+        function renderStudentName() {
             const profileName = state.profile?.firstName || String(state.profile?.name || '').trim().split(/\s+/)[0];
             const authName = String(state.user?.displayName || '').trim().split(/\s+/)[0];
             els.studentName.textContent = profileName || authName || state.user?.email?.split('@')[0] || t('profile-role-student', 'Elev');
+        }
 
+        function renderCourseSection() {
+            els.courseCount.textContent = String(uniqueRegistrations().length);
+            els.courseCount.classList.remove('is-loading');
+            renderCourses();
+        }
+
+        function renderExamOverview() {
             if (!state.loaded.registrations || !state.loaded.exams || !state.loaded.assignments || !state.loaded.theoryExams) return;
 
             const requirements = buildRequirements();
@@ -360,11 +369,10 @@
             const submitted = requirements.filter((item) => item.status === 'submitted').length;
             const reviewed = requirements.filter((item) => item.status === 'reviewed').length;
 
-            els.courseCount.textContent = String(uniqueRegistrations().length);
             els.requiredCount.textContent = String(missing);
             els.submittedCount.textContent = String(submitted);
             els.reviewedCount.textContent = String(reviewed);
-            [els.courseCount, els.requiredCount, els.submittedCount, els.reviewedCount].forEach((element) => element.classList.remove('is-loading'));
+            [els.requiredCount, els.submittedCount, els.reviewedCount].forEach((element) => element.classList.remove('is-loading'));
 
             if (missing > 0) {
                 els.welcomeContext.textContent = missing === 1
@@ -387,9 +395,14 @@
                 els.welcomeExamAction.classList.add('hidden');
             }
 
-            renderCourses();
             renderTasks(requirements);
-            renderActivity();
+        }
+
+        function render() {
+            renderStudentName();
+            if (state.loaded.registrations) renderCourseSection();
+            if (state.loaded.exams) renderActivity();
+            renderExamOverview();
         }
 
         function renderCourses() {
@@ -529,31 +542,44 @@
             } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
 
             const unsubscribers = [];
+            let dashboardSession = 0;
             function stopListeners() {
+                dashboardSession += 1;
                 while (unsubscribers.length) {
                     const unsubscribe = unsubscribers.pop();
                     if (typeof unsubscribe === 'function') unsubscribe();
                 }
             }
 
-            onAuthStateChanged(auth, async (user) => {
+            function watchDashboard(user) {
                 stopListeners();
                 if (!user) {
                     const redirect = window.location.hash === '#exam-tasks' ? 'dashboard.html#exam-tasks' : 'dashboard.html';
                     window.location.replace(`login.html?redirect=${encodeURIComponent(redirect)}`);
                     return;
                 }
+                if (state.user && state.user.uid !== user.uid) {
+                    window.location.reload();
+                    return;
+                }
+                const session = dashboardSession;
                 state.user = user;
-                state.profile = await getUserProfile(user.uid);
                 state.assignmentsLoadFailed = false;
                 state.loaded = { registrations: false, exams: false, assignments: false, theoryExams: false };
-                await updatePresence(true, user).catch(() => {});
-                render();
+                renderStudentName();
+                getUserProfile(user.uid).then((profile) => {
+                    if (session !== dashboardSession) return;
+                    state.profile = profile;
+                    renderStudentName();
+                }).catch((error) => {
+                    console.error('Dashboard profile load failed:', error);
+                });
 
                 unsubscribers.push(onSnapshot(query(collection(db, 'registrations'), where('userId', '==', user.uid)), (snapshot) => {
                     state.registrations = snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }));
                     state.loaded.registrations = true;
-                    render();
+                    renderCourseSection();
+                    renderExamOverview();
                 }));
                 unsubscribers.push(onSnapshot(query(collection(db, 'exams'), where('userId', '==', user.uid)), (snapshot) => {
                     state.exams = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
@@ -563,29 +589,36 @@
                         return bd - ad;
                     });
                     state.loaded.exams = true;
-                    render();
+                    renderActivity();
+                    renderExamOverview();
                 }));
                 unsubscribers.push(onSnapshot(query(collection(db, 'examAssignments')), (snapshot) => {
                     state.assignments = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
                     state.loaded.assignments = true;
-                    render();
+                    renderExamOverview();
                 }, (error) => {
                     console.error('Dashboard exam assignments load failed:', error);
                     state.assignments = [];
                     state.assignmentsLoadFailed = true;
                     state.loaded.assignments = true;
-                    render();
+                    renderExamOverview();
                 }));
                 unsubscribers.push(onSnapshot(query(collection(db, 'theory_exams')), (snapshot) => {
                     state.theoryExams = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })).filter(hasTheoryExamFile);
                     state.loaded.theoryExams = true;
-                    render();
+                    renderExamOverview();
                 }, (error) => {
                     console.error('Dashboard theory exams load failed:', error);
                     state.theoryExams = [];
                     state.loaded.theoryExams = true;
-                    render();
+                    renderExamOverview();
                 }));
+                updatePresence(true, user).catch(() => {});
+            }
+
+            onAuthStateChanged(auth, watchDashboard);
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted) watchDashboard(auth.currentUser);
             });
 
             window.addEventListener('mho:language-change', render);
@@ -604,7 +637,7 @@
         });
     </script>
     <script src="posthog-analytics.js?v=20260530-posthog"></script>
-    <script src="mobile-menu.js?v=cursuri-4"></script>
+    <script src="mobile-menu.js?v=portal-20261202"></script>
     <script src="public-auth.js?v=20260602-teacher-allowlist"></script>
 </body>
 </html>

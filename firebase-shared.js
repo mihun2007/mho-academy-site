@@ -116,10 +116,15 @@
       };
     }
 
+    const pendingProfiles = new Map();
     async function getUserProfile(uid) {
-      const userRef = doc(db, 'users', uid);
-      const userSnap = await getDoc(userRef);
-      return userSnap.exists() ? userSnap.data() : null;
+      if (!pendingProfiles.has(uid)) {
+        const pending = getDoc(doc(db, 'users', uid))
+          .then((snapshot) => snapshot.exists() ? snapshot.data() : null)
+          .finally(() => pendingProfiles.delete(uid));
+        pendingProfiles.set(uid, pending);
+      }
+      return pendingProfiles.get(uid);
     }
 
     async function requireAdminAccess(options = {}) {
