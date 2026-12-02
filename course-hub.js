@@ -9,6 +9,16 @@ const copy = {
     catalog: 'Cursuri',
     catalogNav: 'Cursuri disponibile',
     resourcesNav: 'Secțiunile cursului',
+    resourcesTitle: 'Resursele cursului',
+    catalogTitle: 'Alege cursul',
+    highlightsTitle: 'Pentru dirijori',
+    intro: {
+      catalog: 'Patru programe de studiu instrumental și dirijat coral.',
+      orni: 'Studiu instrumental în repertoriul orchestrei populare.',
+      dirijor: 'Pregătire pentru dirijat coral, cu repertoriu, solfegiu și tehnică vocală.',
+      aerofone: 'Studiu muzical pentru instrumentele de suflat din lemn și alamă.',
+      coarde: 'Studiu instrumental pentru vioară, violă, violoncel și contrabas.',
+    },
     unknown: 'Cursul nu a fost găsit. Alege unul dintre cursurile de mai jos.',
     registration: ['Înscriere la curs', 'Completează formularul de înscriere.'],
     materials: ['Materiale', 'Găsește documentele și partiturile de studiu.'],
@@ -25,6 +35,16 @@ const copy = {
     catalog: 'Курсы',
     catalogNav: 'Доступные курсы',
     resourcesNav: 'Разделы курса',
+    resourcesTitle: 'Ресурсы курса',
+    catalogTitle: 'Выберите курс',
+    highlightsTitle: 'Для дирижёров',
+    intro: {
+      catalog: 'Четыре программы по игре на инструментах и хоровому дирижированию.',
+      orni: 'Игра на инструментах и разучивание репертуара народного оркестра.',
+      dirijor: 'Хоровое дирижирование, сольфеджио, вокальная техника и репертуар.',
+      aerofone: 'Занятия на деревянных и медных духовых инструментах.',
+      coarde: 'Занятия на скрипке, альте, виолончели и контрабасе.',
+    },
     unknown: 'Курс не найден. Выберите один из курсов ниже.',
     registration: ['Запись на курс', 'Заполните форму записи.'],
     materials: ['Материалы', 'Найдите учебные документы и ноты.'],
@@ -40,6 +60,8 @@ const catalog = order.map(name => window.MHO_EXAM_CATALOG.find(item => name === 
 const params = new URLSearchParams(location.search);
 const requested = params.get('course');
 const course = catalog.find(item => item.course.toLowerCase() === requested?.trim().toLowerCase());
+const courseKey = course?.course.toLowerCase() || 'catalog';
+const isConducting = courseKey === 'dirijor';
 const resources = [
   ['registration', 'register.html'],
   ['materials', 'materiale.html', true],
@@ -71,21 +93,32 @@ function courseName(item) {
   return label && label !== key ? label : item.courseLabel;
 }
 
-function linkItem(href, title, description) {
+function linkItem(href, key, title, description) {
   const item = document.createElement('li');
   const link = document.createElement('a');
+  link.className = 'course-hub-card';
   link.href = href;
 
+  const icon = document.createElement('span');
+  icon.className = 'course-hub-card-icon';
+  icon.dataset.icon = key;
+  icon.setAttribute('aria-hidden', 'true');
+
+  const cardCopy = document.createElement('span');
+  cardCopy.className = 'course-hub-card-copy';
   const label = document.createElement('strong');
   label.textContent = title;
-  link.append(label);
-
+  cardCopy.append(label);
   if (description) {
-    const detail = document.createElement('span');
+    const detail = document.createElement('small');
     detail.textContent = description;
-    link.append(detail);
+    cardCopy.append(detail);
   }
 
+  const arrow = document.createElement('span');
+  arrow.className = 'course-hub-card-arrow';
+  arrow.setAttribute('aria-hidden', 'true');
+  link.append(icon, cardCopy, arrow);
   item.append(link);
   return item;
 }
@@ -104,22 +137,31 @@ function render() {
   const breadcrumbName = document.getElementById('courseHubBreadcrumbName');
   breadcrumbName.hidden = !course;
   breadcrumbName.textContent = course ? title : '';
+  document.getElementById('courseHubHero').dataset.course = courseKey;
   document.getElementById('courseHubHeading').textContent = title;
+  document.getElementById('courseHubIntro').textContent = words.intro[courseKey];
   document.getElementById('courseHubUnknown').hidden = !requested || Boolean(course);
   document.getElementById('courseHubNavigation').setAttribute('aria-label', course ? words.resourcesNav : words.catalogNav);
+  document.getElementById('courseHubResourcesTitle').textContent = course ? words.resourcesTitle : words.catalogTitle;
+
+  document.getElementById('courseHubHighlightsSection').hidden = !isConducting;
+  if (isConducting) {
+    const session = dirijorCourseSession(boundedParam('session'));
+    const repertoire = session ? `repertoriu-dirijor.html?${new URLSearchParams({ session })}` : 'repertoriu-dirijor.html';
+    document.getElementById('courseHubHighlightsTitle').textContent = words.highlightsTitle;
+    document.getElementById('courseHubHighlights').replaceChildren(
+      linkItem(repertoire, 'repertoire', ...words.repertoire),
+      linkItem('profesori-vocal-dirijor.html', 'vocal', ...words.vocal),
+    );
+  }
 
   const list = document.getElementById('courseHubLinks');
   if (!course) {
-    list.replaceChildren(...catalog.map(item => linkItem(courseURL('curs.html', item), courseName(item))));
+    list.replaceChildren(...catalog.map(item => linkItem(courseURL('curs.html', item), item.course.toLowerCase(), courseName(item))));
     return;
   }
 
-  const links = resources.map(([key, page, context]) => linkItem(courseURL(page, course, context), ...words[key]));
-  if (course.course === 'Dirijor') {
-    const session = dirijorCourseSession(boundedParam('session'));
-    const repertoire = session ? `repertoriu-dirijor.html?${new URLSearchParams({ session })}` : 'repertoriu-dirijor.html';
-    links.push(linkItem(repertoire, ...words.repertoire), linkItem('profesori-vocal-dirijor.html', ...words.vocal));
-  }
+  const links = resources.map(([key, page, context]) => linkItem(courseURL(page, course, context), key, ...words[key]));
   list.replaceChildren(...links);
 }
 

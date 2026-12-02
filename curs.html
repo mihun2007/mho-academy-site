@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="mobile.css?v=86d8ebced391" />
     <link rel="stylesheet" href="scm-ivory-forest.css?v=58221a9bf5f0" />
-    <link rel="stylesheet" href="course-hub.css?v=1" />
+    <link rel="stylesheet" href="course-hub.css?v=studio-1" />
     <script src="i18n.js?v=20260603-bilingual-membership"></script>
     <script src="exam-config.js?v=20261026-dirijor-disciplines"></script>
     <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
@@ -34,17 +34,29 @@
         <span id="courseHubBreadcrumbDivider" aria-hidden="true" hidden>/</span>
         <span id="courseHubBreadcrumbName" aria-current="page" hidden></span>
       </nav>
-      <header class="course-hub-heading">
-        <h1 id="courseHubHeading">Cursuri</h1>
-        <p id="courseHubUnknown" data-course-copy="unknown" hidden>Cursul nu a fost găsit. Alege unul dintre cursurile de mai jos.</p>
+      <header id="courseHubHero" class="course-hub-hero" data-course="catalog">
+        <img class="course-hub-hero-image" src="assets/course-studio-cover.webp" alt="" width="1536" height="1024" fetchpriority="high" />
+        <div class="course-hub-hero-copy">
+          <h1 id="courseHubHeading">Cursuri</h1>
+          <p id="courseHubIntro">Alege cursul și deschide resursele lui.</p>
+        </div>
       </header>
-      <nav id="courseHubNavigation" aria-label="Cursuri disponibile">
-        <ul class="course-hub-links" id="courseHubLinks" role="list"></ul>
-      </nav>
+      <p id="courseHubUnknown" class="course-hub-notice" data-course-copy="unknown" hidden>Cursul nu a fost găsit. Alege unul dintre cursurile de mai jos.</p>
+
+      <section id="courseHubHighlightsSection" class="course-hub-section course-hub-section--highlights" aria-labelledby="courseHubHighlightsTitle" hidden>
+        <h2 id="courseHubHighlightsTitle">Pentru dirijori</h2>
+        <ul class="course-hub-links course-hub-links--highlights" id="courseHubHighlights" role="list"></ul>
+      </section>
+      <section class="course-hub-section" aria-labelledby="courseHubResourcesTitle">
+        <h2 id="courseHubResourcesTitle">Alege cursul</h2>
+        <nav id="courseHubNavigation" aria-label="Cursuri disponibile">
+          <ul class="course-hub-links course-hub-links--resources" id="courseHubLinks" role="list"></ul>
+        </nav>
+      </section>
       <noscript><p>Activează JavaScript pentru a deschide pagina cursului.</p></noscript>
     </main>
     <footer class="course-hub-footer"><p>© MHO Music Academy</p></footer>
     <script src="mobile-menu.js?v=cursuri-1"></script>
-    <script type="module" src="course-hub.js?v=1"></script>
+    <script type="module" src="course-hub.js?v=studio-1"></script>
   </body>
 </html>
