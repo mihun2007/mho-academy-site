@@ -137,7 +137,6 @@ function render() {
   const breadcrumbName = document.getElementById('courseHubBreadcrumbName');
   breadcrumbName.hidden = !course;
   breadcrumbName.textContent = course ? title : '';
-  document.getElementById('courseHubHero').dataset.course = courseKey;
   document.getElementById('courseHubHeading').textContent = title;
   document.getElementById('courseHubIntro').textContent = words.intro[courseKey];
   document.getElementById('courseHubUnknown').hidden = !requested || Boolean(course);
@@ -166,5 +165,14 @@ function render() {
 }
 
 document.body.prepend(document.querySelector('.course-hub-skip'));
+const hero = document.getElementById('courseHubHero');
+hero.dataset.course = courseKey;
+if (courseKey === 'coarde') {
+  const cover = hero.querySelector('.course-hub-hero-image');
+  cover.width = 1916;
+  cover.height = 821;
+  cover.src = 'assets/course-coarde-cover.webp';
+}
+
 window.addEventListener('mho:language-change', render);
 render();

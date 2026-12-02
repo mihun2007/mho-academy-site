@@ -137,6 +137,11 @@ body.scm-course-hub .mho-sidebar {
   object-position: 65% 54%;
 }
 
+.course-hub-hero[data-course="coarde"] .course-hub-hero-image {
+  width: 100%;
+  object-position: right 64%;
+}
+
 .course-hub-hero::after {
   position: absolute;
   z-index: -1;
