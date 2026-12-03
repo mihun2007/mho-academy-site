@@ -9,277 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        .admin-authenticated #adminDashboard { display: block !important; }
-        #adminAccessLoading { display: flex; }
-        .admin-authenticated #adminAccessLoading { display: none !important; }
-
-        .admin-page {
-            background:
-                radial-gradient(circle at 16% 12%, rgba(123, 189, 232, 0.48), transparent 26rem),
-                radial-gradient(circle at 88% 8%, rgba(78, 142, 162, 0.54), transparent 28rem),
-                radial-gradient(circle at 52% 74%, rgba(10, 65, 116, 0.72), transparent 34rem),
-                linear-gradient(145deg, #BDD8E9 0%, #7BBDE8 18%, #49769F 42%, #0A4174 68%, #001D39 100%) !important;
-            background-attachment: fixed;
-            color: #e7f2fb;
-        }
-
-        .admin-page #adminDashboard > .max-w-7xl > .mb-8 h2,
-        .admin-page #adminDashboard > .max-w-7xl > .mb-8 p {
-            color: #e7f2fb !important;
-        }
-
-        .admin-page .bg-white {
-            background: rgba(186, 204, 219, 0.88) !important;
-            border-color: rgba(255, 255, 255, 0.32) !important;
-            box-shadow: 0 22px 60px rgba(0, 15, 32, 0.2) !important;
-            backdrop-filter: blur(20px) saturate(1.08);
-            -webkit-backdrop-filter: blur(20px) saturate(1.08);
-        }
-
-        .admin-page .bg-white,
-        .admin-page .bg-white h1,
-        .admin-page .bg-white h2,
-        .admin-page .bg-white h3,
-        .admin-page .bg-white h4,
-        .admin-page .bg-white p,
-        .admin-page .bg-white label,
-        .admin-page .bg-white span,
-        .admin-page .bg-white td,
-        .admin-page .bg-white th,
-        .admin-page .bg-white button:not(.text-white),
-        .admin-page .bg-white a:not(.text-white) {
-            color: #102943 !important;
-        }
-
-        .admin-page .text-gray-900,
-        .admin-page .text-gray-800,
-        .admin-page .text-gray-700,
-        .admin-page .text-gray-600,
-        .admin-page .text-gray-500,
-        .admin-page .text-gray-400 {
-            color: #102943 !important;
-        }
-
-        .admin-page input,
-        .admin-page select,
-        .admin-page textarea {
-            background: rgba(232, 240, 246, 0.92) !important;
-            color: #16314b !important;
-            border: 1px solid rgba(123, 189, 232, 0.32) !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58);
-        }
-
-        .admin-page input::placeholder,
-        .admin-page textarea::placeholder {
-            color: #6b8ea9 !important;
-        }
-
-        .admin-page input:focus,
-        .admin-page select:focus,
-        .admin-page textarea:focus {
-            outline: none;
-            border-color: rgba(78, 142, 162, 0.72) !important;
-            box-shadow:
-                0 0 0 4px rgba(123, 189, 232, 0.18),
-                inset 0 1px 0 rgba(255, 255, 255, 0.62);
-        }
-
-        .admin-page .bg-gray-100,
-        .admin-page .bg-amber-50,
-        .admin-page .bg-orange-50,
-        .admin-page .bg-purple-50 {
-            background: rgba(221, 233, 242, 0.58) !important;
-        }
-
-        .admin-page .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
-            border-color: rgba(123, 189, 232, 0.2) !important;
-        }
-
-        .admin-page .text-white,
-        .admin-page .text-amber-100,
-        .admin-page .text-orange-100,
-        .admin-page .text-purple-100,
-        .admin-page .text-blue-100,
-        .admin-page .text-green-100,
-        .admin-page .bg-gradient-to-r,
-        .admin-page .bg-gradient-to-r * {
-            color: #f8fbff !important;
-        }
-
-        .admin-page .course-tab.bg-gray-100,
-        .admin-page .exam-course-tab.bg-gray-100 {
-            color: #16314b !important;
-        }
-
-        .admin-page #adminAccessLoading .bg-white,
-        .admin-page #adminAccessLoading .bg-white * {
-            color: #102943 !important;
-        }
-
-        html[lang="ru"] .admin-page .course-tab,
-        html[lang="ru"] .admin-page .exam-course-tab,
-        html[lang="ru"] .admin-page button,
-        html[lang="ru"] .admin-page select {
-            white-space: normal;
-            line-height: 1.25;
-        }
-
-        html[lang="ru"] .admin-page th,
-        html[lang="ru"] .admin-page td {
-            white-space: normal !important;
-            line-height: 1.35;
-        }
-
-        html[lang="ru"] .admin-page h2,
-        html[lang="ru"] .admin-page h3,
-        html[lang="ru"] .admin-page h4 {
-            line-height: 1.18;
-        }
-    </style>
-    <link rel="stylesheet" href="mobile.css?v=20260701-custom-group-picker">
-    <link rel="stylesheet" href="glass-theme.css?v=20260602-cache-fix">
-    <link rel="stylesheet" href="public-glass-pages.css?v=20260616-glass-transparency">
-    <style>
-        .admin-page::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: -1;
-            background:
-                linear-gradient(115deg, rgba(255, 255, 255, 0.22), transparent 24%, rgba(255, 255, 255, 0.06) 46%, transparent 70%),
-                radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.18), transparent 34rem);
-            mix-blend-mode: soft-light;
-        }
-
-        .admin-shell {
-            position: relative;
-            overflow: hidden;
-        }
-
-        .admin-shell::before,
-        .admin-shell::after {
-            content: "";
-            position: absolute;
-            width: 28rem;
-            height: 28rem;
-            border-radius: 999px;
-            filter: blur(30px);
-            opacity: 0.22;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .admin-shell::before {
-            top: 3rem;
-            left: -11rem;
-            background: #7BBDE8;
-        }
-
-        .admin-shell::after {
-            right: -13rem;
-            top: 24rem;
-            background: #4E8EA2;
-        }
-
-        .admin-shell > * {
-            position: relative;
-            z-index: 1;
-        }
-
-        .admin-page nav {
-            background: rgba(0, 29, 57, 0.42) !important;
-            border-bottom: 1px solid rgba(189, 216, 233, 0.24) !important;
-            box-shadow: 0 12px 40px rgba(0, 29, 57, 0.18);
-            backdrop-filter: blur(28px) saturate(1.4);
-            -webkit-backdrop-filter: blur(28px) saturate(1.4);
-        }
-
-        .admin-page nav a {
-            border: 1px solid transparent;
-            border-radius: 999px !important;
-            transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
-        }
-
-        .admin-page nav a:hover {
-            background: rgba(189, 216, 233, 0.14) !important;
-            border-color: rgba(189, 216, 233, 0.22) !important;
-            transform: translateY(-1px);
-        }
-
-        .admin-page nav .bg-amber-700 {
-            background: rgba(189, 216, 233, 0.24) !important;
-            border-color: rgba(255, 255, 255, 0.3) !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 30px rgba(0, 29, 57, 0.18);
-        }
-
-        .admin-page .bg-white {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(189, 216, 233, 0.1)) !important;
-            border-color: rgba(255, 255, 255, 0.3) !important;
-            box-shadow:
-                0 26px 78px rgba(0, 29, 57, 0.3),
-                inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
-            backdrop-filter: blur(30px) saturate(1.18);
-            -webkit-backdrop-filter: blur(30px) saturate(1.18);
-        }
-
-        .admin-page .rounded-xl.bg-white,
-        .admin-page .rounded-2xl.bg-white,
-        .admin-page .rounded-b-xl.bg-white,
-        .admin-page .rounded-lg.bg-white {
-            position: relative;
-            overflow: hidden;
-        }
-
-        .admin-page .rounded-xl.bg-white::before,
-        .admin-page .rounded-2xl.bg-white::before,
-        .admin-page .rounded-b-xl.bg-white::before,
-        .admin-page .rounded-lg.bg-white::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(130deg, rgba(255, 255, 255, 0.3), transparent 34%, rgba(255, 255, 255, 0.07));
-            opacity: 0.84;
-            pointer-events: none;
-        }
-
-        .admin-page .rounded-xl.bg-white > *,
-        .admin-page .rounded-2xl.bg-white > *,
-        .admin-page .rounded-b-xl.bg-white > *,
-        .admin-page .rounded-lg.bg-white > * {
-            position: relative;
-            z-index: 1;
-        }
-
-        .admin-page .bg-gradient-to-r.from-amber-500.to-orange-500,
-        .admin-page .bg-gradient-to-r.from-orange-500.to-red-500,
-        .admin-page .bg-gradient-to-r.from-purple-500.to-pink-500,
-        .admin-page .bg-gradient-to-r.from-blue-500.to-cyan-500,
-        .admin-page .bg-gradient-to-r.from-green-500.to-emerald-500 {
-            background: linear-gradient(135deg, rgba(123, 189, 232, 0.82), rgba(78, 142, 162, 0.64) 52%, rgba(10, 65, 116, 0.86)) !important;
-            border: 1px solid rgba(255, 255, 255, 0.26) !important;
-            box-shadow: 0 20px 50px rgba(10, 65, 116, 0.28) !important;
-        }
-
-        .admin-page .bg-gradient-to-r.from-amber-500.to-orange-500 p,
-        .admin-page .bg-gradient-to-r.from-orange-500.to-red-500 p,
-        .admin-page .bg-gradient-to-r.from-purple-500.to-pink-500 p,
-        .admin-page .bg-gradient-to-r.from-blue-500.to-cyan-500 p,
-        .admin-page .bg-gradient-to-r.from-green-500.to-emerald-500 p {
-            color: rgba(244, 251, 255, 0.9) !important;
-        }
-
-        .admin-page .text-amber-600,
-        .admin-page .text-orange-600,
-        .admin-page .text-purple-600 {
-            color: #f2fbff !important;
-            text-shadow: 0 10px 24px rgba(0, 29, 57, 0.24);
-        }
-    </style>
+    <link rel="stylesheet" href="mobile.css?v=86d8ebced391">
+    <link rel="stylesheet" href="admin-dashboard.css?v=20261022-phase-2">
+    <link rel="stylesheet" href="admin-teachers.css?v=eliminare-profesor-1">
     <script src="i18n.js?v=student-telegram-1"></script>
     <script src="safe-dom.js"></script>
     <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
@@ -298,102 +30,118 @@
     <!-- Admin Dashboard (hidden until authenticated) -->
     <div id="adminDashboard" class="hidden">
         <!-- Navigation -->
-        <nav class="text-white shadow-lg sticky top-0 z-50">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-between items-center h-16">
-                    <div class="flex items-center">
-                    <a href="index.html" class="text-lg font-bold">🎵 MHO Music Academy</a>
-                    </div>
-                <div class="hidden md:flex space-x-4 items-center">
-                    <a href="index.html" class="hover:bg-amber-700 px-4 py-2 rounded-lg transition" data-i18n="nav-home">Acasă</a>
-                    <a href="noutati.html" class="hover:bg-amber-700 px-4 py-2 rounded-lg transition" data-i18n="nav-news">Noutăți</a>
-                    <a href="register.html" class="hover:bg-amber-700 px-4 py-2 rounded-lg transition" data-i18n="nav-register">Înregistrare</a>
-                    <a href="exam.html" class="hover:bg-amber-700 px-4 py-2 rounded-lg transition" data-i18n="nav-exam">Examen</a>
-                    <a href="galerie.html" class="hover:bg-amber-700 px-4 py-2 rounded-lg transition" data-i18n="nav-gallery">Galerie</a>
-                    <a href="admin.html" class="bg-amber-700 px-4 py-2 rounded-lg" data-i18n="nav-admin">Admin</a>
-                    </div>
-                </div>
-            </div>
-        </nav>
-
         <!-- Main Content -->
     <div class="admin-shell max-w-7xl mx-auto px-4 py-8">
+        <header id="adminManagementHeading" class="admin-management-heading" hidden>
+            <a href="admin.html" class="admin-back-link" data-admin-copy="backDashboard">← Înapoi la Dashboard</a>
+            <div class="admin-heading">
+                <div>
+                    <p class="admin-eyebrow" data-admin-copy="managementEyebrow">Administrare</p>
+                    <h1 id="adminManagementTitle">Instrument administrativ</h1>
+                    <p id="adminManagementDescription"></p>
+                </div>
+                <div class="admin-sync" role="status" aria-live="polite">
+                    <span class="admin-sync-dot" data-admin-sync-dot></span>
+                    <span data-admin-sync-text>Se sincronizează datele…</span>
+                </div>
+            </div>
+        </header>
         <!-- Header -->
-        <div class="mb-8">
-            <h2 class="text-3xl font-bold text-gray-800 mb-2" data-i18n="admin-dashboard-title">Panou de Administrare</h2>
-            <p class="text-gray-600" data-i18n="admin-dashboard-desc">Înregistrări studenți și trimiteri examene în timp real</p>
+        <div class="admin-heading admin-dashboard-only mb-8">
+            <div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2" data-admin-copy="title">Panou de administrare</h2>
+                <p class="text-gray-600" data-admin-copy="subtitle">Toată activitatea academiei într-un singur loc.</p>
             <div id="telegramAdminShortcut" class="mt-4" hidden>
                 <a href="admin-notificari-telegram.html" class="underline font-semibold" data-i18n="student-telegram-notifications">Notificări Telegram</a>
             </div>
-        </div>
-
-        <!-- Panouri pentru Profesori -->
-        <div class="mb-8">
-            <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
-                <h3 class="text-2xl font-bold text-gray-800 mb-4" data-i18n="teacher-panels-title">Panouri pentru Profesori</h3>
-                <p class="text-gray-600 mb-6" data-i18n="teacher-panels-desc">Accesați panoul specific pentru fiecare categorie de instrumente:</p>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <a href="admin-orni.html" class="bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-lg p-6 hover:from-amber-600 hover:to-orange-600 transition shadow-lg hover:shadow-xl">
-                        <div class="text-4xl mb-3">🎹</div>
-                        <h4 class="text-xl font-bold mb-2">ORNI</h4>
-                        <p class="text-amber-100 text-sm" data-i18n="panel-orni-desc">Panou pentru profesorii de ORNI</p>
-                    </a>
-                    <a href="admin-coarde.html" class="bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg p-6 hover:from-green-600 hover:to-emerald-600 transition shadow-lg hover:shadow-xl">
-                        <div class="text-4xl mb-3">🎻</div>
-                        <h4 class="text-xl font-bold mb-2" data-i18n="course-strings">Coarde</h4>
-                        <p class="text-green-100 text-sm" data-i18n="panel-coarde-desc">Panou pentru profesorii de Coarde</p>
-                    </a>
-                    <a href="admin-aerofone.html" class="bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-lg p-6 hover:from-blue-600 hover:to-cyan-600 transition shadow-lg hover:shadow-xl">
-                        <div class="text-4xl mb-3">🎺</div>
-                        <h4 class="text-xl font-bold mb-2" data-i18n="course-aerophones">Aerofone</h4>
-                        <p class="text-blue-100 text-sm" data-i18n="panel-aerofone-desc">Panou pentru profesorii de Aerofone</p>
-                    </a>
-                    <a href="admin-dirijor.html" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg p-6 hover:from-purple-600 hover:to-pink-600 transition shadow-lg hover:shadow-xl">
-                        <div class="text-4xl mb-3">👨‍🎤</div>
-                        <h4 class="text-xl font-bold mb-2" data-i18n="course-conductor">Dirijor</h4>
-                        <p class="text-purple-100 text-sm" data-i18n="panel-dirijor-desc">Panou pentru profesorii de Dirijor</p>
-                    </a>
-                </div>
             </div>
-        </div>
-
-        <!-- Search Bar -->
-        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
-            <div class="flex flex-col md:flex-row gap-4">
-                <input 
-                    type="text" 
-                    id="searchInput"
-                    data-i18n="placeholder-search-admin"
-                    placeholder="Caută după nume sau curs..."
-                    class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-                >
-                <div class="flex items-center text-sm text-gray-600">
-                    <span id="statusIndicator" class="inline-block w-3 h-3 rounded-full bg-green-500 mr-2 animate-pulse"></span>
-                    <span id="statusText" data-i18n="status-sync-active">Sincronizare activă</span>
-                </div>
+            <div class="admin-sync" role="status" aria-live="polite">
+                <span id="statusIndicator" class="admin-sync-dot"></span>
+                <span id="statusText" data-i18n="status-sync-active">Sincronizare activă</span>
             </div>
         </div>
 
         <!-- Statistics Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="admin-stat-grid admin-dashboard-only grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="admin-stat bg-white rounded-xl shadow-lg p-6">
                 <h3 class="text-lg font-semibold text-gray-700 mb-2" data-i18n="stats-total-reg">Total Înregistrări</h3>
                 <p class="text-3xl font-bold text-amber-600" id="totalRegistrations">0</p>
             </div>
-            <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="admin-stat bg-white rounded-xl shadow-lg p-6">
                 <h3 class="text-lg font-semibold text-gray-700 mb-2" data-i18n="stats-total-exams">Total Examene</h3>
                 <p class="text-3xl font-bold text-orange-600" id="totalExams">0</p>
             </div>
-            <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="admin-stat bg-white rounded-xl shadow-lg p-6">
                 <h3 class="text-lg font-semibold text-gray-700 mb-2" data-i18n="stats-total-seminar-reg">Înregistrări Seminare</h3>
                 <p class="text-3xl font-bold text-purple-600" id="totalSeminarRegistrations">0</p>
             </div>
         </div>
 
+        <section class="admin-overview-section admin-dashboard-only admin-course-section" aria-labelledby="courseAdminTitle">
+            <div class="admin-section-heading">
+                <div><h3 id="courseAdminTitle" data-admin-copy="coursesTitle">Administrarea cursurilor</h3><p data-admin-copy="coursesDesc">Acces rapid la instrumentele dedicate fiecărui departament.</p></div>
+            </div>
+            <div class="admin-course-grid">
+                <a href="admin-orni.html" class="admin-course-card"><span class="admin-course-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13M9 8l10-2M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm10-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg></span><span><strong>ORNI</strong><small data-i18n="panel-orni-desc">Panou pentru profesorii de ORNI</small></span><b data-admin-copy="manageCourse">Administrează cursul</b></a>
+                <a href="admin-coarde.html" class="admin-course-card"><span class="admin-course-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 6c0 3 8 3 8 6s-8 3-8 6M5 8h14M5 16h14"/></svg></span><span><strong data-i18n="course-strings">Coarde</strong><small data-i18n="panel-coarde-desc">Panou pentru profesorii de Coarde</small></span><b data-admin-copy="manageCourse">Administrează cursul</b></a>
+                <a href="admin-aerofone.html" class="admin-course-card"><span class="admin-course-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 15h9l5-6h2v8h-2l-5-2M7 12V8m3 4V7m3 5V9M4 13v4"/></svg></span><span><strong data-i18n="course-aerophones">Aerofone</strong><small data-i18n="panel-aerofone-desc">Panou pentru profesorii de Aerofone</small></span><b data-admin-copy="manageCourse">Administrează cursul</b></a>
+                <a href="admin-dirijor.html" class="admin-course-card"><span class="admin-course-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M5 9c4 0 4-3 7-3s3 3 7 3M7 16c2-2 3-3 5-3s3 1 5 3M4 4l3 3m13-3-3 3"/></svg></span><span><strong data-i18n="course-conductor">Dirijor</strong><small data-i18n="panel-dirijor-desc">Panou pentru profesorii de Dirijor</small></span><b data-admin-copy="manageCourse">Administrează cursul</b></a>
+            </div>
+        </section>
+
+
+        <section class="admin-recent admin-dashboard-only" aria-labelledby="recentActivityTitle">
+            <div class="admin-section-heading"><div><h3 id="recentActivityTitle" data-admin-copy="recentTitle">Activitate recentă</h3><p data-admin-copy="recentDesc">Ultimele înregistrări și trimiteri primite.</p></div></div>
+            <div class="admin-recent-grid">
+                <div><h4 data-admin-copy="recentStudents">Înregistrări recente</h4><div id="adminRecentRegistrations" class="admin-recent-list" aria-live="polite"></div></div>
+                <div><h4 data-admin-copy="recentExams">Examene recente</h4><div id="adminRecentExams" class="admin-recent-list" aria-live="polite"></div></div>
+            </div>
+        </section>
+
+        <section class="admin-overview-section admin-dashboard-only" aria-labelledby="quickAdminTitle">
+            <div class="admin-section-heading"><div><h3 id="quickAdminTitle" data-admin-copy="quickTitle">Administrare rapidă</h3><p data-admin-copy="quickDesc">Deschide doar instrumentul de care ai nevoie.</p></div></div>
+            <div class="admin-quick-grid">
+                <a href="admin.html?view=students"><span class="admin-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span><strong data-admin-copy="students">Înregistrări studenți</strong><small data-admin-copy="studentsHint">Căutare, filtre și export</small></span></a>
+                <a href="admin.html?view=exams"><span class="admin-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 13h8M8 17h6"/></svg></span><span><strong data-admin-copy="exams">Trimiteri examene</strong><small data-admin-copy="examsHint">Fișiere și export</small></span></a>
+                <a href="admin.html?view=seminars"><span class="admin-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Zm3 10h3v3H8Z"/></svg></span><span><strong data-admin-copy="seminars">Seminare</strong><small data-admin-copy="seminarsHint">Înscrieri și administrare</small></span></a>
+                <a href="admin.html?view=announcements"><span class="admin-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11v2a2 2 0 0 0 2 2h2l4 4V5L7 9H5a2 2 0 0 0-2 2Zm8-2c4 0 6-2 8-4v14c-2-2-4-4-8-4"/></svg></span><span><strong data-admin-copy="announcements">Anunțuri cursuri</strong><small data-admin-copy="announcementsHint">Publicare și evidență</small></span></a>
+                <a href="admin.html?view=gallery"><span class="admin-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M16 9h.01"/></svg></span><span><strong data-admin-copy="gallery">Galerie foto</strong><small data-admin-copy="galleryHint">Încărcare și albume</small></span></a>
+            </div>
+        </section>
+
+        <section id="teacherAccessSection" class="teacher-access admin-dashboard-only" hidden aria-labelledby="teacherAccessTitle">
+            <div class="teacher-access-heading"><div><p class="teacher-eyebrow" data-teacher-copy="eyebrow">ADMINISTRARE ACCES</p><h3 id="teacherAccessTitle" data-teacher-copy="title">Profesori și acces</h3><p data-teacher-copy="description">Invită profesori și stabilește cursurile și disciplinele pe care le pot administra.</p></div><div class="teacher-heading-actions"><button id="createGeneralInviteButton" type="button" class="teacher-secondary" data-teacher-copy="generalInvite">Creează link general</button><button id="inviteTeacherButton" type="button" class="teacher-primary" data-teacher-copy="invite">+ Invită profesor</button></div></div>
+            <div class="teacher-tabs" role="tablist" aria-label="Administrare profesori"><button id="teacherApplicationsTab" type="button" role="tab" aria-selected="true" aria-controls="teacherApplicationsPanel" data-teacher-copy="applicationsTab">Cereri în așteptare</button><button id="activeTeachersTab" type="button" role="tab" aria-selected="false" aria-controls="activeTeachersPanel" data-teacher-copy="teachersTab">Profesori activi</button></div>
+            <div id="teacherApplicationsPanel" role="tabpanel" aria-labelledby="teacherApplicationsTab">
+                <div id="teacherApplicationsStatus" class="teacher-status" role="status" aria-live="polite">Se încarcă cererile…</div>
+                <div id="teacherApplicationsList" class="teachers-list"></div>
+                <section class="teacher-link-management" aria-labelledby="teacherLinksTitle">
+                    <div class="teacher-subheading teacher-link-management-heading">
+                        <div>
+                            <h4 id="teacherLinksTitle" data-teacher-copy="linksTitle">Linkuri generale</h4>
+                            <p data-teacher-copy="linksDescription">Linkurile permit trimiterea cererilor, fără a acorda automat acces.</p>
+                        </div>
+                        <button id="deleteAllTeacherApplicationLinks" type="button" class="teacher-danger" data-teacher-copy="deleteAllLinks" hidden>Șterge toate linkurile</button>
+                    </div>
+                    <p id="teacherLinksFeedback" class="teacher-status" role="status" aria-live="polite" hidden></p>
+                    <div id="teacherApplicationLinks" class="teacher-links-list"></div>
+                </section>
+            </div>
+            <div id="activeTeachersPanel" role="tabpanel" aria-labelledby="activeTeachersTab" hidden><div class="teacher-toolbar"><label><span data-teacher-copy="search">Caută profesor</span><input id="teacherSearch" type="search" placeholder="Nume sau email" data-teacher-placeholder="searchPlaceholder"></label><label><span data-teacher-copy="course">Curs</span><select id="teacherCourseFilter"><option value="all">Toate cursurile</option></select></label></div><div id="teacherManagementStatus" class="teacher-status" role="status" aria-live="polite">Se încarcă profesorii…</div><div id="teachersList" class="teachers-list"></div></div>
+        </section>
+
+        <div id="adminToolsBar" class="admin-tools-bar" hidden>
+            <div id="adminSearchFields" class="admin-search-fields" hidden>
+                <label for="searchInput" data-admin-copy="searchLabel">Caută în listele deschise</label>
+                <input type="search" id="searchInput" data-i18n="placeholder-search-admin" placeholder="Caută după nume sau curs...">
+            </div>
+            <button type="button" id="adminCloseTools" hidden data-admin-copy="closeTools">Închide instrumentele</button>
+        </div>
+
         <!-- ============================================ -->
         <!-- ÎNREGISTRĂRI STUDENȚI SECTION -->
         <!-- ============================================ -->
-        <div class="mb-12">
+        <div id="student-management" class="admin-management-section mb-12" hidden>
             <div class="bg-gradient-to-r from-amber-500 to-orange-500 rounded-t-xl p-6 mb-0">
                 <h2 class="text-3xl font-bold text-white flex items-center gap-3">
                     <span class="text-4xl">👥</span>
@@ -429,7 +177,7 @@
                     </button>
                     <button 
                         data-course="Aerofone" 
-                        class="course-tab px-6 py-2 rounded-lg font-semibold transition bg-gray-100 text-gray-700 hover:bg-blue-100 hover:text-blue-700"
+                        class="course-tab px-6 py-2 rounded-lg font-semibold transition bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-700"
                     >
                         🎺 <span data-i18n="course-aerophones">Aerofone</span>
                     </button>
@@ -500,7 +248,7 @@
         <!-- ============================================ -->
         <!-- EXAMENE SECTION -->
         <!-- ============================================ -->
-        <div class="mb-12">
+        <div id="exam-management" class="admin-management-section mb-12" hidden>
             <div class="bg-gradient-to-r from-orange-500 to-red-500 rounded-t-xl p-6 mb-0">
                 <h2 class="text-3xl font-bold text-white flex items-center gap-3">
                     <span class="text-4xl">📝</span>
@@ -536,7 +284,7 @@
                     </button>
                     <button 
                         data-exam-course="Aerofone" 
-                        class="exam-course-tab px-6 py-2 rounded-lg font-semibold transition bg-gray-100 text-gray-700 hover:bg-blue-100 hover:text-blue-700"
+                        class="exam-course-tab px-6 py-2 rounded-lg font-semibold transition bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-700"
                     >
                         🎺 <span data-i18n="course-aerophones">Aerofone</span>
                     </button>
@@ -595,7 +343,7 @@
         <!-- ============================================ -->
         <!-- ÎNREGISTRĂRI LA SEMINARE SECTION -->
         <!-- ============================================ -->
-        <div class="mb-12">
+        <div id="seminar-registrations" class="admin-management-section mb-12" hidden>
             <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-t-xl p-6 mb-0">
                 <h2 class="text-3xl font-bold text-white flex items-center gap-3">
                     <span class="text-4xl">📋</span>
@@ -647,7 +395,7 @@
         <!-- ============================================ -->
         <!-- SEMINARE SECTION -->
         <!-- ============================================ -->
-        <div class="mb-12">
+        <div id="seminar-management" class="admin-management-section mb-12" hidden>
             <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-t-xl p-6 mb-0">
                 <h2 class="text-3xl font-bold text-white flex items-center gap-3">
                     <span class="text-4xl">🎓</span>
@@ -800,7 +548,7 @@
         <!-- ============================================ -->
         <!-- ANUNȚURI CURSURI SECTION -->
         <!-- ============================================ -->
-        <div class="mb-12">
+        <div id="announcement-management" class="admin-management-section mb-12" hidden>
             <div class="bg-gradient-to-r from-blue-500 to-cyan-500 rounded-t-xl p-6 mb-0">
                 <h2 class="text-3xl font-bold text-white flex items-center gap-3">
                     <span class="text-4xl">📢</span>
@@ -914,7 +662,7 @@
 
         <!-- GALLERY SECTION -->
         <!-- ============================================ -->
-        <div class="mb-12">
+        <div id="gallery-management" class="admin-management-section mb-12" hidden>
             <div class="bg-gradient-to-r from-green-500 to-emerald-500 rounded-t-xl p-6 mb-0">
                 <h2 class="text-3xl font-bold text-white flex items-center gap-3">
                     <span class="text-4xl">📷</span>
@@ -1087,6 +835,8 @@
         </div>
     </div>
 
+    <script src="admin-dashboard.js?v=20261022-phase-2"></script>
+
     <!-- Firebase SDK -->
     <script>
         window.FirebaseSharedReady.then(async ({
@@ -1103,6 +853,11 @@
 
         // --- CONFIG & CONSTANTS ---
         let adminInitialized = false;
+        let registrationsSynced = false;
+        let examsSynced = false;
+        let seminarsSynced = false;
+        let seminarRegistrationsSynced = false;
+        let announcementsSynced = false;
 
         const ALL_GROUPS = {
             'DIRIJOR': ['Sesia 1 (grupa B)', 'Sesia 2 (grupa A)', 'Sesia 3 (armonie)', 'Sesia 4 (armonie)', 'Sesia 5 (armonie)', 'Sesia 6 (armonie)'],
@@ -1555,10 +1310,20 @@
                 const tReg = document.getElementById('totalRegistrations');
                 const tExa = document.getElementById('totalExams');
                 const tSem = document.getElementById('totalSeminarRegistrations');
+
+                if (window.updateAdminSyncState) {
+                    window.updateAdminSyncState({
+                        ready: registrationsSynced && examsSynced && seminarRegistrationsSynced && seminarsSynced && announcementsSynced
+                    });
+                }
+                window.renderAdminRecentActivity?.(
+                    registrationsSynced ? allRegistrations : null,
+                    examsSynced ? allExams : null
+                );
                 
-                if (tReg) tReg.textContent = registrationsLoaded ? allRegistrations.length : '...';
-                if (tExa) tExa.textContent = examsLoaded ? allExams.length : '...';
-                if (tSem) tSem.textContent = seminarRegistrationsLoaded ? allSeminarRegistrations.length : '...';
+                if (tReg) tReg.textContent = registrationsSynced ? allRegistrations.length : '—';
+                if (tExa) tExa.textContent = examsSynced ? allExams.length : '—';
+                if (tSem) tSem.textContent = seminarRegistrationsSynced ? allSeminarRegistrations.length : '—';
                 
                 const rCount = document.getElementById('registrationsCount');
                 if (rCount) rCount.textContent = registrationsLoaded ? `(${filteredRegistrations.length})` : '';
@@ -1801,7 +1566,10 @@
                 if (!seminarRegistrationsLoaded) { seminarRegistrationsLoaded = true; changed = true; }
                 if (!seminarsLoaded) { seminarsLoaded = true; changed = true; }
                 if (!announcementsLoaded) { announcementsLoaded = true; changed = true; }
-                if (changed) filterData();
+                if (changed) {
+                    window.updateAdminSyncState?.({ error: true });
+                    filterData();
+                }
             }, 5000);
 
             // Listeners
@@ -1809,11 +1577,13 @@
                 onSnapshot(collection(db, 'registrations'), (s) => {
                     try {
                         allRegistrations = sortByDate(s.docs.map(d => ({id: d.id, ...d.data()})), 'timestamp');
+                        registrationsSynced = true;
                         registrationsLoaded = true; 
                         filterData();
                     } catch (e) { console.error("Error processing registrations:", e); }
                 }, (err) => { 
                     console.error("Registrations listener failed:", err);
+                    window.updateAdminSyncState?.({ error: true });
                     registrationsLoaded = true; 
                     filterData(); 
                 });
@@ -1821,11 +1591,13 @@
                 onSnapshot(collection(db, 'exams'), (s) => {
                     try {
                         allExams = sortByDate(s.docs.map(d => ({id: d.id, ...d.data()})), 'timestamp');
+                        examsSynced = true;
                         examsLoaded = true; 
                         filterData();
                     } catch (e) { console.error("Error processing exams:", e); }
                 }, (err) => { 
                     console.error("Exams listener failed:", err);
+                    window.updateAdminSyncState?.({ error: true });
                     examsLoaded = true; 
                     filterData(); 
                 });
@@ -1833,6 +1605,7 @@
                 onSnapshot(collection(db, 'seminars'), (s) => {
                     try {
                         allSeminars = sortByDate(s.docs.map(d => ({id: d.id, ...d.data()})), 'startDate');
+                        seminarsSynced = true;
                         seminarsMap = {}; 
                         s.docs.forEach(d => {
                             const data = d.data();
@@ -1843,6 +1616,7 @@
                     } catch (e) { console.error("Error processing seminars:", e); }
                 }, (err) => { 
                     console.error("Seminars listener failed:", err);
+                    window.updateAdminSyncState?.({ error: true });
                     seminarsLoaded = true; 
                     filterData(); 
                 });
@@ -1850,11 +1624,13 @@
                 onSnapshot(collection(db, 'seminarRegistrations'), (s) => {
                     try {
                         allSeminarRegistrations = sortByDate(s.docs.map(d => ({id: d.id, ...d.data()})), 'createdAt');
+                        seminarRegistrationsSynced = true;
                         seminarRegistrationsLoaded = true; 
                         filterData();
                     } catch (e) { console.error("Error processing seminar registrations:", e); }
                 }, (err) => { 
                     console.error("Seminar registrations listener failed:", err);
+                    window.updateAdminSyncState?.({ error: true });
                     seminarRegistrationsLoaded = true; 
                     filterData(); 
                 });
@@ -1862,15 +1638,20 @@
                 onSnapshot(collection(db, 'courseAnnouncements'), (s) => {
                     try {
                         allAnnouncements = sortByDate(s.docs.map(d => ({id: d.id, ...d.data()})), 'date');
+                        announcementsSynced = true;
                         announcementsLoaded = true; 
                         filterData();
                     } catch (e) { console.error("Error processing announcements:", e); }
                 }, (err) => { 
                     console.error("Announcements listener failed:", err);
+                    window.updateAdminSyncState?.({ error: true });
                     announcementsLoaded = true; 
                     filterData(); 
                 });
-            } catch (e) { console.error("Firestore setup error:", e); }
+            } catch (e) {
+                console.error("Firestore setup error:", e);
+                window.updateAdminSyncState?.({ error: true });
+            }
 
             // Search
             const sInput = document.getElementById('searchInput');
@@ -2560,7 +2341,25 @@
             console.error('Failed to initialize admin dashboard:', error);
         });
     </script>
+    <div id="teacherModal" class="teacher-modal" hidden><div class="teacher-modal-backdrop" data-close-teacher-modal></div><section class="teacher-dialog" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle" tabindex="-1"><header><div><p class="teacher-eyebrow" data-teacher-copy="title">PROFESORI ȘI ACCES</p><h2 id="teacherModalTitle">Invită profesor</h2></div><button id="closeTeacherModal" type="button" aria-label="Închide">×</button></header><form id="teacherForm"><input id="teacherRecordId" type="hidden"><label><span data-teacher-copy="name">Nume complet</span><input id="teacherName" type="text" required autocomplete="name"></label><label><span data-teacher-copy="email">Adresă de email</span><input id="teacherEmail" type="email" required autocomplete="email"></label><fieldset><legend data-teacher-copy="courses">Cursuri</legend><div id="teacherCourses" class="teacher-check-grid"></div></fieldset><div id="teacherSubjects"></div><div id="teacherFormError" class="teacher-form-error" hidden role="alert"></div><footer><button id="cancelTeacherModal" type="button" class="teacher-secondary" data-teacher-copy="cancel">Anulează</button><button id="saveTeacher" type="submit" class="teacher-primary">Trimite invitația</button></footer></form></section></div>
+    <div id="teacherInviteLinkModal" class="teacher-modal teacher-invite-link-modal" hidden>
+      <div class="teacher-modal-backdrop" data-close-invite-link></div>
+      <section class="teacher-dialog teacher-invite-link-dialog" role="dialog" aria-modal="true" aria-labelledby="teacherInviteLinkTitle" aria-describedby="teacherInviteLinkSubtitle" tabindex="-1">
+        <header><div><p class="teacher-eyebrow" data-invite-copy="eyebrow">ACCES PROFESOR</p><h2 id="teacherInviteLinkTitle" data-invite-copy="title">Invitația profesorului este pregătită</h2></div><button id="closeTeacherInviteLink" type="button" aria-label="Închide" data-invite-close-label>×</button></header>
+        <div class="teacher-invite-link-content">
+          <p id="teacherInviteLinkSubtitle" data-invite-copy="subtitle">Copiază linkul securizat și trimite-l profesorului pentru a-și activa accesul.</p>
+          <label class="teacher-invite-url-label" for="teacherInviteUrl" data-invite-copy="fieldLabel">Link securizat</label>
+          <div class="teacher-invite-url-row"><input id="teacherInviteUrl" type="text" readonly spellcheck="false" autocomplete="off"><button id="copyTeacherInviteLink" type="button" class="teacher-primary teacher-copy-link"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg><span data-invite-copy="copy">Copiază linkul</span></button></div>
+          <p id="teacherInviteLinkFeedback" class="teacher-invite-feedback" role="status" aria-live="polite"></p>
+          <p class="teacher-invite-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg><span data-invite-copy="note">Linkul este valabil 7 zile și poate fi utilizat o singură dată.</span></p>
+          <footer class="teacher-invite-link-actions"><a id="openTeacherInviteLink" class="teacher-secondary" href="#" target="_blank" rel="noopener noreferrer"><span data-invite-copy="open">Deschide linkul</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a><button id="dismissTeacherInviteLink" type="button" class="teacher-secondary" data-invite-copy="close">Închide</button></footer>
+        </div>
+      </section>
+    </div>
+    <div id="generalInviteModal" class="teacher-modal" hidden><div class="teacher-modal-backdrop" data-close-general-invite></div><section class="teacher-dialog teacher-small-dialog" role="dialog" aria-modal="true" aria-labelledby="generalInviteTitle" tabindex="-1"><header><div><p class="teacher-eyebrow" data-teacher-copy="generalEyebrow">LINK GENERAL</p><h2 id="generalInviteTitle" data-teacher-copy="generalTitle">Creează link general</h2></div><button id="closeGeneralInvite" type="button" aria-label="Închide">×</button></header><form id="generalInviteForm"><label><span data-teacher-copy="expiresLabel">Valabilitate</span><select id="generalInviteExpiry"><option value="7">7 zile</option><option value="14">14 zile</option><option value="30">30 zile</option><option value="60">60 zile</option></select></label><label><span data-teacher-copy="limitLabel">Număr maxim de cereri (opțional)</span><input id="generalInviteLimit" type="number" min="1" max="1000" inputmode="numeric" placeholder="Fără limită"></label><div id="generalInviteError" class="teacher-form-error" hidden role="alert"></div><footer><button id="cancelGeneralInvite" type="button" class="teacher-secondary" data-teacher-copy="cancel">Anulează</button><button id="saveGeneralInvite" type="submit" class="teacher-primary" data-teacher-copy="createLink">Creează linkul</button></footer></form></section></div>
+    <div id="teacherApplicationModal" class="teacher-modal" hidden><div class="teacher-modal-backdrop" data-close-application></div><section class="teacher-dialog" role="dialog" aria-modal="true" aria-labelledby="teacherApplicationTitle" tabindex="-1"><header><div><p class="teacher-eyebrow" data-teacher-copy="applicationEyebrow">CERERE PROFESOR</p><h2 id="teacherApplicationTitle" data-teacher-copy="applicationTitle">Verifică cererea</h2></div><button id="closeTeacherApplication" type="button" aria-label="Închide">×</button></header><form id="teacherApplicationForm"><input id="teacherApplicationId" type="hidden"><label><span data-teacher-copy="name">Nume complet</span><input id="teacherApplicationName" type="text" readonly></label><label><span data-teacher-copy="email">Adresă de email</span><input id="teacherApplicationEmail" type="email" readonly></label><fieldset><legend data-teacher-copy="approvedCourses">Cursuri de aprobat</legend><p data-teacher-copy="courseAccessHint">Aprobarea oferă acces la toate disciplinele din cursurile bifate.</p><div id="teacherApplicationCourses" class="teacher-check-grid"></div></fieldset><div id="teacherApplicationError" class="teacher-form-error" hidden role="alert"></div><footer><button id="rejectTeacherApplication" type="button" class="teacher-danger" data-teacher-copy="reject">Respinge</button><button id="approveTeacherApplication" type="submit" class="teacher-primary" data-teacher-copy="approve">Aprobă</button></footer></form></section></div>
+    <script type="module" src="admin-teachers.js?v=eliminare-profesor-1"></script>
     <script src="posthog-analytics.js?v=20260530-posthog"></script>
-    <script src="mobile-menu.js?v=20260616-home-redirect"></script>
+    <script src="mobile-menu.js?v=4158e30e56a2"></script>
 </body>
 </html>
