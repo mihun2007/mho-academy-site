@@ -635,14 +635,16 @@
       'leshnevskaya.05@mail.ru',
     ];
     const isTeacherEmail = (email) => teacherEmailAllowlist.includes(String(email || '').trim().toLowerCase());
-    const [appModule, authModule, firestoreModule] = await Promise.all([
+    const [appModule, authModule, firestoreModule, sessionModule] = await Promise.all([
       import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
       import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js'),
       import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),
+      import('./student-session.mjs?v=1'),
     ]);
     const app = appModule.getApps().length ? appModule.getApp() : appModule.initializeApp(firebaseConfig);
     const auth = authModule.getAuth(app);
     const db = firestoreModule.getFirestore(app);
+    const studentSession = await sessionModule.startStudentSession(auth, authModule);
     const userHasAdminAccess = (profile, userEmail = '') => {
       const email = profile?.email || userEmail;
       if (isTeacherEmail(email)) return true;
@@ -677,6 +679,7 @@
     return {
       auth,
       db,
+      studentSession,
       onAuthStateChanged: authModule.onAuthStateChanged,
       signOut: authModule.signOut,
       getUserProfile,

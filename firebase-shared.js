@@ -72,11 +72,13 @@
       firebaseAuthModule,
       firebaseFirestoreModule,
       firebaseStorageModule,
+      sessionModule,
     ] = await Promise.all([
       import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
       import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js'),
       import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),
       import('https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js'),
+      import('./student-session.mjs?v=1'),
     ]);
 
     const { getApp, getApps, initializeApp } = firebaseAppModule;
@@ -95,6 +97,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const storage = getStorage(app);
+    const studentSession = await sessionModule.startStudentSession(auth, firebaseAuthModule);
 
     async function ensureUserProfile(user, extra = {}) {
       const userRef = doc(db, 'users', user.uid);
@@ -183,6 +186,7 @@
       auth,
       db,
       storage,
+      studentSession,
       onAuthStateChanged,
       signOut,
       serverTimestamp,

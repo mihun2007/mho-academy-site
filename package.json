@@ -4,7 +4,7 @@
   "description": "Static HTML + Firebase website for MHO Music Academy",
   "scripts": {
     "serve": "python3 -m http.server 8000",
-    "test": "node --test ghid-mho.test.mjs"
+    "test": "node --test ghid-mho.test.mjs student-session.test.mjs"
   },
   "keywords": [
     "music",

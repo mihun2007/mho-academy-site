@@ -17,7 +17,7 @@
     <script src="i18n.js?v=student-telegram-1"></script>
     <script src="safe-dom.js"></script>
     <script src="exam-config.js"></script>
-    <script src="firebase-shared.js?v=portal-20261202"></script>
+    <script src="firebase-shared.js?v=session-20261203"></script>
 
 </head>
 <body class="dashboard-page">
@@ -531,6 +531,7 @@
             const {
                 auth,
                 db,
+                studentSession,
                 onAuthStateChanged,
                 signOut,
                 getUserProfile,
@@ -620,8 +621,10 @@
             }
 
             onAuthStateChanged(auth, watchDashboard);
-            window.addEventListener('pageshow', (event) => {
-                if (event.persisted) watchDashboard(auth.currentUser);
+            window.addEventListener('pageshow', async (event) => {
+                if (!event.persisted) return;
+                const user = await studentSession.resume();
+                if (user) watchDashboard(user);
             });
 
             window.addEventListener('mho:language-change', render);
