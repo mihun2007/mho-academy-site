@@ -1,6 +1,7 @@
 const { createHash, randomBytes, timingSafeEqual } = require('node:crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
 const { FieldValue, Timestamp } = require('firebase-admin/firestore');
+const { STUDENT_TELEGRAM_COURSES } = require('./student-telegram-access');
 const { normalizeRegistrationCourse, ownsRegistration } = require('./registration-identity');
 
 const ORIGIN = 'https://scmcourse.org';
@@ -12,9 +13,12 @@ const LINK_TOKEN = /^[A-Za-z0-9_-]{32}$/;
 const BOT_TOKEN = /^\d+:[A-Za-z0-9_-]{20,}$/;
 const WEBHOOK_SECRET = /^[A-Za-z0-9_-]{32,256}$/;
 const REQUEST_ID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
-const COURSES = new Set(['ORNI', 'Dirijor', 'Aerofone', 'Coarde']);
-const LINK_PATHS = new Set(['/dashboard.html', '/noutati.html', '/exam.html', '/materiale.html', '/curs.html']);
-const LINK_PARAMS = new Set(['course', 'instrument', 'session', 'group']);
+const COURSES = new Set(STUDENT_TELEGRAM_COURSES);
+const LINK_PATHS = new Set([
+  '/dashboard.html', '/noutati.html', '/exam.html', '/materiale.html', '/curs.html',
+  '/galerie.html', '/repertoriu-dirijor.html', '/profesori-vocal-dirijor.html',
+]);
+const LINK_PARAMS = new Set(['course', 'instrument', 'session', 'group', 'album']);
 const INACTIVE = new Set(['archived', 'canceled', 'cancelled', 'inactive', 'deleted', 'pending', 'withdrawn', 'rejected']);
 
 const copy = {
@@ -46,17 +50,6 @@ const isActive = (row) => row && row.active !== false && row.isActive !== false 
 function requireUser(request) {
   if (!request.auth?.uid) throw new HttpsError('unauthenticated', 'Authentication required.');
   return request.auth;
-}
-
-function isStudentTelegramAdmin({ admin, email, emailVerified }) {
-  return admin === true || (emailVerified === true && normalizedEmail(email) === 'samymihail2023@gmail.com');
-}
-
-function requireStudentTelegramAdmin(request) {
-  const auth = requireUser(request);
-  const { admin, email, email_verified: emailVerified } = auth.token;
-  if (isStudentTelegramAdmin({ admin, email, emailVerified })) return auth.uid;
-  throw new HttpsError('permission-denied', 'Administrator access required.');
 }
 
 async function getEnrollment(db, auth) {
@@ -213,7 +206,10 @@ function audienceInput(value) {
   if (value?.kind === 'all') return { kind: 'all' };
   if (value?.kind === 'student') {
     const email = normalizedEmail(value.email);
-    if (email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { kind: 'student', email };
+    if (email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (value.course == null || value.course === '') return { kind: 'student', email };
+      if (COURSES.has(value.course)) return { kind: 'student', email, course: value.course };
+    }
   }
   if (value?.kind === 'course' && COURSES.has(value.course)) {
     const audience = { kind: 'course', course: value.course };
@@ -229,7 +225,7 @@ function audienceInput(value) {
   throw new HttpsError('invalid-argument', 'Select valid recipients.');
 }
 
-function broadcastLink(value) {
+function broadcastLink(value, staff, audience) {
   if (value == null || value === '') return '';
   if (typeof value !== 'string' || value.length > 400 || !value.startsWith('/') || value.startsWith('//') ||
     /[\\\p{Cc}\p{Cf}]/u.test(value)) throw new HttpsError('invalid-argument', 'Invalid notification link.');
@@ -239,10 +235,21 @@ function broadcastLink(value) {
     (url.hash && (url.pathname !== '/dashboard.html' || url.hash !== '#exam-tasks'))) {
     throw new HttpsError('invalid-argument', 'Invalid notification link.');
   }
+  const linkedCourse = url.searchParams.get('course') ||
+    (['/repertoriu-dirijor.html', '/profesori-vocal-dirijor.html'].includes(url.pathname) ? 'Dirijor' : '');
+  if (!staff.admin && linkedCourse && linkedCourse !== audience.course) {
+    throw new HttpsError('permission-denied', 'The link belongs to a different course.');
+  }
   return url.href;
 }
 
-function createStudentTelegramBroadcasts(db, { getConfig, resolveAudience, dispatch, now = Date.now }) {
+function authorizeBroadcast(staff, audience) {
+  if (!staff.admin && (!audience.course || !staff.courses.includes(audience.course))) {
+    throw new HttpsError('permission-denied', 'Select an assigned course.');
+  }
+}
+
+function createStudentTelegramBroadcasts(db, { getConfig, getStaffAccess, resolveAudience, dispatch, now = Date.now }) {
   const previews = db.collection('studentTelegramBroadcastPreviews');
   const broadcasts = db.collection('studentTelegramBroadcasts');
 
@@ -251,9 +258,11 @@ function createStudentTelegramBroadcasts(db, { getConfig, resolveAudience, dispa
   }
 
   async function preview(request) {
-    const uid = requireStudentTelegramAdmin(request);
+    const { uid } = requireUser(request);
+    const staff = await getStaffAccess(uid);
     await requireEnabled();
     const audience = audienceInput(request.data?.audience);
+    authorizeBroadcast(staff, audience);
     const uids = await resolveAudience(audience);
     if (!uids.length) return { count: 0, previewToken: null };
     const previewToken = randomBytes(24).toString('base64url');
@@ -265,7 +274,8 @@ function createStudentTelegramBroadcasts(db, { getConfig, resolveAudience, dispa
   }
 
   async function queue(request) {
-    const uid = requireStudentTelegramAdmin(request);
+    const { uid } = requireUser(request);
+    const staff = await getStaffAccess(uid);
     await requireEnabled();
     const { requestId, previewToken, message, link } = request.data || {};
     if (typeof requestId !== 'string' || !REQUEST_ID.test(requestId) ||
@@ -275,12 +285,15 @@ function createStudentTelegramBroadcasts(db, { getConfig, resolveAudience, dispa
       throw new HttpsError('invalid-argument', 'Invalid notification message.');
     }
     const text = message.trim();
-    const url = broadcastLink(link);
-    const inputHash = hash(JSON.stringify([previewToken, text, url]));
     const broadcastId = hash(`${uid}:${requestId}`);
     const job = broadcasts.doc(broadcastId);
     const receipt = (existing) => {
-      if (existing.get('inputHash') !== inputHash) throw new HttpsError('already-exists', 'This request has already been used.');
+      const existingAudience = existing.get('audience');
+      authorizeBroadcast(staff, existingAudience);
+      const url = broadcastLink(link, staff, existingAudience);
+      if (existing.get('inputHash') !== hash(JSON.stringify([previewToken, text, url]))) {
+        throw new HttpsError('already-exists', 'This request has already been used.');
+      }
       return { status: 'queued', count: existing.get('count'), broadcastId };
     };
     const existing = await job.get();
@@ -291,6 +304,9 @@ function createStudentTelegramBroadcasts(db, { getConfig, resolveAudience, dispa
     if (!observed || observed.uid !== uid || !(observed.expiresAt?.toMillis() > now())) {
       throw new HttpsError('failed-precondition', 'Preview the recipients again.');
     }
+    authorizeBroadcast(staff, observed.audience);
+    const url = broadcastLink(link, staff, observed.audience);
+    const inputHash = hash(JSON.stringify([previewToken, text, url]));
     const uids = await resolveAudience(observed.audience);
     const recipientsJson = JSON.stringify(uids);
     if (hash(recipientsJson) !== observed.recipientsHash) {
@@ -308,7 +324,7 @@ function createStudentTelegramBroadcasts(db, { getConfig, resolveAudience, dispa
       }
       tx.create(job, {
         uid, audience: observed.audience, uids, count: uids.length, text, url,
-        inputHash, status: 'queued', createdAt: FieldValue.serverTimestamp(),
+        inputHash, staffScoped: !staff.admin, status: 'queued', createdAt: FieldValue.serverTimestamp(),
         expiresAt: Timestamp.fromMillis(now() + DELIVERY_LIFETIME),
       });
       tx.delete(intent);
@@ -320,6 +336,15 @@ function createStudentTelegramBroadcasts(db, { getConfig, resolveAudience, dispa
     if (!(await getConfig()).enabled || !event.data) return;
     const job = event.data.data();
     if (!job || !(job.expiresAt?.toMillis() > now())) return;
+    if (job.staffScoped) {
+      try {
+        authorizeBroadcast(await getStaffAccess(job.uid), job.audience);
+      } catch (error) {
+        if (error.code !== 'permission-denied') throw error;
+        await event.data.ref.update({ status: 'cancelled', updatedAt: FieldValue.serverTimestamp() });
+        return;
+      }
+    }
     const result = await dispatch({
       eventId: `broadcast:${event.data.id}`,
       uids: job.uids, audience: job.audience, text: job.text, url: job.url,
@@ -367,7 +392,6 @@ function createTelegramTransport(getToken, fetchMessage = fetch) {
 
 module.exports = {
   BOT_USERNAME,
-  isStudentTelegramAdmin,
   createStudentTelegramPairing,
   createStudentTelegramBroadcasts,
   createTelegramTransport,

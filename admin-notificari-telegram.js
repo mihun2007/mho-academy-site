@@ -4,12 +4,14 @@ const copy = {
   ro: {
     checking: 'Verificăm accesul',
     checkingDetails: 'Verificăm rolul tău înainte de a deschide panoul.',
+    accessErrorTitle: 'Accesul nu a putut fi verificat',
     accessError: 'Nu am putut verifica accesul. Reîncarcă pagina.',
     navigation: 'Navigare',
     administration: 'Administrare',
     back: 'Înapoi la administrare',
     title: 'Notificări Telegram',
     description: 'Trimite un mesaj cursanților care au conectat Telegram și au activat notificările.',
+    teacherDescription: 'Trimite un mesaj cursanților din cursurile tale care au activat notificările Telegram.',
     audience: 'Destinatari',
     student: 'Un cursant',
     courseAudience: 'Un curs',
@@ -42,7 +44,7 @@ const copy = {
     cancel: 'Înapoi la mesaj',
     send: 'Trimite notificarea',
     queueBusy: 'Se pregătește trimiterea…',
-    denied: 'Doar administratorii Academiei pot trimite aceste notificări.',
+    denied: 'Contul tău nu are acces la trimiterea acestor notificări.',
     noneStudent: 'Cursantul nu a fost găsit sau nu are notificări Telegram active.',
     none: 'Niciun cursant cu notificări Telegram active nu corespunde selecției.',
     previewError: 'Nu am putut verifica destinatarii. Încearcă din nou.',
@@ -54,12 +56,14 @@ const copy = {
   ru: {
     checking: 'Проверяем доступ',
     checkingDetails: 'Проверяем вашу роль перед открытием панели.',
+    accessErrorTitle: 'Не удалось проверить доступ',
     accessError: 'Не удалось проверить доступ. Обновите страницу.',
     navigation: 'Навигация',
     administration: 'Управление',
     back: 'Назад к управлению',
     title: 'Уведомления Telegram',
     description: 'Отправьте сообщение учащимся, которые подключили Telegram и включили уведомления.',
+    teacherDescription: 'Отправьте сообщение учащимся ваших курсов, которые включили уведомления в Telegram.',
     audience: 'Получатели',
     student: 'Один учащийся',
     courseAudience: 'Один курс',
@@ -92,7 +96,7 @@ const copy = {
     cancel: 'Назад к сообщению',
     send: 'Отправить уведомление',
     queueBusy: 'Готовим отправку…',
-    denied: 'Только администраторы Академии могут отправлять эти уведомления.',
+    denied: 'У вашей учётной записи нет доступа к отправке этих уведомлений.',
     noneStudent: 'Учащийся не найден или у него отключены уведомления Telegram.',
     none: 'По вашему выбору нет учащихся с активными уведомлениями Telegram.',
     previewError: 'Не удалось проверить получателей. Попробуйте снова.',
@@ -120,8 +124,11 @@ const links = {
 
 const byId = (id) => document.getElementById(id);
 const main = byId('telegramAdminMain');
+const accessLoading = byId('adminAccessLoading');
+const accessDenied = byId('telegramAdminDenied');
 const form = byId('telegramBroadcastForm');
 const audienceFields = byId('telegramAudienceFields');
+const allAudienceOption = byId('telegramAllAudienceOption');
 const messageFields = byId('telegramMessageFields');
 const emailField = byId('telegramRecipientEmail');
 const courseField = byId('telegramRecipientCourse');
@@ -137,6 +144,7 @@ const confirmError = byId('telegramConfirmStatus');
 const cancelButton = byId('telegramCancelButton');
 const sendButton = byId('telegramSendButton');
 
+let access = { admin: false, courses: [] };
 let draft = null;
 let previewing = false;
 let queuing = false;
@@ -147,7 +155,9 @@ const language = () => window.i18n?.getLanguage?.() === 'ru' ? 'ru' : 'ro';
 const words = () => copy[language()];
 const numeric = (number) => number.toLocaleString(language());
 const audienceKind = () => form.elements.audience.value;
+const usesRecipientCourse = kind => kind === 'course' || (kind === 'student' && !access.admin);
 const errorCode = (error) => error?.code?.split('/').pop();
+const accessError = error => ['permission-denied', 'unauthenticated'].includes(errorCode(error));
 
 function courseName(course) {
   const i18nKey = `materials-course-${course.toLowerCase()}`;
@@ -195,21 +205,23 @@ function buildLink() {
   const destination = links[destinationField.value];
   if (!destination) return '';
   if (!destination.course) return destination.path;
-  const course = audienceKind() === 'course' ? courseField.value : linkCourseField.value;
-  return courses.includes(course) ? `${destination.path}?${new URLSearchParams({ course })}` : '';
+  const course = usesRecipientCourse(audienceKind()) ? courseField.value : linkCourseField.value;
+  return access.courses.includes(course) ? `${destination.path}?${new URLSearchParams({ course })}` : '';
 }
 
 function updateFilters() {
   const kind = audienceKind();
   const courseAudience = kind === 'course';
+  const chooseCourse = usesRecipientCourse(kind);
   byId('telegramStudentFilter').hidden = kind !== 'student';
+  byId('telegramCourseFilter').hidden = !chooseCourse;
   byId('telegramCourseFilters').hidden = !courseAudience;
   byId('telegramAllAudience').hidden = kind !== 'all';
   emailField.disabled = kind !== 'student';
-  courseField.disabled = !courseAudience;
+  courseField.disabled = !chooseCourse;
   sessionField.disabled = groupField.disabled = !courseAudience || !courseField.value;
 
-  const separateLinkCourse = Boolean(links[destinationField.value]?.course) && !courseAudience;
+  const separateLinkCourse = Boolean(links[destinationField.value]?.course) && !chooseCourse;
   byId('telegramLinkCourseField').hidden = !separateLinkCourse;
   linkCourseField.disabled = !separateLinkCourse;
   const link = buildLink();
@@ -240,7 +252,9 @@ function setStatus(key, { error = false, count = 0 } = {}) {
 }
 
 function audienceDescription(audience) {
-  if (audience.kind === 'student') return audience.email;
+  if (audience.kind === 'student') {
+    return audience.course ? `${audience.email} · ${courseName(audience.course)}` : audience.email;
+  }
   if (audience.kind === 'all') return words().allDescription;
   return [
     courseName(audience.course),
@@ -273,8 +287,8 @@ function updateCopy() {
   document.querySelectorAll('[data-telegram-aria]').forEach(node => {
     node.setAttribute('aria-label', text[node.dataset.telegramAria]);
   });
-  fillOptions(courseField, courses, text.selectCourse, courseName);
-  fillOptions(linkCourseField, courses, text.selectCourse, courseName);
+  fillOptions(courseField, access.courses, text.selectCourse, courseName);
+  fillOptions(linkCourseField, access.courses, text.selectCourse, courseName);
   fillOptions(destinationField, Object.keys(links), text.noLink, (key) => text[key]);
   updateCourseFilters();
   updateFilters();
@@ -288,8 +302,8 @@ function collectDraft() {
   const kind = audienceKind();
   const audience = { kind };
   if (kind === 'student') audience.email = emailField.value.trim().toLowerCase();
+  if (usesRecipientCourse(kind)) audience.course = courseField.value;
   if (kind === 'course') {
-    audience.course = courseField.value;
     if (sessionField.value) audience.session = sessionField.value;
     if (groupField.value) audience.group = groupField.value;
   }
@@ -318,6 +332,7 @@ async function previewRecipients(event) {
   event.preventDefault();
   if (main.hidden || previewing || queuing || !form.reportValidity()) return;
   const values = collectDraft();
+  if (!access.admin && !access.courses.includes(values.audience.course)) return;
   if (!values.message) {
     messageField.setCustomValidity(words().messageRequired);
     messageField.reportValidity();
@@ -348,7 +363,7 @@ async function previewRecipients(event) {
     showConfirmation();
   } catch (error) {
     const code = errorCode(error);
-    const reason = ['permission-denied', 'unauthenticated'].includes(code) ? 'denied'
+    const reason = accessError(error) ? 'denied'
       : code === 'resource-exhausted' ? 'rateLimit' : 'previewError';
     setStatus(reason, { error: true });
     status.focus();
@@ -387,7 +402,7 @@ async function queueMessage() {
       setStatus('previewExpired', { error: true });
       status.focus();
     } else {
-      dialogMessage = ['permission-denied', 'unauthenticated'].includes(code) ? 'denied'
+      dialogMessage = accessError(error) ? 'denied'
         : code === 'resource-exhausted' ? 'rateLimit' : 'queueError';
     }
   } finally {
@@ -421,15 +436,47 @@ dialog.addEventListener('cancel', event => {
   if (!queuing) returnToMessage();
 });
 window.addEventListener('mho:language-change', updateCopy);
-window.AdminAccessReady.then(async () => {
-  const { auth } = await window.FirebaseSharedReady;
-  const user = auth.currentUser;
-  const claims = user && (await user.getIdTokenResult()).claims;
-  const isOwner = user?.emailVerified && user.email?.toLowerCase() === 'samymihail2023@gmail.com';
-  main.hidden = !(claims?.admin === true || isOwner);
-  byId('telegramAdminDenied').hidden = !main.hidden;
-}).catch(() => {
-  byId('telegramAccessStatus').dataset.telegramCopy = 'accessError';
-  updateCopy();
-});
+
+async function initializeAccess() {
+  try {
+    await window.AdminAccessReady;
+    accessLoading.classList.remove('hidden');
+    const result = await call('getStudentTelegramBroadcastAccess', {});
+    if (typeof result?.admin !== 'boolean' || !Array.isArray(result.courses)) {
+      throw new Error('Invalid access result');
+    }
+
+    access = {
+      admin: result.admin,
+      courses: result.admin ? courses : courses.filter(course => result.courses.includes(course)),
+    };
+    allAudienceOption.hidden = allAudienceOption.firstElementChild.disabled = !access.admin;
+    byId('telegramDescription').dataset.telegramCopy = access.admin ? 'description' : 'teacherDescription';
+    updateCopy();
+
+    const requestedCourse = new URLSearchParams(location.search).get('course');
+    if (access.courses.includes(requestedCourse)) {
+      courseField.value = requestedCourse;
+      form.elements.audience.value = 'course';
+    } else if (!access.admin && access.courses.length === 1) {
+      courseField.value = access.courses[0];
+    }
+    updateCourseFilters();
+    updateFilters();
+    main.hidden = !access.admin && access.courses.length === 0;
+    accessDenied.hidden = !main.hidden;
+    accessLoading.classList.add('hidden');
+  } catch (error) {
+    if (accessError(error) && document.documentElement.classList.contains('admin-authenticated')) {
+      accessDenied.hidden = false;
+      accessLoading.classList.add('hidden');
+      return;
+    }
+    byId('telegramAccessTitle').dataset.telegramCopy = 'accessErrorTitle';
+    byId('telegramAccessStatus').dataset.telegramCopy = 'accessError';
+    updateCopy();
+  }
+}
+
 updateCopy();
+initializeAccess();

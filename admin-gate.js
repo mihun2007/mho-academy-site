@@ -27,6 +27,24 @@
     if (contentRoot) {
       contentRoot.removeAttribute('aria-hidden');
     }
+    addCourseTelegramShortcut();
+  }
+
+  function addCourseTelegramShortcut() {
+    const course = document.body?.dataset.course;
+    const header = document.querySelector('.course-admin-shell .course-admin-header');
+    if (!header || !['ORNI', 'Dirijor', 'Aerofone', 'Coarde'].includes(course) ||
+      header.querySelector('[data-course-telegram-shortcut]')) return;
+    const link = document.createElement('a');
+    link.href = `admin-notificari-telegram.html?course=${course}`;
+    link.className = 'course-admin-back';
+    link.dataset.courseTelegramShortcut = '';
+    link.dataset.i18n = 'student-telegram-notifications';
+    const render = () => { link.textContent = document.documentElement.lang === 'ru'
+      ? 'Уведомления в Telegram' : 'Notificări Telegram'; };
+    render();
+    window.addEventListener('mho:language-change', render);
+    header.append(link);
   }
 
   function showLoadingState() {

@@ -51,9 +51,9 @@
             <div>
                 <h2 class="text-3xl font-bold text-gray-800 mb-2" data-admin-copy="title">Panou de administrare</h2>
                 <p class="text-gray-600" data-admin-copy="subtitle">Toată activitatea academiei într-un singur loc.</p>
-            <div id="telegramAdminShortcut" class="mt-4" hidden>
-                <a href="admin-notificari-telegram.html" class="underline font-semibold" data-i18n="student-telegram-notifications">Notificări Telegram</a>
-            </div>
+                <div class="mt-4">
+                    <a href="admin-notificari-telegram.html" class="underline font-semibold" data-i18n="student-telegram-notifications">Notificări Telegram</a>
+                </div>
             </div>
             <div class="admin-sync" role="status" aria-live="polite">
                 <span id="statusIndicator" class="admin-sync-dot"></span>
@@ -1913,6 +1913,7 @@
             // Disable submit button
             galleryUploadBtn.disabled = true;
             setGalleryUploadButtonText(`${window.i18n.t('status-sending')} ${files.length}...`);
+            const galleryUploadId = crypto.randomUUID();
             const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
             let uploadedCount = 0;
             let failedCount = 0;
@@ -1960,6 +1961,7 @@
                             course: course,
                             year: parseInt(year),
                             albumKey: `${course}_${year}`,
+                            galleryUploadId,
                             folderPath: `gallery/${course}/${year}`,
                             imageURL: downloadURL,
                             storagePath: storageRef.fullPath,
@@ -2329,11 +2331,6 @@
 
             adminInitialized = true;
             if (adminDashboard) adminDashboard.classList.remove('hidden');
-            user.getIdTokenResult().then(({ claims }) => {
-                const shortcut = document.getElementById('telegramAdminShortcut');
-                const isOwner = user.emailVerified && user.email?.toLowerCase() === 'samymihail2023@gmail.com';
-                if (claims.admin === true || isOwner) shortcut.hidden = false;
-            }).catch(() => {});
             initializeFirebaseData();
             initializeGallery();
         });

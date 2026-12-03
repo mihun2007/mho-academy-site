@@ -12,6 +12,7 @@ const {createTeacherApplicationTelegramHandler}=require('./teacher-application-t
 const {createTeacherTelegramLinkHandler,createTeacherTelegramWebhookHandler}=require('./teacher-telegram-pairing');
 const {createTeacherTelegramApprovalHandlers}=require('./teacher-telegram-approval');
 const {createStudentTelegramFunctions}=require('./student-telegram-functions');
+const {legacyTeacherEmails}=require('./student-telegram-access');
 initializeApp();const db=getFirestore();
 Object.assign(exports, createStudentTelegramFunctions(db));
 
@@ -664,7 +665,6 @@ exports.listTeacherResources=onCall(async request=>{if(!request.auth||request.au
 // reservations are isolated per edition. Browser clients never update counts.
 const REPERTOIRE_COURSE='Dirijor';
 const REPERTOIRE_LEVELS = new Set(['1', '2', '3', '4', '5', '6', '1-2', '3-4', '5-6']);
-const legacyTeacherEmails=new Set(['pavlik.pirau@mail.ru','nichitapalka@gmail.com','sarkovavita@gmail.com','0607elena1999@gmail.com','akkordion0404@gmail.com','pavelmanaf0@gmail.com','meradji.ser09@gmail.com','costas.christina95@gmail.com','sharkov.oleg@internet.ru','evelino4ka.069@gmail.com','stefankoalina9@gmail.com','leshnevskaya.05@mail.ru']);
 function repertoireLevel(value) {
   const level = String(value || '').trim()
     .replace(/^(?:Sesia|Curs)\s*/i, '')

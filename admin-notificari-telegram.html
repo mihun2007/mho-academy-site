@@ -11,14 +11,14 @@
     <link rel="stylesheet" href="mobile.css?v=86d8ebced391" />
     <link rel="stylesheet" href="admin-dashboard.css?v=20261022-phase-2" />
     <link rel="stylesheet" href="admin-repertoire.css?v=export-alegeri-1" />
-    <link rel="stylesheet" href="admin-notificari-telegram.css?v=1" />
+    <link rel="stylesheet" href="admin-notificari-telegram.css?v=2" />
     <script src="i18n.js?v=20260603-bilingual-membership"></script>
     <script src="firebase-shared.js?v=portal-20261202"></script>
   </head>
   <body class="admin-page repertoire-page telegram-admin-page">
     <div id="adminAccessLoading">
       <div class="repertoire-access-card" role="status">
-        <h1 data-telegram-copy="checking">Verificăm accesul</h1>
+        <h1 id="telegramAccessTitle" data-telegram-copy="checking">Verificăm accesul</h1>
         <p id="telegramAccessStatus" data-telegram-copy="checkingDetails">Verificăm rolul tău înainte de a deschide panoul.</p>
       </div>
     </div>
@@ -26,7 +26,7 @@
     <div id="adminDashboard" class="hidden">
       <main class="repertoire-shell telegram-admin-denied" id="telegramAdminDenied" hidden>
         <h1 data-telegram-copy="title">Notificări Telegram</h1>
-        <p data-telegram-copy="denied">Doar administratorii Academiei pot trimite aceste notificări.</p>
+        <p data-telegram-copy="denied">Contul tău nu are acces la trimiterea acestor notificări.</p>
         <a class="repertoire-back" href="admin.html" data-telegram-copy="back">Înapoi la administrare</a>
       </main>
 
@@ -44,7 +44,7 @@
         <header class="repertoire-header telegram-admin-heading">
           <div>
             <h1 data-telegram-copy="title">Notificări Telegram</h1>
-            <p data-telegram-copy="description">Trimite un mesaj cursanților care au conectat Telegram și au activat notificările.</p>
+            <p id="telegramDescription" data-telegram-copy="description">Trimite un mesaj cursanților care au conectat Telegram și au activat notificările.</p>
           </div>
         </header>
 
@@ -57,8 +57,13 @@
                 <div class="telegram-admin-audiences">
                   <label><input type="radio" name="audience" value="student" checked /><span data-telegram-copy="student">Un cursant</span></label>
                   <label><input type="radio" name="audience" value="course" /><span data-telegram-copy="courseAudience">Un curs</span></label>
-                  <label><input type="radio" name="audience" value="all" /><span data-telegram-copy="all">Toți abonații</span></label>
+                  <label id="telegramAllAudienceOption" hidden><input type="radio" name="audience" value="all" disabled /><span data-telegram-copy="all">Toți abonații</span></label>
                 </div>
+
+                <label id="telegramCourseFilter" class="telegram-admin-field" hidden>
+                  <span data-telegram-copy="course">Curs</span>
+                  <select id="telegramRecipientCourse" required disabled></select>
+                </label>
 
                 <label id="telegramStudentFilter" class="telegram-admin-field">
                   <span data-telegram-copy="email">Emailul cursantului</span>
@@ -66,10 +71,6 @@
                 </label>
 
                 <div id="telegramCourseFilters" class="telegram-admin-filters" hidden>
-                  <label class="telegram-admin-field telegram-admin-full">
-                    <span data-telegram-copy="course">Curs</span>
-                    <select id="telegramRecipientCourse" required disabled></select>
-                  </label>
                   <label class="telegram-admin-field">
                     <span data-telegram-copy="session">Nivel / sesiune</span>
                     <select id="telegramRecipientSession" disabled></select>
@@ -143,6 +144,6 @@
     </div>
     <script src="admin-gate.js"></script>
     <script src="mobile-menu.js?v=portal-20261202"></script>
-    <script type="module" src="admin-notificari-telegram.js?v=1"></script>
+    <script type="module" src="admin-notificari-telegram.js?v=2"></script>
   </body>
 </html>

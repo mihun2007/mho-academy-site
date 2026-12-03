@@ -3,6 +3,10 @@ html:not(.admin-authenticated) .telegram-admin-page #adminDashboard,
   display: none !important;
 }
 
+.admin-authenticated .telegram-admin-page #adminAccessLoading:not(.hidden) {
+  display: flex !important;
+}
+
 .telegram-admin-page .repertoire-shell {
   width: min(calc(100% - 40px), 1090px);
 }
@@ -59,8 +63,7 @@ html:not(.admin-authenticated) .telegram-admin-page #adminDashboard,
 }
 
 .telegram-admin-filters > :only-child,
-.telegram-admin-filters > .telegram-admin-field:first-child:has(+ [hidden]),
-.telegram-admin-full {
+.telegram-admin-filters > .telegram-admin-field:first-child:has(+ [hidden]) {
   grid-column: 1 / -1;
 }
 
@@ -68,6 +71,10 @@ html:not(.admin-authenticated) .telegram-admin-page #adminDashboard,
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.45rem;
+}
+
+.telegram-admin-audiences:has(#telegramAllAudienceOption[hidden]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .telegram-admin-audiences label {

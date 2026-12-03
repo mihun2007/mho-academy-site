@@ -6,6 +6,7 @@ const { publicSiteOrigin } = require('./invitation-url');
 const { FIRST_TIME_GROUP, normalizeRegistrationCourse, ownsRegistration } = require('./registration-identity');
 
 const DAY_MS = 86_400_000;
+const GALLERY_LEGACY_BATCH_MS = 5 * 60_000;
 const LEASE_MS = 75_000;
 const DELIVERY_BUDGET_MS = 6 * 60_000;
 const TIME_ZONE = 'Europe/Chisinau';
@@ -16,12 +17,13 @@ const closedStates = new Set([
 ]);
 const generalNames = new Set(['__all__', 'all', 'general', 'toate cursurile', 'toate', 'все курсы', 'общие']);
 const groupNames = new Map(['A', 'B', 'G', 'V', 'Armonie', FIRST_TIME_GROUP].map(value => [value.toLowerCase(), value]));
-const courseAliases = new Map([['vioristi', 'Coarde'], ['cursuri de dirijor', 'Dirijor']]);
+const courseAliases = new Map([['vioristi', 'Coarde'], ['dirijori', 'Dirijor'], ['cursuri de dirijor', 'Dirijor']]);
 const courseFields = ['course', 'courseType', 'selectedCourse', 'courseId', 'targetCourse'];
 const levelFields = ['session', 'theorySession', 'courseLevel', 'currentCourseLevel', 'level', 'targetSession'];
 const groupFields = ['group', 'studentGroup', 'targetGroup'];
 const subjectFields = ['instrumentSlug', 'instrument', 'subject', 'targetInstrument'];
-const supportedPublications = new Set(['examAssignments', 'theory_exams', 'courseMaterials', 'courseAnnouncements', 'announcements', 'seminars']);
+const galleryBatchId = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+const repertoireCollections = new Set(['repertoireSongs', 'repertoireEditions']);
 const assignmentLabel = { ro: 'Sarcină de examen nouă', ru: 'Новое экзаменационное задание' };
 const publicationLabels = {
   examAssignments: assignmentLabel,
@@ -30,6 +32,10 @@ const publicationLabels = {
   courseAnnouncements: { ro: 'Anunț nou', ru: 'Новое объявление' },
   announcements: { ro: 'Anunț nou', ru: 'Новое объявление' },
   seminars: { ro: 'Seminar nou', ru: 'Новый семинар' },
+  gallery: { ro: 'Fotografii noi în galerie', ru: 'Новые фотографии в галерее' },
+  conductingVocalTeachers: { ro: 'Profesor de vocal în catalog', ru: 'Новый преподаватель по вокалу' },
+  repertoireSongs: { ro: 'Cântare nouă în repertoriu', ru: 'Новое произведение в репертуаре' },
+  repertoireEditions: { ro: 'Alegerea repertoriului este deschisă', ru: 'Выбор репертуара открыт' },
 };
 const instrumentAliases = new Map(Object.entries({
   domra: 'domre', 'домра': 'domre', 'флеита': 'flaut', 'кларнет': 'clarinet', 'гобои': 'oboi',
@@ -65,6 +71,14 @@ function isOpenRecord(record) {
     record.isPublished !== false && record.visible !== false && record.hidden !== true && !record.deletedAt && !record.archivedAt && !closedStates.has(normalized(record.status));
 }
 
+function isStudentTelegramPublicationOpen(collection, row) {
+  if (!Object.hasOwn(publicationLabels, collection) || !isOpenRecord(row)) return false;
+  if (collection === 'conductingVocalTeachers') return row.active === true;
+  if (collection === 'repertoireEditions') return row.selectionOpen === true;
+  if (collection === 'gallery') return Boolean(text(firstValue(row, ['imageURL', 'url', 'imageUrl'])));
+  return true;
+}
+
 function timestampMillis(value) {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
   const date = value?.toMillis?.() ?? (value instanceof Date ? value.valueOf() : Date.parse(value));
@@ -92,6 +106,13 @@ function endOfLocalDay(value, extensionDays = 0) {
 
 function courseFor(value) {
   return normalizeRegistrationCourse(value) || courseAliases.get(normalized(value)) || '';
+}
+
+function publicationCourse(record, fields = courseFields) {
+  const values = fields.map(field => record[field]).filter(value => value != null && value !== '');
+  const courses = new Set(values.map(value => courseFor(value) || (generalNames.has(normalized(value)) ? 'all' : '')));
+  if (courses.has('') || courses.size > 1) return null;
+  return courses.values().next().value || '';
 }
 
 function parsedLevel(value, course) {
@@ -162,11 +183,19 @@ function enrollmentFor(record) {
   return { course, levels, group: group?.group || current?.group || impliedGroup, subject };
 }
 
+function repertoireEnrollmentLevels(record) {
+  const fields = ['courseLevel', 'currentCourseLevel', 'session', 'group', 'studentGroup'];
+  const candidates = fields.map(field => parsedLevel(record[field], 'Dirijor')?.levels || []);
+  return candidates.find(levels => levels.length === 1) || candidates.find(levels => levels.length > 0) ||
+    parsedLevel(record.previousCourseLevel || record.previousCourseLevelLabel, 'Dirijor')?.levels || [];
+}
+
 function eligibleEnrollment(row, audience) {
   const enrollment = enrollmentFor(row);
   if (!enrollment) return null;
-  if (audience.kind !== 'course') return enrollment;
+  if (!audience.course) return enrollment;
   if (enrollment.course !== audience.course) return null;
+  if (audience.repertoire) enrollment.levels = repertoireEnrollmentLevels(row);
   if (audience.levels.length && (!enrollment.levels.length || !enrollment.levels.every(level => audience.levels.includes(level)))) return null;
   if (audience.group && audience.group !== enrollment.group) return null;
   const root = audience.course.toLowerCase();
@@ -175,8 +204,10 @@ function eligibleEnrollment(row, audience) {
 }
 
 function publicationAudience(collection, data) {
-  const rawCourse = firstValue(data, courseFields) || (collection === 'seminars' && courseFor(data.type) ? data.type : '');
-  const course = courseFor(rawCourse);
+  const fields = (collection === 'seminars' && courseFor(data.type)) ? [...courseFields, 'type'] : courseFields;
+  const explicitCourse = publicationCourse(data, fields);
+  if (explicitCourse == null) return null;
+  const course = explicitCourse === 'all' ? '' : explicitCourse;
   const level = firstValue(data, levelFields);
   const group = firstValue(data, groupFields);
   const rawSubject = firstValue(data, subjectFields);
@@ -184,14 +215,21 @@ function publicationAudience(collection, data) {
     data[field] != null && (!Array.isArray(data[field]) || data[field].length > 0))) return null;
   if (['targetUid', 'recipientUid', 'targetEmail', 'studentEmail', 'recipientEmail'].some(field => data[field])) return null;
   const isAcademic = ['examAssignments', 'theory_exams', 'courseMaterials'].includes(collection);
+  if (collection === 'conductingVocalTeachers' || repertoireCollections.has(collection)) {
+    if (explicitCourse !== 'Dirijor' && (explicitCourse || collection !== 'conductingVocalTeachers')) return null;
+    const scope = courseCriteria('Dirijor', [level, group]);
+    if (!scope || (collection === 'repertoireSongs' && !scope.levels.length)) return null;
+    return { kind: 'course', course: 'Dirijor', subject: '', repertoire: repertoireCollections.has(collection), ...scope };
+  }
   if (!course) {
-    const noStoredScope = !rawCourse && data.audience == null && data.scope == null && data.isGeneral == null;
+    const noStoredScope = !explicitCourse && data.audience == null && data.scope == null && data.isGeneral == null;
     // The public feed treats the original announcements without a course as general.
     const isGeneralNews = collection === 'announcements' && noStoredScope;
-    const explicitGeneral = generalNames.has(normalized(rawCourse)) ||
-      (!rawCourse && (data.isGeneral === true || generalNames.has(normalized(data.audience || data.scope))));
+    const explicitGeneral = explicitCourse === 'all' || (collection !== 'gallery' &&
+      !explicitCourse && (data.isGeneral === true || generalNames.has(normalized(data.audience || data.scope))));
     return !isAcademic && (isGeneralNews || explicitGeneral) && !level && !group && !rawSubject ? { kind: 'all' } : null;
   }
+  if (collection === 'gallery' && courseFor(data.course) !== course) return null;
   const scope = courseCriteria(course, [level, group]);
   if (!scope) return null;
   let materialFolder = '';
@@ -229,7 +267,7 @@ function exactSession(course, levels, theory) {
   return `Sesia ${level}` + (theory ? '' : level === 1 ? ' (grupa B)' : level === 2 ? ' (grupa A)' : ' (armonie)');
 }
 
-function publicationUrl(collection, audience, enrollment) {
+function publicationUrl(collection, audience, enrollment, data) {
   const course = audience.course;
   const subject = audience.subject;
   const levels = audience.levels?.length === 1 ? audience.levels : enrollment.levels;
@@ -253,7 +291,53 @@ function publicationUrl(collection, audience, enrollment) {
     if (session) url.searchParams.set('session', session);
     return url.href;
   }
+  if (collection === 'gallery') {
+    const url = new URL('/galerie.html', publicSiteOrigin());
+    if (course) url.searchParams.set('course', course);
+    else url.searchParams.set('category', 'other');
+    const album = galleryAlbum(data);
+    if (album) url.searchParams.set('album', album);
+    return url.href;
+  }
+  if (collection === 'conductingVocalTeachers') return new URL('/profesori-vocal-dirijor.html', publicSiteOrigin()).href;
+  if (repertoireCollections.has(collection)) {
+    const url = new URL('/repertoriu-dirijor.html', publicSiteOrigin());
+    const session = exactSession('Dirijor', levels, true);
+    if (session) url.searchParams.set('session', session);
+    return url.href;
+  }
   return new URL(collection === 'seminars' ? '/noutati.html#seminarsGroup' : '/noutati.html#announcementsGroup', publicSiteOrigin()).href;
+}
+
+function galleryYear(data) {
+  return String(data.year ?? '').trim().match(/(?:19|20)\d{2}/g)?.join('–') || '';
+}
+
+function galleryAlbum(data) {
+  const key = text(data.albumKey);
+  if (key && key.length <= 250) return key;
+  const course = text(data.course);
+  const year = galleryYear(data);
+  return course && year ? `${course}_${year}` : '';
+}
+
+function publicationTitle(collection, data) {
+  if (collection === 'gallery') return shortText(firstValue(data, ['albumTitle', 'albumName', 'eventName', 'title']), 160) || galleryYear(data);
+  if (collection === 'repertoireEditions') return shortText(data.label, 120);
+  if (collection === 'conductingVocalTeachers') return shortText(data.name, 120);
+  return shortText(firstValue(data, ['title', 'name', 'description', 'message', 'fileName']), 190);
+}
+
+function publicationEventKey(collection, event, data, createdAt) {
+  if (collection === 'gallery') {
+    const album = galleryAlbum(data);
+    const uploadId = text(data.galleryUploadId).toLowerCase();
+    if (album) {
+      const batch = galleryBatchId.test(uploadId) ? uploadId : Math.floor(createdAt / GALLERY_LEGACY_BATCH_MS);
+      return `gallery:batch:${hash([text(data.course), album, batch])}`;
+    }
+  }
+  return `${collection}:${event.id}`;
 }
 
 function hash(value) {
@@ -269,6 +353,33 @@ function subscriptionAt(snapshot) {
 
 function validUid(uid) {
   return typeof uid === 'string' && uid.length > 0 && uid.length <= 128 && !uid.includes('/') && uid !== '.' && uid !== '..';
+}
+
+function examResultScope(row) {
+  const course = publicationCourse(row);
+  const subjects = subjectFields.map(field => row[field]).filter(value => value != null && value !== '');
+  if (!course || course === 'all' || !subjects.length) return null;
+  const normalizedSubjects = new Set(subjects.map(value => instrumentSlug(course, value)));
+  if (normalizedSubjects.size !== 1) return null;
+  const [subject] = normalizedSubjects;
+  return subject ? { kind: 'student', uid: row.userId, course, subject, levels: [], group: '' } : null;
+}
+
+function examGrade(row) {
+  const grade = typeof row.grade === 'number' && Number.isFinite(row.grade) ? String(row.grade) : normalized(row.grade);
+  if (/^[+-]?\d+(?:[.,]\d+)?$/.test(grade)) {
+    const number = Number(grade.replace(',', '.'));
+    if (Number.isFinite(number)) return number.toString();
+  }
+  return grade;
+}
+
+function examReviewed(row) {
+  return row.reviewed === true || normalized(row.status) === 'reviewed';
+}
+
+function sameExamScope(left, right) {
+  return left && right && left.uid === right.uid && left.course === right.course && left.subject === right.subject;
 }
 
 async function authRecord(loader) {
@@ -293,8 +404,10 @@ function createStudentTelegramDeliveryHandlers(db, sendTelegramMessage, { clock 
       if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         throw new HttpsError('invalid-argument', 'Introdu o adresă de e-mail validă.');
       }
+      const course = raw.course == null || raw.course === '' ? '' : courseFor(raw.course);
+      if (!course && raw.course != null && raw.course !== '') throw new HttpsError('invalid-argument', 'Alege un curs valid.');
       const user = await authRecord(() => auth.getUserByEmail(email));
-      return { kind: 'student', uid: user?.uid || '' };
+      return { kind: 'student', uid: user?.uid || '', course, subject: '', levels: [], group: '' };
     }
     if (raw?.kind === 'course') {
       const course = courseFor(raw.course);
@@ -314,7 +427,7 @@ function createStudentTelegramDeliveryHandlers(db, sendTelegramMessage, { clock 
       if (enrollment) return enrollment;
     }
     const linkedCourses = new Set(linkedRows.map(row => courseFor(firstValue(row, ['courseType', 'course', 'selectedCourse']))));
-    if (audience.kind === 'course' && linkedCourses.has(audience.course)) return null;
+    if (audience.course && linkedCourses.has(audience.course)) return null;
     // Check the current verified account before using an old registration without a UID.
     if (!/^[a-f\d]{64}$/.test(subscription.emailHash || '')) return null;
     const user = await authRecord(() => auth.getUser(subscription.uid));
@@ -451,42 +564,90 @@ function createStudentTelegramDeliveryHandlers(db, sendTelegramMessage, { clock 
     });
   }
 
+  function skippedPublication(reason) {
+    return { reason, sent: 0, skipped: 0, retry: 0 };
+  }
+
+  async function currentPublication(snapshot) {
+    const current = await snapshot.ref.get();
+    return current.exists && (!snapshot.createTime || current.createTime.isEqual(snapshot.createTime)) ? current.data() : null;
+  }
+
+  async function deliverPublication(options) {
+    const uids = await candidateIds(options.audience, options.linkedBefore);
+    if (!uids.length) return skippedPublication('no-candidates');
+    const counts = await deliver({ ...options, uids });
+    if (counts.retry) throw new Error('Student Telegram publication has retryable deliveries.');
+    return { reason: counts.sent ? 'delivered' : 'no-eligible-recipient', ...counts };
+  }
+
   async function published(collection, event) {
-    if (!supportedPublications.has(collection) || !event.data || !text(event.id)) return;
+    if (!Object.hasOwn(publicationLabels, collection) || !event.data || !text(event.id)) return skippedPublication('invalid-event');
     const createdAt = timestampMillis(event.time) ?? timestampMillis(event.data.createTime);
-    if (createdAt == null || createdAt + DAY_MS <= clock()) return;
-    const current = await event.data.ref.get();
-    if (!current.exists || (event.data.createTime && !current.createTime.isEqual(event.data.createTime))) return;
-    if (!isOpenRecord(current.data())) return;
+    if (createdAt == null || createdAt + DAY_MS <= clock()) return skippedPublication('expired');
     const data = event.data.data();
-    if (!isOpenRecord(data)) return;
+    if (!isStudentTelegramPublicationOpen(collection, data) ||
+        !isStudentTelegramPublicationOpen(collection, await currentPublication(event.data))) return skippedPublication('closed');
     const audience = publicationAudience(collection, data);
-    if (!audience || (['theory_exams', 'courseMaterials'].includes(collection) && !text(data.fileURL))) return;
-    const title = shortText(firstValue(data, ['title', 'name', 'description', 'message', 'fileName']), 190);
-    if (!title) return;
+    if (!audience) return skippedPublication('invalid-audience');
+    if (collection === 'repertoireEditions') {
+      const settings = await db.doc('repertoireSettings/Dirijor').get();
+      if (settings.get('currentEditionId') !== event.data.id) return skippedPublication('closed');
+    }
+    if (['theory_exams', 'courseMaterials'].includes(collection) && !text(data.fileURL)) return skippedPublication('invalid-content');
+    const title = publicationTitle(collection, data);
+    if (!title && collection !== 'gallery') return skippedPublication('invalid-content');
     const deadline = data.deadline ? endOfLocalDay(data.deadline, data.extensionDays || 0) : null;
-    if (data.deadline && deadline == null) return;
+    if (data.deadline && deadline == null) return skippedPublication('invalid-content');
     const seminarEnd = collection === 'seminars' && data.endDate ? endOfLocalDay(data.endDate) : null;
     const expiresAt = Math.min(createdAt + DAY_MS, deadline ?? Infinity, seminarEnd ?? Infinity);
-    if (expiresAt <= clock()) return;
-    const uids = await candidateIds(audience, createdAt);
-    const counts = await deliver({
-      eventId: `${collection}:${event.id}`, uids, audience, expiresAt, linkedBefore: createdAt,
+    if (expiresAt <= clock()) return skippedPublication('expired');
+    return deliverPublication({
+      eventId: publicationEventKey(collection, event, data, createdAt), audience, expiresAt, linkedBefore: createdAt,
       render(subscription, enrollment) {
         const language = subscription.language;
         const label = publicationLabels[collection][language];
         const deadlineCopy = deadline == null ? '' : `\n${language === 'ru' ? 'Срок' : 'Termen'}: ${new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: TIME_ZONE }).format(deadline)}`;
         return {
-          text: `${label}\n${title}${deadlineCopy}`,
-          url: publicationUrl(collection, audience, enrollment),
+          text: title ? `${label}\n${title}${deadlineCopy}` : label,
+          url: publicationUrl(collection, audience, enrollment, data),
           linkLabel: language === 'ru' ? 'Открыть' : 'Deschide',
         };
       },
     });
-    if (counts.retry) throw new Error('Student Telegram publication has retryable deliveries.');
   }
 
-  return { published, dispatch, resolveAudience };
+  async function result(event) {
+    const before = event.data?.before?.data();
+    const after = event.data?.after?.data();
+    if (!before || !after || !text(event.id)) return skippedPublication('invalid-event');
+    if (!validUid(after.userId) || after.userId !== before.userId) return skippedPublication('invalid-audience');
+    const grade = examGrade(after);
+    const reviewed = examReviewed(after);
+    if ((!grade || grade === examGrade(before)) && (!reviewed || examReviewed(before))) {
+      return skippedPublication('unchanged');
+    }
+    const audience = examResultScope(after);
+    if (!sameExamScope(audience, examResultScope(before))) return skippedPublication('invalid-audience');
+    const changedAt = timestampMillis(event.time) ?? timestampMillis(event.data.after.updateTime);
+    if (changedAt == null || changedAt + DAY_MS <= clock()) return skippedPublication('expired');
+    const current = await currentPublication(event.data.after);
+    if (!isOpenRecord(current) || !sameExamScope(audience, examResultScope(current)) ||
+        grade !== examGrade(current) || (reviewed && !examReviewed(current))) return skippedPublication('closed');
+    return deliverPublication({
+      eventId: `exams:result:${event.id}`, audience, expiresAt: changedAt + DAY_MS, linkedBefore: changedAt,
+      render(subscription) {
+        const russian = subscription.language === 'ru';
+        return {
+          text: russian ? 'Ваш экзамен проверен. Результат доступен в профиле.' : 'Examenul tău a fost verificat. Rezultatul este disponibil în profil.',
+          url: new URL('/login.html?redirect=profile.html%23studentExamStatusList', publicSiteOrigin()).href,
+          linkLabel: russian ? 'Открыть профиль' : 'Deschide profilul',
+        };
+      },
+    });
+  }
+
+  return { published, result, dispatch, resolveAudience };
 }
 
-module.exports = { createStudentTelegramDeliveryHandlers };
+module.exports = { createStudentTelegramDeliveryHandlers, isStudentTelegramPublicationOpen };
