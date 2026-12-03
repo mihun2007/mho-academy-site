@@ -1,0 +1,122 @@
+.telegram-settings-page [hidden] {
+  display: none !important;
+}
+
+.telegram-settings-page .repertoire-shell {
+  max-width: 54rem;
+}
+
+.telegram-settings-page .repertoire-header h1 {
+  font-size: clamp(2.35rem, 6vw, 3.85rem);
+}
+
+.telegram-settings-card {
+  padding: clamp(1rem, 3vw, 1.6rem);
+}
+
+.telegram-settings-heading,
+.telegram-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+}
+
+.telegram-settings-heading h2 {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.telegram-settings-card .telegram-settings-connection {
+  min-height: 0;
+  padding: 0.28rem 0.62rem;
+  color: var(--rep-muted);
+  background: #f2f3f0;
+}
+
+.telegram-settings-card .telegram-settings-connection.is-connected {
+  color: var(--rep-heading);
+  background: var(--rep-soft);
+}
+
+.telegram-settings-feedback {
+  max-width: 62ch;
+  margin: 0.65rem 0 0;
+  color: var(--rep-muted);
+  line-height: 1.55;
+}
+
+.telegram-settings-feedback:empty {
+  margin: 0;
+}
+
+.telegram-settings-feedback.is-error {
+  color: var(--rep-danger);
+}
+
+.telegram-settings-actions:has(> :not([hidden])) {
+  margin-top: 1.15rem;
+}
+
+.telegram-settings-actions .telegram-settings-actions {
+  margin-top: 0;
+}
+
+.telegram-settings-actions :is(a, button) {
+  max-width: 100%;
+  min-height: 44px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.telegram-settings-actions a {
+  text-decoration: none;
+}
+
+.telegram-settings-link {
+  padding: 0 0.15rem;
+  color: var(--rep-forest);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 0.87rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.telegram-settings-actions [aria-disabled="true"],
+.telegram-settings-link:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.telegram-settings-card .telegram-settings-disconnect {
+  color: var(--rep-danger);
+  border-color: #dec3c0;
+}
+
+.telegram-settings-page main :is(a, button):focus-visible {
+  outline: 2px solid var(--rep-forest);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .telegram-settings-page .repertoire-header {
+    margin-top: 2.5rem;
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 479px) {
+  .telegram-settings-actions > *,
+  .telegram-settings-actions .telegram-settings-actions {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .telegram-settings-page .mho-sidebar {
+    background: var(--rep-forest);
+  }
+}

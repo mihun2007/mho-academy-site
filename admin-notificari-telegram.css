@@ -1,0 +1,253 @@
+html:not(.admin-authenticated) .telegram-admin-page #adminDashboard,
+.telegram-admin-page [hidden] {
+  display: none !important;
+}
+
+.telegram-admin-page .repertoire-shell {
+  width: min(calc(100% - 40px), 1090px);
+}
+
+.telegram-admin-heading {
+  margin-block-end: 1.5rem;
+}
+
+.telegram-admin-denied p {
+  margin: 0.65rem 0 0;
+  color: var(--rep-muted);
+}
+
+.telegram-admin-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.telegram-admin-panel {
+  min-width: 0;
+}
+
+.telegram-admin-panel h2 {
+  margin-block-end: 0.9rem;
+  font-size: 1.45rem;
+  font-weight: 600;
+}
+
+.telegram-admin-fields {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.telegram-admin-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.telegram-admin-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.telegram-admin-filters > :only-child,
+.telegram-admin-filters > .telegram-admin-field:first-child:has(+ [hidden]),
+.telegram-admin-full {
+  grid-column: 1 / -1;
+}
+
+.telegram-admin-audiences {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.telegram-admin-audiences label {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-height: 44px;
+  padding: 0.55rem 0.5rem;
+  border: 1px solid var(--rep-border);
+  border-radius: 8px;
+  color: var(--rep-forest);
+  background: #fff;
+  font-size: 0.77rem;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.telegram-admin-audiences label:has(input:checked) {
+  border-color: #9cb2a9;
+  background: var(--rep-soft);
+}
+
+.telegram-admin-audiences input {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--rep-forest);
+}
+
+.telegram-admin-field {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+  color: var(--rep-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.telegram-admin-field :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #cfd7d3;
+  border-radius: 8px;
+  color: var(--rep-text);
+  background: #fff;
+  font: 400 1rem/1.4 Inter, system-ui, sans-serif;
+}
+
+.telegram-admin-field textarea {
+  min-height: 126px;
+  resize: vertical;
+}
+
+.telegram-admin-text-hints {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-start: -0.4rem;
+}
+
+.telegram-admin-note {
+  margin: 0;
+  color: var(--rep-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+#telegramMessageCount {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.telegram-admin-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  margin-block-start: 1rem;
+}
+
+.telegram-admin-actions .repertoire-notice {
+  flex: 1;
+  margin: 0;
+}
+
+.telegram-admin-actions button {
+  min-height: 44px;
+}
+
+.telegram-admin-confirm {
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 2rem), 32rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+}
+
+.telegram-admin-confirm::backdrop {
+  background: rgba(24, 42, 37, 0.62);
+}
+
+.telegram-admin-confirm-body {
+  padding: 1.2rem 1.35rem;
+}
+
+.telegram-admin-count {
+  margin: 0 0 0.75rem;
+  color: var(--rep-heading);
+  font-weight: 700;
+}
+
+.telegram-admin-message-preview {
+  display: grid;
+  gap: 0.85rem;
+  padding: 0.85rem;
+  border: 1px solid var(--rep-border);
+  border-radius: 8px;
+  background: #f8faf9;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#telegramConfirmMessage {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.telegram-admin-confirm .repertoire-form-status {
+  margin: 0.85rem 0 0;
+}
+
+.telegram-admin-confirm footer {
+  flex-wrap: wrap;
+}
+
+.telegram-admin-confirm footer button {
+  min-height: 44px;
+}
+
+@media (max-width: 780px) {
+  .telegram-admin-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .telegram-admin-heading {
+    padding-inline-end: 0;
+  }
+
+  .telegram-admin-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 420px) {
+  .telegram-admin-page .repertoire-shell {
+    width: calc(100% - 28px);
+  }
+
+  .telegram-admin-heading h1 {
+    font-size: 2.3rem;
+  }
+
+  .telegram-admin-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .telegram-admin-confirm-body {
+    padding: 0.9rem;
+  }
+
+  .telegram-admin-confirm footer button {
+    flex: 1 1 100%;
+  }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Notificări Telegram — MHO Music Academy</title>
+    <link rel="icon" type="image/webp" href="assets/mho-logo-small.webp" />
+    <link rel="preload" href="mobile-navigation.css?v=cursuri-3" as="style" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="mobile.css?v=86d8ebced391" />
+    <link rel="stylesheet" href="admin-repertoire.css?v=export-alegeri-1" />
+    <link rel="stylesheet" href="student-telegram-settings.css?v=1" />
+    <script src="i18n.js?v=20260603-bilingual-membership"></script>
+    <script src="firebase-shared.js?v=portal-20261202"></script>
+  </head>
+  <body class="repertoire-page telegram-settings-page">
+    <main class="repertoire-shell">
+      <nav id="telegramBreadcrumb" class="repertoire-breadcrumb" aria-label="Navigare">
+        <a href="profile.html" data-i18n="nav-profile">Profil</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" data-telegram-copy="title">Notificări Telegram</span>
+      </nav>
+      <header class="repertoire-header">
+        <div>
+          <h1 data-telegram-copy="title">Notificări Telegram</h1>
+          <p data-telegram-copy="intro">Primește mementouri pentru cursuri în conversația ta privată cu botul MHO.</p>
+        </div>
+      </header>
+
+      <section class="repertoire-panel telegram-settings-card" aria-labelledby="telegramAccountTitle">
+        <div class="telegram-settings-heading">
+          <h2 id="telegramAccountTitle" tabindex="-1" data-telegram-copy="account">Contul Telegram</h2>
+          <span id="telegramConnection" class="repertoire-badge telegram-settings-connection" hidden></span>
+        </div>
+        <p id="telegramFeedback" class="telegram-settings-feedback" role="status" aria-atomic="true">Se verifică starea conexiunii…</p>
+        <div class="telegram-settings-actions">
+          <button id="telegramConnect" class="repertoire-primary" type="button" data-telegram-copy="connect" hidden>Conectează Telegram</button>
+          <div id="telegramPairing" class="telegram-settings-actions" hidden>
+            <a id="telegramOpen" class="repertoire-primary" target="_blank" rel="noopener noreferrer" data-telegram-copy="open">Deschide Telegram</a>
+            <button id="telegramCheck" class="repertoire-secondary" type="button" data-telegram-copy="check">Verifică starea</button>
+            <button id="telegramNewLink" class="telegram-settings-link" type="button" data-telegram-copy="newLink">Generează un link nou</button>
+          </div>
+          <button id="telegramDisconnect" class="repertoire-secondary telegram-settings-disconnect" type="button" data-telegram-copy="disconnect" hidden>Deconectează Telegram</button>
+          <button id="telegramRetry" class="repertoire-secondary" type="button" data-telegram-copy="retry" hidden>Încearcă din nou</button>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="student-telegram-settings.js?v=1"></script>
+    <script src="mobile-menu.js?v=portal-20261202"></script>
+  </body>
+</html>

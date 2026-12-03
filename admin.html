@@ -280,7 +280,7 @@
             text-shadow: 0 10px 24px rgba(0, 29, 57, 0.24);
         }
     </style>
-    <script src="i18n.js?v=20260603-bilingual-membership"></script>
+    <script src="i18n.js?v=student-telegram-1"></script>
     <script src="safe-dom.js"></script>
     <script src="firebase-shared.js?v=20260602-teacher-allowlist"></script>
     <script src="exam-config.js"></script>
@@ -322,6 +322,9 @@
         <div class="mb-8">
             <h2 class="text-3xl font-bold text-gray-800 mb-2" data-i18n="admin-dashboard-title">Panou de Administrare</h2>
             <p class="text-gray-600" data-i18n="admin-dashboard-desc">Înregistrări studenți și trimiteri examene în timp real</p>
+            <div id="telegramAdminShortcut" class="mt-4" hidden>
+                <a href="admin-notificari-telegram.html" class="underline font-semibold" data-i18n="student-telegram-notifications">Notificări Telegram</a>
+            </div>
         </div>
 
         <!-- Panouri pentru Profesori -->
@@ -2545,6 +2548,11 @@
 
             adminInitialized = true;
             if (adminDashboard) adminDashboard.classList.remove('hidden');
+            user.getIdTokenResult().then(({ claims }) => {
+                const shortcut = document.getElementById('telegramAdminShortcut');
+                const isOwner = user.emailVerified && user.email?.toLowerCase() === 'samymihail2023@gmail.com';
+                if (claims.admin === true || isOwner) shortcut.hidden = false;
+            }).catch(() => {});
             initializeFirebaseData();
             initializeGallery();
         });

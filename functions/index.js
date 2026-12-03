@@ -11,7 +11,9 @@ const {createConductingVocalTeacherCallables}=require('./conducting-vocal-teache
 const {createTeacherApplicationTelegramHandler}=require('./teacher-application-telegram');
 const {createTeacherTelegramLinkHandler,createTeacherTelegramWebhookHandler}=require('./teacher-telegram-pairing');
 const {createTeacherTelegramApprovalHandlers}=require('./teacher-telegram-approval');
+const {createStudentTelegramFunctions}=require('./student-telegram-functions');
 initializeApp();const db=getFirestore();
+Object.assign(exports, createStudentTelegramFunctions(db));
 
 const telegramTeacherBotToken = defineSecret('TELEGRAM_TEACHER_BOT_TOKEN');
 const telegramTeacherChatId = defineSecret('TELEGRAM_TEACHER_CHAT_ID');

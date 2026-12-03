@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="mobile.css?v=86d8ebced391">
     <link rel="stylesheet" href="scm-ivory-forest.css?v=58221a9bf5f0">
     <link rel="stylesheet" href="dashboard-ivory-forest.css?v=20261116-exam-tasks">
-    <script src="i18n.js?v=portal-cursuri-1"></script>
+    <script src="i18n.js?v=student-telegram-1"></script>
     <script src="safe-dom.js"></script>
     <script src="exam-config.js"></script>
     <script src="firebase-shared.js?v=portal-20261202"></script>
@@ -91,7 +91,10 @@
             </section>
 
             <section class="dashboard-quick" aria-labelledby="dashboardQuickTitle">
-                <div class="dashboard-section-heading"><div><p class="dashboard-section-kicker" data-i18n="dashboard-shortcuts-label">Scurtături</p><h2 id="dashboardQuickTitle" data-i18n="dashboard-quick-title">Acțiuni rapide</h2></div></div>
+                <div class="dashboard-section-heading dashboard-activity-heading">
+                    <div><p class="dashboard-section-kicker" data-i18n="dashboard-shortcuts-label">Scurtături</p><h2 id="dashboardQuickTitle" data-i18n="dashboard-quick-title">Acțiuni rapide</h2></div>
+                    <a href="notificari-telegram.html" class="dashboard-text-link" data-i18n="student-telegram-notifications">Notificări Telegram</a>
+                </div>
                 <div class="dashboard-quick-grid">
                     <a href="materiale.html" class="dashboard-quick-link"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5.5h6.5A2.5 2.5 0 0 1 13 8v11a2.5 2.5 0 0 0-2.5-2.5H4Zm16 0h-4.5A2.5 2.5 0 0 0 13 8v11a2.5 2.5 0 0 1 2.5-2.5H20Z"/></svg><span data-i18n="dashboard-my-materials">Materialele mele</span></a>
                     <a href="exam.html" class="dashboard-quick-link"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h10v4H7zM5 5v16h14V5M8 11h8M8 15h5"/></svg><span data-i18n="dashboard-all-exams">Toate examenele</span></a>

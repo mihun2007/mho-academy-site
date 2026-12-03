@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Notificări Telegram — MHO Music Academy</title>
+    <link rel="icon" href="Logo MHO Academy.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="mobile.css?v=86d8ebced391" />
+    <link rel="stylesheet" href="admin-dashboard.css?v=20261022-phase-2" />
+    <link rel="stylesheet" href="admin-repertoire.css?v=export-alegeri-1" />
+    <link rel="stylesheet" href="admin-notificari-telegram.css?v=1" />
+    <script src="i18n.js?v=20260603-bilingual-membership"></script>
+    <script src="firebase-shared.js?v=portal-20261202"></script>
+  </head>
+  <body class="admin-page repertoire-page telegram-admin-page">
+    <div id="adminAccessLoading">
+      <div class="repertoire-access-card" role="status">
+        <h1 data-telegram-copy="checking">Verificăm accesul</h1>
+        <p id="telegramAccessStatus" data-telegram-copy="checkingDetails">Verificăm rolul tău înainte de a deschide panoul.</p>
+      </div>
+    </div>
+
+    <div id="adminDashboard" class="hidden">
+      <main class="repertoire-shell telegram-admin-denied" id="telegramAdminDenied" hidden>
+        <h1 data-telegram-copy="title">Notificări Telegram</h1>
+        <p data-telegram-copy="denied">Doar administratorii Academiei pot trimite aceste notificări.</p>
+        <a class="repertoire-back" href="admin.html" data-telegram-copy="back">Înapoi la administrare</a>
+      </main>
+
+      <main class="repertoire-shell" id="telegramAdminMain" hidden>
+        <nav class="repertoire-breadcrumb" aria-label="Navigare" data-telegram-aria="navigation">
+          <a href="admin.html" data-telegram-copy="administration">Administrare</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" data-telegram-copy="title">Notificări Telegram</span>
+        </nav>
+        <a class="repertoire-back" href="admin.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+          <span data-telegram-copy="back">Înapoi la administrare</span>
+        </a>
+
+        <header class="repertoire-header telegram-admin-heading">
+          <div>
+            <h1 data-telegram-copy="title">Notificări Telegram</h1>
+            <p data-telegram-copy="description">Trimite un mesaj cursanților care au conectat Telegram și au activat notificările.</p>
+          </div>
+        </header>
+
+        <form id="telegramBroadcastForm">
+          <div class="telegram-admin-workspace">
+            <section class="repertoire-panel telegram-admin-panel" aria-labelledby="telegramAudienceTitle">
+              <h2 id="telegramAudienceTitle" data-telegram-copy="audience">Destinatari</h2>
+              <fieldset id="telegramAudienceFields" class="telegram-admin-fields">
+                <legend class="telegram-admin-visually-hidden" data-telegram-copy="audience">Destinatari</legend>
+                <div class="telegram-admin-audiences">
+                  <label><input type="radio" name="audience" value="student" checked /><span data-telegram-copy="student">Un cursant</span></label>
+                  <label><input type="radio" name="audience" value="course" /><span data-telegram-copy="courseAudience">Un curs</span></label>
+                  <label><input type="radio" name="audience" value="all" /><span data-telegram-copy="all">Toți abonații</span></label>
+                </div>
+
+                <label id="telegramStudentFilter" class="telegram-admin-field">
+                  <span data-telegram-copy="email">Emailul cursantului</span>
+                  <input id="telegramRecipientEmail" type="email" maxlength="254" autocomplete="off" required />
+                </label>
+
+                <div id="telegramCourseFilters" class="telegram-admin-filters" hidden>
+                  <label class="telegram-admin-field telegram-admin-full">
+                    <span data-telegram-copy="course">Curs</span>
+                    <select id="telegramRecipientCourse" required disabled></select>
+                  </label>
+                  <label class="telegram-admin-field">
+                    <span data-telegram-copy="session">Nivel / sesiune</span>
+                    <select id="telegramRecipientSession" disabled></select>
+                  </label>
+                  <label class="telegram-admin-field">
+                    <span data-telegram-copy="group">Grupă</span>
+                    <select id="telegramRecipientGroup" disabled></select>
+                  </label>
+                </div>
+
+                <p id="telegramAllAudience" class="telegram-admin-note" data-telegram-copy="allDescription" hidden>Mesajul este pentru toți cursanții abonați, din orice curs.</p>
+              </fieldset>
+            </section>
+
+            <section class="repertoire-panel telegram-admin-panel" aria-labelledby="telegramMessageTitle">
+              <h2 id="telegramMessageTitle" data-telegram-copy="message">Mesaj</h2>
+              <fieldset id="telegramMessageFields" class="telegram-admin-fields">
+                <legend class="telegram-admin-visually-hidden" data-telegram-copy="message">Mesaj</legend>
+
+                <label class="telegram-admin-field">
+                  <span data-telegram-copy="messageText">Textul mesajului</span>
+                  <textarea id="telegramMessageText" rows="5" maxlength="700" required aria-describedby="telegramMessageGuide telegramMessageCount"></textarea>
+                </label>
+                <div class="telegram-admin-text-hints">
+                  <p id="telegramMessageGuide" class="telegram-admin-note" data-telegram-copy="messagePrivacy">Evită parolele și datele confidențiale.</p>
+                  <p id="telegramMessageCount" class="telegram-admin-note">0 / 700</p>
+                </div>
+
+                <div class="telegram-admin-filters">
+                  <label class="telegram-admin-field" id="telegramLinkField">
+                    <span data-telegram-copy="link">Link opțional</span>
+                    <select id="telegramLinkDestination"></select>
+                  </label>
+                  <label class="telegram-admin-field" id="telegramLinkCourseField" hidden>
+                    <span data-telegram-copy="linkCourse">Cursul din link</span>
+                    <select id="telegramLinkCourse" required disabled></select>
+                  </label>
+                </div>
+                <p id="telegramLinkSummary" class="telegram-admin-note" hidden></p>
+              </fieldset>
+            </section>
+          </div>
+
+          <div class="telegram-admin-actions">
+            <p id="telegramBroadcastStatus" class="repertoire-notice" role="status" tabindex="-1" hidden></p>
+            <button id="telegramPreviewButton" class="repertoire-primary" type="submit" data-telegram-copy="preview">Verifică destinatarii</button>
+          </div>
+        </form>
+
+        <dialog id="telegramBroadcastConfirm" class="repertoire-dialog telegram-admin-confirm" aria-labelledby="telegramConfirmTitle">
+          <header>
+            <div>
+              <h2 id="telegramConfirmTitle" data-telegram-copy="confirmTitle">Confirmă trimiterea</h2>
+              <p id="telegramConfirmAudience"></p>
+            </div>
+          </header>
+          <div class="telegram-admin-confirm-body">
+            <p id="telegramConfirmCount" class="telegram-admin-count"></p>
+            <div class="telegram-admin-message-preview">
+              <p id="telegramConfirmMessage"></p>
+              <p id="telegramConfirmLink" class="telegram-admin-note" hidden></p>
+            </div>
+            <p id="telegramConfirmStatus" class="repertoire-form-status is-error" role="alert" hidden></p>
+            <footer>
+              <button id="telegramCancelButton" class="repertoire-secondary" type="button" data-telegram-copy="cancel" autofocus>Înapoi la mesaj</button>
+              <button id="telegramSendButton" class="repertoire-primary" type="button" data-telegram-copy="send">Trimite notificarea</button>
+            </footer>
+          </div>
+        </dialog>
+      </main>
+    </div>
+    <script src="admin-gate.js"></script>
+    <script src="mobile-menu.js?v=portal-20261202"></script>
+    <script type="module" src="admin-notificari-telegram.js?v=1"></script>
+  </body>
+</html>
