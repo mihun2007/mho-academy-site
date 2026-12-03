@@ -362,13 +362,14 @@ function createStudentTelegramBroadcasts(db, { getConfig, getStaffAccess, resolv
 }
 
 function createTelegramTransport(getToken, fetchMessage = fetch) {
-  return async ({ chatId, text, url, linkLabel = 'Deschide în MHO' }) => {
+  return async ({ chatId, text, url, linkLabel = 'Deschide în MHO', silent = false }) => {
     const token = getToken();
     if (typeof token !== 'string' || !BOT_TOKEN.test(token)) throw new Error('Student Telegram token is unavailable.');
 
     const payload = {
       chat_id: chatId, text, protect_content: true,
       link_preview_options: { is_disabled: true },
+      ...(silent && { disable_notification: true }),
     };
     if (url) payload.reply_markup = { inline_keyboard: [[{ text: linkLabel, url }]] };
     let response;

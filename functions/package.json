@@ -7,7 +7,7 @@
   },
   "scripts": {
     "lint": "node --check index.js && node --check invitation-url.js",
-    "test": "node invitation-url.test.js"
+    "test": "node invitation-url.test.js && node --test student-telegram-text.test.js"
   },
   "dependencies": {
     "firebase-admin": "14.5.0",

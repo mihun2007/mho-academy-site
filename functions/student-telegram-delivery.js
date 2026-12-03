@@ -4,6 +4,7 @@ const { FieldValue, Timestamp } = require('firebase-admin/firestore');
 const { HttpsError } = require('firebase-functions/v2/https');
 const { publicSiteOrigin } = require('./invitation-url');
 const { FIRST_TIME_GROUP, normalizeRegistrationCourse, ownsRegistration } = require('./registration-identity');
+const { splitTelegramText } = require('./student-telegram-text');
 
 const DAY_MS = 86_400_000;
 const GALLERY_LEGACY_BATCH_MS = 5 * 60_000;
@@ -24,6 +25,9 @@ const groupFields = ['group', 'studentGroup', 'targetGroup'];
 const subjectFields = ['instrumentSlug', 'instrument', 'subject', 'targetInstrument'];
 const galleryBatchId = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const repertoireCollections = new Set(['repertoireSongs', 'repertoireEditions']);
+const publicationsWithText = new Set([
+  'examAssignments', 'theory_exams', 'courseMaterials', 'courseAnnouncements', 'announcements', 'seminars',
+]);
 const assignmentLabel = { ro: 'Sarcină de examen nouă', ru: 'Новое экзаменационное задание' };
 const publicationLabels = {
   examAssignments: assignmentLabel,
@@ -328,6 +332,22 @@ function publicationTitle(collection, data) {
   return shortText(firstValue(data, ['title', 'name', 'description', 'message', 'fileName']), 190);
 }
 
+function publicationTextField(data, fields) {
+  for (const field of fields) {
+    if (typeof data[field] !== 'string') continue;
+    const value = data[field].replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim();
+    if (value) return value;
+  }
+  return '';
+}
+
+function publicationContent(collection, data) {
+  if (!publicationsWithText.has(collection)) return { title: publicationTitle(collection, data), body: '' };
+  const title = publicationTextField(data, ['title', 'name', 'fileName']);
+  const body = publicationTextField(data, ['message', 'description', 'content', 'instructions']);
+  return { title, body: body === title ? '' : body };
+}
+
 function publicationEventKey(collection, event, data, createdAt) {
   if (collection === 'gallery') {
     const album = galleryAlbum(data);
@@ -468,7 +488,7 @@ function createStudentTelegramDeliveryHandlers(db, sendTelegramMessage, { clock 
     return eligible;
   }
 
-  async function attemptDelivery({ eventId, audience, expiresAt, linkedBefore, render }, uid) {
+  async function attemptDelivery({ eventId, audience, expiresAt, linkedBefore, stopAt, render }, uid) {
     const ref = deliveries.doc(hash([eventId, uid]));
     const subscriber = subscriptions.doc(uid);
     const attempt = randomUUID();
@@ -483,24 +503,50 @@ function createStudentTelegramDeliveryHandlers(db, sendTelegramMessage, { clock 
       if (!subscription || timestampMillis(subscription.linkedAt) > linkedBefore) return 'skipped';
       const enrollment = await recipientEnrollment(subscription, audience, query => transaction.get(query));
       if (!enrollment) return 'skipped';
+      const nextPart = receipt?.nextPart ?? 0;
       transaction.set(ref, {
-        status: 'sending', attempt,
+        status: 'sending', attempt, nextPart,
         leaseUntil: Timestamp.fromMillis(clock() + LEASE_MS),
         expiresAt: Timestamp.fromMillis(expiresAt + DAY_MS),
       });
-      return { subscription, enrollment };
+      return { subscription, enrollment, nextPart };
     });
     if (typeof claim === 'string') return claim;
 
-    const latest = subscriptionAt(await subscriber.get());
+    const message = render(claim.subscription, claim.enrollment);
+    const parts = splitTelegramText(message.text).filter(part => part.trim());
+    let nextPart = claim.nextPart;
     let result = { status: 'skip' };
-    if (latest?.version === claim.subscription.version && latest.chatId === claim.subscription.chatId &&
-        timestampMillis(latest.linkedAt) <= linkedBefore && expiresAt > clock()) {
+    while (nextPart < parts.length) {
+      const latest = subscriptionAt(await subscriber.get());
+      if (latest?.version !== claim.subscription.version || latest.chatId !== claim.subscription.chatId ||
+          timestampMillis(latest.linkedAt) > linkedBefore || expiresAt <= clock()) {
+        result = { status: 'skip' };
+        break;
+      }
+      if (clock() >= stopAt) {
+        result = { status: 'retry' };
+        break;
+      }
       try {
-        result = await sendTelegramMessage({ chatId: latest.chatId, ...render(latest, claim.enrollment) });
+        result = await sendTelegramMessage({
+          ...message, chatId: latest.chatId, text: parts[nextPart],
+          ...(nextPart > 0 && { url: undefined, silent: true }),
+        });
       } catch {
         result = { status: 'retry' };
       }
+      if (result?.status !== 'sent') break;
+      nextPart += 1;
+      if (nextPart === parts.length) break;
+
+      // A Telegram retry for a later part must not repeat the text already sent.
+      const saved = await db.runTransaction(async transaction => {
+        if ((await transaction.get(ref)).get('attempt') !== attempt) return false;
+        transaction.update(ref, { nextPart, leaseUntil: Timestamp.fromMillis(clock() + LEASE_MS) });
+        return true;
+      });
+      if (!saved) return 'retry';
     }
     const retryAfterSeconds = Number(result?.retryAfterSeconds);
     const rateLimited = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0;
@@ -513,7 +559,7 @@ function createStudentTelegramDeliveryHandlers(db, sendTelegramMessage, { clock 
         status,
         expiresAt: Timestamp.fromMillis(expiresAt + DAY_MS),
         updatedAt: FieldValue.serverTimestamp(),
-        ...(status === 'retry' && { rateLimited, retryAt: Timestamp.fromMillis(Math.min(expiresAt, clock() + retryDelay)) }),
+        ...(status === 'retry' && { nextPart, rateLimited, retryAt: Timestamp.fromMillis(Math.min(expiresAt, clock() + retryDelay)) }),
       });
     });
     return status === 'retry' && rateLimited ? 'rate-limited' : status;
@@ -529,7 +575,7 @@ function createStudentTelegramDeliveryHandlers(db, sendTelegramMessage, { clock 
         break;
       }
       const results = await Promise.allSettled(uids.slice(index, index + 4).map(uid =>
-        attemptDelivery({ eventId, expiresAt, linkedBefore, audience, render }, uid)));
+        attemptDelivery({ eventId, expiresAt, linkedBefore, stopAt, audience, render }, uid)));
       const statuses = results.map(result => result.status === 'fulfilled' ? result.value : 'retry');
       for (const status of statuses) counts[status === 'rate-limited' ? 'retry' : status] += 1;
       if (statuses.includes('rate-limited')) {
@@ -595,8 +641,8 @@ function createStudentTelegramDeliveryHandlers(db, sendTelegramMessage, { clock 
       if (settings.get('currentEditionId') !== event.data.id) return skippedPublication('closed');
     }
     if (['theory_exams', 'courseMaterials'].includes(collection) && !text(data.fileURL)) return skippedPublication('invalid-content');
-    const title = publicationTitle(collection, data);
-    if (!title && collection !== 'gallery') return skippedPublication('invalid-content');
+    const { title, body } = publicationContent(collection, data);
+    if (!title && !body && collection !== 'gallery') return skippedPublication('invalid-content');
     const deadline = data.deadline ? endOfLocalDay(data.deadline, data.extensionDays || 0) : null;
     if (data.deadline && deadline == null) return skippedPublication('invalid-content');
     const seminarEnd = collection === 'seminars' && data.endDate ? endOfLocalDay(data.endDate) : null;
@@ -607,9 +653,10 @@ function createStudentTelegramDeliveryHandlers(db, sendTelegramMessage, { clock 
       render(subscription, enrollment) {
         const language = subscription.language;
         const label = publicationLabels[collection][language];
-        const deadlineCopy = deadline == null ? '' : `\n${language === 'ru' ? 'Срок' : 'Termen'}: ${new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: TIME_ZONE }).format(deadline)}`;
+        const deadlineCopy = deadline == null ? '' : `${language === 'ru' ? 'Срок' : 'Termen'}: ${new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: TIME_ZONE }).format(deadline)}`;
+        const header = [label, title, deadlineCopy].filter(Boolean).join('\n');
         return {
-          text: title ? `${label}\n${title}${deadlineCopy}` : label,
+          text: body ? `${header}\n\n${body}` : header,
           url: publicationUrl(collection, audience, enrollment, data),
           linkLabel: language === 'ru' ? 'Открыть' : 'Deschide',
         };
