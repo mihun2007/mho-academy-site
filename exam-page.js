@@ -17,6 +17,54 @@ const db = getFirestore(app);
 const storage = getStorage(app);
 const mount = document.getElementById('examFormMount');
 
+const chpUploadCopy = {
+  ro: {
+    piano: {
+      label: 'Video 1: pianul',
+      upload: 'Încarcă Video 1',
+      hint: 'Înregistrarea ta la pian',
+      progress: 'Se încarcă Video 1 (pianul)…',
+    },
+    conducting: {
+      label: 'Video 2: dirijat + cântat',
+      upload: 'Încarcă Video 2',
+      hint: 'Înregistrarea ta de dirijat și cântat',
+      progress: 'Se încarcă Video 2 (dirijat + cântat)…',
+    },
+    requiredFields: 'Completează câmpurile obligatorii.',
+    missing: (videos) => videos.length === 1
+      ? `Selectează fișierul pentru „${videos[0]}”.`
+      : 'Selectează ambele fișiere pentru Video 1 (pianul) și Video 2 (dirijat + cântat).',
+    tooLarge: (videos) => videos.length === 1
+      ? `Fișierul pentru „${videos[0]}” depășește limita de 5 GB. Alege un fișier mai mic.`
+      : 'Ambele fișiere depășesc limita de 5 GB per fișier. Alege fișiere mai mici.',
+  },
+  ru: {
+    piano: {
+      label: 'Видео 1: фортепиано',
+      upload: 'Загрузить видео 1',
+      hint: 'Запись вашей игры на фортепиано',
+      progress: 'Загружается видео 1 (фортепиано)…',
+    },
+    conducting: {
+      label: 'Видео 2: дирижирование и пение',
+      upload: 'Загрузить видео 2',
+      hint: 'Запись вашего дирижирования и пения',
+      progress: 'Загружается видео 2 (дирижирование и пение)…',
+    },
+    requiredFields: 'Заполните обязательные поля.',
+    missing: (videos) => videos.length === 1
+      ? `Выберите файл для «${videos[0]}».`
+      : 'Выберите оба файла для видео 1 (фортепиано) и видео 2 (дирижирование и пение).',
+    tooLarge: (videos) => videos.length === 1
+      ? `Размер файла для «${videos[0]}» превышает 5 ГБ. Выберите файл меньшего размера.`
+      : 'Оба файла превышают лимит в 5 ГБ на файл. Выберите файлы меньшего размера.',
+  },
+};
+const chp = config.course === 'Dirijor' && config.instrumentSlug === 'dirijor-chp'
+  ? chpUploadCopy[window.i18n?.getLanguage?.() === 'ru' ? 'ru' : 'ro']
+  : null;
+
 window.MHOAnalytics?.capture?.('exam_page_opened', {
   course: config.course,
   instrument: config.instrument,
@@ -24,12 +72,12 @@ window.MHOAnalytics?.capture?.('exam_page_opened', {
 });
 
 const dirijorGroups = [
-  ['Sesia 1 (grupa B)', 'Curs 1 (grupa B)'],
-  ['Sesia 2 (grupa A)', 'Curs 2 (grupa A)'],
-  ['Sesia 3 (armonie)', 'Curs 3 (armonie)'],
-  ['Sesia 4 (armonie)', 'Curs 4 (armonie)'],
-  ['Sesia 5 (armonie)', 'Curs 5 (armonie)'],
-  ['Sesia 6 (armonie)', 'Curs 6 (armonie)'],
+  ['Sesia 1 (grupa B)', 'Curs 1'],
+  ['Sesia 2 (grupa A)', 'Curs 2'],
+  ['Sesia 3 (armonie)', 'Curs 3'],
+  ['Sesia 4 (armonie)', 'Curs 4'],
+  ['Sesia 5 (armonie)', 'Curs 5'],
+  ['Sesia 6 (armonie)', 'Curs 6'],
 ];
 
 const orniGroups = [
@@ -100,8 +148,8 @@ function renderForm() {
     Dirijor: dirijorGroups,
     ORNI: orniGroups,
   };
-  const groupLabel = config.course === 'ORNI' ? tr('exam-label-session', 'Curs') : tr('common-group', 'Grupa');
-  const groupPlaceholder = config.course === 'ORNI' ? tr('exam-placeholder-session', 'Selectati cursul...') : tr('exam-placeholder-group', 'Selectati grupa...');
+  const groupLabel = ['ORNI', 'Dirijor'].includes(config.course) ? tr('exam-label-session', 'Curs') : tr('common-group', 'Grupa');
+  const groupPlaceholder = ['ORNI', 'Dirijor'].includes(config.course) ? tr('exam-placeholder-session', 'Selectati cursul...') : tr('exam-placeholder-group', 'Selectati grupa...');
   const groupEntries = (groupSets[config.course] || standardGroups).map((entry) => {
     const value = Array.isArray(entry) ? entry[0] : entry;
     const label = Array.isArray(entry) ? entry[1] : groupDisplayName(entry);
@@ -175,10 +223,10 @@ function renderForm() {
       </section>
 
       <div id="performanceUploadSection">
-        <label for="performanceFile" class="block text-sm font-medium text-gray-700 mb-2">${tr('exam-performance-label', 'Video/Audio interpretare instrument')} <span id="performanceRequired" class="text-red-500">*</span><span class="block text-xs text-gray-500 mt-1">MP3, MP4, MOV (max. 5GB)</span></label>
+        <label for="performanceFile" class="block text-sm font-medium text-gray-700 mb-2">${chp?.piano.label ?? tr('exam-performance-label', 'Video/Audio interpretare instrument')} <span id="performanceRequired" class="text-red-500">*</span><span class="block text-xs text-gray-500 mt-1">MP3, MP4, MOV (max. 5GB)</span></label>
         <label for="performanceFile" class="upload-card flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition">
-          <span class="font-semibold text-sm text-gray-600">${tr('exam-performance-upload', 'Incarca interpretarea')}</span>
-          <span class="text-xs text-gray-500 mt-1">${tr('exam-performance-file-hint', 'Fisierul interpretarii tale')}</span>
+          <span class="font-semibold text-sm text-gray-600">${chp?.piano.upload ?? tr('exam-performance-upload', 'Incarca interpretarea')}</span>
+          <span class="text-xs text-gray-500 mt-1">${chp?.piano.hint ?? tr('exam-performance-file-hint', 'Fisierul interpretarii tale')}</span>
           <input id="performanceFile" type="file" accept=".mp3,.mp4,.mov" class="hidden">
         </label>
         <div id="performanceFileInfo" class="mt-4 hidden bg-green-50 border-2 border-green-200 rounded-xl p-4">
@@ -188,10 +236,10 @@ function renderForm() {
       </div>
 
       <div id="scalesUploadSection">
-        <label for="scalesFile" class="block text-sm font-medium text-gray-700 mb-2">${tr('exam-scales-label', 'Video/Audio game')} <span class="text-red-500">*</span><span class="block text-xs text-gray-500 mt-1">MP3, MP4, MOV (max. 5GB)</span></label>
+        <label for="scalesFile" class="block text-sm font-medium text-gray-700 mb-2">${chp?.conducting.label ?? tr('exam-scales-label', 'Video/Audio game')} <span class="text-red-500">*</span><span class="block text-xs text-gray-500 mt-1">MP3, MP4, MOV (max. 5GB)</span></label>
         <label for="scalesFile" class="upload-card flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition">
-          <span class="font-semibold text-sm text-gray-600">${tr('exam-scales-upload', 'Incarca gamele')}</span>
-          <span class="text-xs text-gray-500 mt-1">${tr('exam-scales-file-hint', 'Fisierul cu gamele tale')}</span>
+          <span class="font-semibold text-sm text-gray-600">${chp?.conducting.upload ?? tr('exam-scales-upload', 'Incarca gamele')}</span>
+          <span class="text-xs text-gray-500 mt-1">${chp?.conducting.hint ?? tr('exam-scales-file-hint', 'Fisierul cu gamele tale')}</span>
           <input id="scalesFile" type="file" accept=".mp3,.mp4,.mov" class="hidden">
         </label>
         <div id="scalesFileInfo" class="mt-4 hidden bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
@@ -584,16 +632,29 @@ form.addEventListener('submit', async (event) => {
     return;
   }
 
-  if (!firstName || !lastName || !group || !performanceFile || !scalesFile) {
-    showStatus(t('error-fill-all-fields', 'Completeaza toate campurile obligatorii.'), 'error');
+  const missingDetails = !firstName || !lastName || !group;
+  if (missingDetails || !performanceFile || !scalesFile) {
+    let message = t('error-fill-all-fields', 'Completeaza toate campurile obligatorii.');
+    if (chp) {
+      const missingVideos = [!performanceFile && chp.piano.label, !scalesFile && chp.conducting.label].filter(Boolean);
+      message = missingDetails ? chp.requiredFields : chp.missing(missingVideos);
+    }
+    showStatus(message, 'error');
     return;
   }
 
-  if (performanceFile.size > maxSize || scalesFile.size > maxSize) {
-    showStatus(t('error-file-too-large', 'Fisierul este prea mare. Maxim 5GB.'), 'error');
+  const performanceTooLarge = performanceFile.size > maxSize;
+  const scalesTooLarge = scalesFile.size > maxSize;
+  if (performanceTooLarge || scalesTooLarge) {
+    const message = chp
+      ? chp.tooLarge([performanceTooLarge && chp.piano.label, scalesTooLarge && chp.conducting.label].filter(Boolean))
+      : t('error-file-too-large', 'Fisierul este prea mare. Maxim 5GB.');
+    showStatus(message, 'error');
     return;
   }
 
+  const performanceProgress = chp?.piano.progress ?? t('status-uploading-performance', 'Se incarca interpretarea...');
+  const scalesProgress = chp?.conducting.progress ?? tr('exam-upload-scales', 'Se incarca gamele...');
   submitBtn.disabled = true;
   submitBtnText.textContent = t('status-uploading', 'Se incarca...');
   window.MHOAnalytics?.capture?.('exam_submission_started', {
@@ -606,19 +667,19 @@ form.addEventListener('submit', async (event) => {
   });
 
   try {
-    showStatus(t('status-uploading-performance', 'Se incarca interpretarea...'), 'info');
+    showStatus(performanceProgress, 'info');
     const timestamp = Date.now();
     const performanceCleanName = performanceFile.name.replace(/[^a-zA-Z0-9.-]/g, '_');
     const performancePath = `exams/${safeSegment(config.course)}/${config.instrumentSlug}/${safeSegment(group)}/performance/${timestamp}_${performanceCleanName}`;
     const performanceRef = ref(storage, performancePath);
-    const performanceSnapshot = await uploadFileWithProgress(performanceRef, performanceFile, t('status-uploading-performance', 'Se incarca interpretarea...'), 0, 50);
+    const performanceSnapshot = await uploadFileWithProgress(performanceRef, performanceFile, performanceProgress, 0, 50);
     const performanceFileURL = await getDownloadURL(performanceSnapshot.ref);
 
-    showStatus(tr('exam-upload-scales', 'Se incarca gamele...'), 'info');
+    showStatus(scalesProgress, 'info');
     const scalesCleanName = scalesFile.name.replace(/[^a-zA-Z0-9.-]/g, '_');
     const scalesPath = `exams/${safeSegment(config.course)}/${config.instrumentSlug}/${safeSegment(group)}/scales/${timestamp}_${scalesCleanName}`;
     const scalesRef = ref(storage, scalesPath);
-    const scalesSnapshot = await uploadFileWithProgress(scalesRef, scalesFile, tr('exam-upload-scales', 'Se incarca gamele...'), 50, 100);
+    const scalesSnapshot = await uploadFileWithProgress(scalesRef, scalesFile, scalesProgress, 50, 100);
     const scalesFileURL = await getDownloadURL(scalesSnapshot.ref);
 
     const examTitle = `Interpretare ${config.instrument}`;

@@ -45,12 +45,13 @@ import { DIRIJOR_THEORY_SESSIONS, dirijorTheorySession } from './exam-assignment
   const empty = document.getElementById('examCenterEmpty');
   const download = document.getElementById('examCenterDownload');
   const upload = document.getElementById('examCenterUpload');
+  const uploadHint = document.getElementById('examCenterUploadHint');
+  const readyTitle = document.getElementById('examCenterReadyTitle');
   const hint = document.getElementById('examCenterHint');
   const tasks = document.getElementById('examCenterTasks');
   const summary = document.getElementById('examCenterSummary');
   const sessionGuide = document.getElementById('examCenterSessionGuide');
   const state = { course: '', discipline: '', session: '', group: '' };
-  window.MHOExamCenter = { getSelection: () => ({ ...state, valid: valid() }) };
   const params = new URLSearchParams(window.location.search);
   const alias = params.has('folder') && !params.has('instrument') ? 'folder' : 'instrument';
   const tr = (key) => copy[window.i18n?.getLanguage?.() === 'ru' ? 'ru' : 'ro'][key];
@@ -70,6 +71,12 @@ import { DIRIJOR_THEORY_SESSIONS, dirijorTheorySession } from './exam-assignment
   const valid = () => Boolean(course() && (theory() || instrument()) &&
     (!sessionValues().length || sessionValues().includes(state.session)) &&
     (!groupValues().length || groupValues().includes(state.group)));
+  const getSelection = () => ({
+    ...state,
+    valid: valid(),
+    uploadOnly: state.course === 'Dirijor' && state.discipline === 'dirijor-chp',
+  });
+  window.MHOExamCenter = { getSelection };
 
   function fill(select, options, placeholder) {
     select.replaceChildren();
@@ -89,8 +96,8 @@ import { DIRIJOR_THEORY_SESSIONS, dirijorTheorySession } from './exam-assignment
     document.getElementById('examCenterDownloadTitle').textContent = tr(theory() ? 'download' : 'tasks');
     document.getElementById('examCenterUploadTitle').textContent = tr('upload');
     document.getElementById('examCenterDownloadHint').textContent = tr(theory() ? 'downloadHint' : 'tasksHint');
-    document.getElementById('examCenterUploadHint').textContent = tr('uploadHint');
-    document.getElementById('examCenterReadyTitle').textContent = tr('ready');
+    uploadHint.textContent = tr('uploadHint');
+    readyTitle.textContent = tr('ready');
     empty.textContent = tr('empty');
 
     fill(fields.course, catalog.map((item) => [item.course, i18n(`materials-course-${item.course.toLowerCase()}`, item.courseLabel || item.course)]), tr('chooseCourse'));
@@ -110,10 +117,13 @@ import { DIRIJOR_THEORY_SESSIONS, dirijorTheorySession } from './exam-assignment
     fill(fields.group, groupValues().map((item) => [item, groupLabel(item)]), tr('chooseGroup'));
     fields.group.value = state.group;
 
-    const ready = valid();
+    const selection = getSelection();
+    const { valid: ready, uploadOnly } = selection;
     actions.hidden = !ready;
     empty.hidden = ready;
-    download.hidden = theory() && state.course === 'ORNI';
+    download.hidden = uploadOnly || (theory() && state.course === 'ORNI');
+    uploadHint.hidden = uploadOnly;
+    readyTitle.hidden = uploadOnly;
     hint.hidden = !theory();
     tasks.textContent = tr('tasks');
     if (ready) {
@@ -133,7 +143,7 @@ import { DIRIJOR_THEORY_SESSIONS, dirijorTheorySession } from './exam-assignment
       if (state.group) parts.push(fields.group.selectedOptions[0]?.textContent);
       summary.textContent = parts.filter(Boolean).join(' · ');
     }
-    window.dispatchEvent(new CustomEvent('mho:exam-center-selection', { detail: { ...state, valid: ready } }));
+    window.dispatchEvent(new CustomEvent('mho:exam-center-selection', { detail: selection }));
   }
 
   function syncUrl() {

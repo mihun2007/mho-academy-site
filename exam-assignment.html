@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sarcina examenului - MHO Music Academy</title>
+  <title>Fișiere de examen - MHO Music Academy</title>
   <link rel="icon" type="image/png" href="Logo MHO Academy.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="mobile.css?v=20260701-custom-group-picker">
-  <link rel="stylesheet" href="scm-ivory-forest.css">
-  <link rel="stylesheet" href="exam-center.css?v=20261021-flow">
-  <link rel="stylesheet" href="exam-flow.css?v=20261021-flow">
-  <script src="i18n.js?v=20261021-flow"></script>
-  <script src="exam-config.js"></script>
+  <link rel="stylesheet" href="mobile.css?v=86d8ebced391">
+  <link rel="stylesheet" href="scm-ivory-forest.css?v=58221a9bf5f0">
+  <link rel="stylesheet" href="exam-center.css?v=20261123-exam-course-guide">
+  <link rel="stylesheet" href="exam-flow.css?v=20261116-exam-files">
+  <script src="i18n.js?v=20261123-exam-course-guide"></script>
+  <script src="exam-config.js?v=20261026-dirijor-disciplines"></script>
 </head>
-<body class="scm-interior scm-exam-center scm-exam-flow exam-mobile-page" data-flow-view="assignment">
+<body class="scm-interior scm-exam-center scm-exam-flow exam-mobile-page" data-flow-view="download">
 <nav class="exam-center-nav" aria-label="Navigare principală">
   <div class="exam-center-nav-inner">
     <a class="exam-center-brand" href="index.html">MHO Music Academy</a>
@@ -32,20 +32,13 @@
 <main class="exam-center-shell exam-flow-shell">
   <a id="examFlowBack" class="exam-flow-back" href="exam.html">← Centrul de examene</a>
   <header class="exam-center-header exam-flow-header">
-    <h1 id="examFlowTitle">Sarcina examenului</h1>
-    <p id="examFlowIntro"></p>
+    <h1 id="examFlowTitle">Fișiere de examen</h1>
   </header>
   <section id="examFlowContext" class="exam-flow-context" aria-label="Contextul examenului"></section>
   <div id="examFlowStatus" class="exam-flow-status" role="status" aria-live="polite"></div>
-  <section id="examFlowAssignment" class="exam-flow-content" hidden>
-    <div id="examFlowAssignmentList" class="exam-flow-assignment-list"></div>
-    <div id="examFlowSupplement" class="exam-flow-supplement"></div>
-    <a id="examFlowNext" class="exam-flow-next" href="#">Am terminat lucrarea — Încarcă examenul</a>
-  </section>
-  <section id="examFlowSubmission" class="exam-flow-content" hidden>
-    <a id="examFlowReview" class="exam-flow-review" href="#">Vezi sarcina examenului</a>
-    <div id="examFormMount" hidden></div>
-    <div id="theoryFormMount" hidden></div>
+  <section id="examFlowDownloads" class="exam-flow-content" aria-labelledby="examFlowTitle" hidden>
+    <div id="examFlowFileList" class="exam-flow-file-list"></div>
+    <a id="examFlowNext" class="exam-flow-next" href="#">Încarcă lucrarea</a>
   </section>
 </main>
 <footer class="exam-center-footer">
@@ -75,8 +68,8 @@
   <p class="exam-center-copyright">© 2025 MHO Music Academy. <span data-i18n="footer-rights">Toate drepturile rezervate.</span></p>
 </footer>
 <script src="posthog-analytics.js?v=20260530-posthog"></script>
-<script src="mobile-menu.js?v=20260616-home-redirect"></script>
+<script src="mobile-menu.js?v=4158e30e56a2"></script>
 <script src="exam-footer.js"></script>
-<script type="module" src="exam-flow.js?v=20261021-flow4"></script>
+<script type="module" src="exam-flow.js?v=20261123-exam-course-guide"></script>
 </body>
 </html>

@@ -1,6 +1,5 @@
-import { getTheoryFirestore, findTheoryExams, downloadTheoryExam } from './exam-theory-shared.js';
-import { loadPracticalAssignments, assignmentDeadlineEnd } from './exam-practical-shared.js';
-import { orniTeacherContacts, orniTheoryContacts } from './exam-contacts.js';
+import { getTheoryFirestore, findTheoryExams, downloadTheoryExam } from './exam-theory-shared.js?v=20261116-dirijor-levels';
+import { dirijorTheorySession } from './exam-assignment-context.js?v=20261116-dirijor-levels';
 
 const view = document.body.dataset.flowView;
 const params = new URLSearchParams(window.location.search);
@@ -15,47 +14,29 @@ const dirijorSessions = [
 const groups = ['G', 'B', 'V', 'A', 'Armonie'];
 const copy = {
   ro: {
-    assignment: 'Sarcina examenului', submit: 'Încarcă lucrarea',
-    assignmentIntro: 'Citește cerința și descarcă fișierele înainte de a trimite lucrarea.',
+    downloads: 'Fișiere de examen', submit: 'Încarcă lucrarea',
     submitIntro: 'Trimite fișierele cerute pentru examenul selectat.',
-    back: 'Centrul de examene', review: 'Vezi sarcina examenului',
-    next: 'Am terminat lucrarea — Încarcă examenul',
+    back: 'Centrul de examene', review: 'Descarcă examenul', tasks: 'Vezi sarcinile în Dashboard',
     course: 'Curs', instrument: 'Disciplină / instrument', session: 'Curs / sesiune', group: 'Grupă',
-    theory: 'Teorie', loading: 'Se încarcă sarcina examenului…',
+    theory: 'Teorie', loading: 'Se încarcă fișierele de examen…',
     invalid: 'Selecția examenului este incompletă. Revino la Centrul de examene și alege cursul, disciplina și sesiunea sau grupa.',
-    loadError: 'Nu am putut încărca sarcina. Reîncearcă.', retry: 'Reîncearcă',
-    emptyPractical: 'Profesorul nu a publicat încă o sarcină pentru această alegere.',
-    emptyTheory: 'Nu există încă examene pentru această alegere.',
-    description: 'Cerința profesorului', deadline: 'Termen', extension: 'Prelungire',
-    days: (count) => `${count} zile`, effective: 'Termen după prelungire',
-    expired: 'Termenul de trimitere a expirat.',
-    materials: 'Deschide materialele cursului', materialsTitle: 'Materiale de curs',
-    files: 'Fișierul examenului', download: 'Descarcă fișierul',
+    loadError: 'Nu am putut încărca fișierele de examen.', retry: 'Reîncearcă',
+    empty: 'Nu au fost publicate fișiere de examen pentru această alegere.',
+    download: 'Descarcă fișierul',
     downloading: 'Se descarcă…', downloaded: 'Descărcat', downloadError: 'Descărcarea a eșuat. Încearcă din nou.',
-    courseContact: 'Contact pentru cursurile ORNI', contactRole: 'Responsabil de cursurile ORNI',
-    teacherContacts: 'Contacte profesori',
     submitLoadError: 'Nu am putut încărca formularul. Reîncarcă pagina.',
   },
   ru: {
-    assignment: 'Экзаменационное задание', submit: 'Загрузить работу',
-    assignmentIntro: 'Прочитайте задание и скачайте файлы перед отправкой работы.',
+    downloads: 'Экзаменационные файлы', submit: 'Загрузить работу',
     submitIntro: 'Отправьте необходимые файлы для выбранного экзамена.',
-    back: 'Центр экзаменов', review: 'Посмотреть экзаменационное задание',
-    next: 'Работа готова — Загрузить экзамен',
+    back: 'Центр экзаменов', review: 'Скачать экзамен', tasks: 'Посмотреть задания в панели ученика',
     course: 'Курс', instrument: 'Дисциплина / инструмент', session: 'Курс / сессия', group: 'Группа',
-    theory: 'Теория', loading: 'Загружаем экзаменационное задание…',
+    theory: 'Теория', loading: 'Загружаем экзаменационные файлы…',
     invalid: 'Выбор экзамена неполный. Вернитесь в Центр экзаменов и выберите курс, дисциплину и сессию или группу.',
-    loadError: 'Не удалось загрузить задание. Попробуйте ещё раз.', retry: 'Повторить',
-    emptyPractical: 'Преподаватель ещё не опубликовал задание для этого выбора.',
-    emptyTheory: 'Для этого выбора пока нет экзаменов.',
-    description: 'Задание преподавателя', deadline: 'Срок', extension: 'Продление',
-    days: (count) => `${count} дн.`, effective: 'Срок с продлением',
-    expired: 'Срок отправки истёк.',
-    materials: 'Открыть материалы курса', materialsTitle: 'Материалы курса',
-    files: 'Файл экзамена', download: 'Скачать файл',
+    loadError: 'Не удалось загрузить экзаменационные файлы.', retry: 'Повторить',
+    empty: 'Для этого выбора экзаменационные файлы пока не опубликованы.',
+    download: 'Скачать файл',
     downloading: 'Скачивание…', downloaded: 'Скачано', downloadError: 'Не удалось скачать файл. Попробуйте ещё раз.',
-    courseContact: 'Контакт по курсам ОРНИ', contactRole: 'Ответственный за курсы ОРНИ',
-    teacherContacts: 'Контакты преподавателей',
     submitLoadError: 'Не удалось загрузить форму. Обновите страницу.',
   },
 };
@@ -64,10 +45,11 @@ const translated = (key, fallback) => {
   const result = window.i18n?.t?.(key);
   return result && result !== key ? result : fallback;
 };
+const completedCourseGuide = () => translated('exam-completed-course-guide', 'Alege cursul pe care l-ai urmat. Dacă ai trecut de la Curs 3 la Curs 4, alegi Curs 3.');
 const byId = (id) => document.getElementById(id);
 const status = byId('examFlowStatus');
-const assignmentList = byId('examFlowAssignmentList');
-const supplement = byId('examFlowSupplement');
+const fileList = byId('examFlowFileList');
+const dashboardUrl = 'dashboard.html#exam-tasks';
 let theoryExams = [];
 let currentContext;
 
@@ -78,12 +60,13 @@ function parseContext() {
   const item = theory ? null : courseData?.items?.find((entry) => entry.slug === discipline);
   if (!courseData || (!theory && !item)) return null;
   const course = courseData.course;
+  const dirijorTheory = theory && course === 'Dirijor';
   const sessions = theory ? (course === 'ORNI' ? orniSessions : sessionValues)
     : course === 'ORNI' ? orniSessions : course === 'Dirijor' ? dirijorSessions : [];
-  const availableGroups = theory || (course !== 'ORNI' && course !== 'Dirijor') ? groups : [];
-  const session = params.get('session') || '';
-  const group = params.get('group') || '';
-  if ((sessions.length && !sessions.includes(session)) || (availableGroups.length && !availableGroups.includes(group))) return null;
+  const availableGroups = course !== 'Dirijor' && (theory || course !== 'ORNI') ? groups : [];
+  const session = dirijorTheory ? dirijorTheorySession(params.get('session') || params.get('group')) : params.get('session') || '';
+  const group = course === 'Dirijor' ? '' : params.get('group') || '';
+  if ((!dirijorTheory && sessions.length && !sessions.includes(session)) || (availableGroups.length && !availableGroups.includes(group))) return null;
   return { course, courseData, discipline, item, theory, session, group, courseLabel: courseData.courseLabel || course };
 }
 
@@ -113,39 +96,20 @@ function showStatus(message, state = 'info', retry = false) {
   if (retry) {
     const button = node('button', 'exam-flow-retry', words().retry);
     button.type = 'button';
-    button.addEventListener('click', loadAssignment);
+    button.addEventListener('click', loadDownloads);
     status.append(' ', button);
   }
 }
 
-function formatDate(value) {
-  if (!value) return '';
-  const date = value instanceof Date ? value : new Date(`${value}T12:00:00`);
-  if (Number.isNaN(date.getTime())) return String(value);
-  return date.toLocaleDateString(window.i18n?.getLanguage?.() === 'ru' ? 'ru-RU' : 'ro-RO', {
-    day: 'numeric', month: 'long', year: 'numeric',
-  });
-}
-
-function addDeadline(card, item) {
-  if (!item.deadline) return;
-  const meta = node('div', 'exam-flow-deadline');
-  const base = node('p', '', `${words().deadline}: ${formatDate(item.deadline)}`);
-  meta.append(base);
-  const extension = Number(item.extensionDays || 0);
-  if (extension > 0) {
-    meta.append(node('p', '', `${words().extension}: ${words().days(extension)}`));
-    const finalDate = assignmentDeadlineEnd(item);
-    if (finalDate) meta.append(node('p', '', `${words().effective}: ${formatDate(finalDate)}`));
-  }
-  card.append(meta);
-}
-
 function renderContext(context) {
+  const isDirijor = context.course === 'Dirijor';
   const courseName = translated(`materials-course-${context.course.toLowerCase()}`, context.courseLabel);
   const instrumentName = context.theory ? words().theory : translated(`materials-folder-${context.item.slug}`, context.item.instrument);
   const values = [[words().course, courseName], [words().instrument, instrumentName]];
-  if (context.session) values.push([words().session, context.session.replace(/^Sesia/, translated('materials-session-label', 'Curs'))]);
+  if (context.session) values.push([
+    isDirijor ? translated('exam-completed-course', 'Cursul urmat') : words().session,
+    (isDirijor ? context.session.replace(/\s*\([^)]*\)/g, '') : context.session).replace(/^Sesia/, translated('materials-session-label', 'Curs')),
+  ]);
   if (context.group) values.push([words().group, translated(context.group === 'Armonie' ? 'group-harmony' : `group-${context.group.toLowerCase()}`, context.group)]);
   const list = node('dl', 'exam-flow-context-grid');
   values.forEach(([label, value]) => {
@@ -153,130 +117,65 @@ function renderContext(context) {
     pair.append(node('dt', '', label), node('dd', '', value));
     list.append(pair);
   });
-  byId('examFlowContext').replaceChildren(list);
-}
-
-function renderContact(context) {
-  if (context.course !== 'ORNI') return;
-  const teachers = context.theory ? orniTheoryContacts : orniTeacherContacts[context.item.slug] || [];
-  if (teachers.length) {
-    const contact = node('aside', 'exam-flow-contact');
-    contact.append(node('h2', '', words().teacherContacts));
-    teachers.forEach(([name, number]) => {
-      const row = node('div', 'exam-flow-contact-row');
-      const phone = node('a', '', number);
-      phone.href = `tel:${number}`;
-      row.append(node('strong', '', name), phone);
-      contact.append(row);
-    });
-    supplement.append(contact);
-  }
-  if (!teachers.length) {
-    const contact = node('aside', 'exam-flow-contact');
-    contact.append(node('h2', '', words().courseContact), node('strong', '', 'Oleg Șarcov'), node('p', '', words().contactRole));
-    const phone = node('a', '', '+373 69 430 494');
-    phone.href = 'tel:+37369430494';
-    contact.append(phone);
-    supplement.append(contact);
+  const panel = byId('examFlowContext');
+  panel.replaceChildren(list);
+  if (isDirijor && view === 'download') {
+    const guide = node('p', 'exam-center-field-guide', completedCourseGuide());
+    const change = node('a', 'exam-flow-change-course', translated('exam-change-course', 'Schimbă cursul'));
+    change.href = contextUrl('exam.html', { ...context, session: '' });
+    guide.append(' ', change);
+    panel.append(guide);
   }
 }
 
-function renderMaterials(context) {
-  if (context.theory) return;
-  const card = node('section', 'exam-flow-materials');
-  card.append(node('h2', '', words().materialsTitle));
-  const link = node('a', '', words().materials);
-  const url = new URL('materiale.html', window.location.href);
-  url.searchParams.set('course', context.course);
-  url.searchParams.set('instrument', context.item.slug);
-  url.searchParams.set('session', context.session || context.group);
-  link.href = `${url.pathname}${url.search}`;
-  card.append(link);
-  supplement.append(card);
+function addSubmissionCourseGuide(theory) {
+  const field = byId(theory ? 'theorySession' : 'groupDisplayButton');
+  if (!field) return;
+  const guide = node('p', 'exam-center-field-guide', completedCourseGuide());
+  guide.id = 'examSubmissionCourseGuide';
+  field.setAttribute('aria-describedby', guide.id);
+  field.after(guide);
 }
 
-function renderPractical(context, assignments) {
-  if (!assignments.length) {
-    assignmentList.append(node('p', 'exam-flow-empty', words().emptyPractical));
+function renderDownloads() {
+  if (!theoryExams.length) {
+    fileList.append(node('p', 'exam-flow-empty', words().empty));
     return;
   }
-  assignments.forEach((item) => {
-    const card = node('article', 'exam-flow-assignment-card');
-    card.append(node('h2', '', item.title || translated('exam-assignment-default-title', words().assignment)));
-    if (item.message) {
-      const section = node('div', 'exam-flow-description');
-      section.append(node('h3', '', words().description), node('p', '', item.message));
-      card.append(section);
-    }
-    addDeadline(card, item);
-    assignmentList.append(card);
-  });
-  const ends = assignments.map(assignmentDeadlineEnd).filter(Boolean);
-  if (ends.length && ends.every((date) => date < new Date())) {
-    const alert = node('p', 'exam-flow-expired', words().expired);
-    assignmentList.prepend(alert);
-  }
-}
-
-function renderTheory(context, exams) {
-  theoryExams = exams;
-  if (!exams.length) {
-    assignmentList.append(node('p', 'exam-flow-empty', words().emptyTheory));
-    return;
-  }
-  exams.forEach((exam, index) => {
-    const card = node('article', 'exam-flow-assignment-card');
-    card.append(node('p', 'exam-flow-number', `${translated('theory-result-item-label', 'Test {number}').replace('{number}', index + 1)}`));
-    card.append(node('h2', '', exam.title || translated('download-exam-title', words().assignment)));
-    const description = exam.description || exam.message;
-    if (description) {
-      const section = node('div', 'exam-flow-description');
-      section.append(node('h3', '', words().description), node('p', '', description));
-      card.append(section);
-    }
-    addDeadline(card, exam);
-    if (exam.fileURL) {
-      const file = node('div', 'exam-flow-file');
-      const info = node('div', 'exam-flow-file-info');
-      info.append(node('small', '', words().files), node('strong', '', exam.fileName || 'examen-teorie.pdf'));
-      if (exam.fileType) info.append(node('span', '', exam.fileType === 'application/pdf' ? 'PDF' : exam.fileType));
-      const button = node('button', 'exam-flow-download', words().download);
-      button.type = 'button';
-      button.dataset.examId = exam.id;
-      button.setAttribute('aria-label', `${words().download}: ${exam.title || exam.fileName || ''}`);
-      file.append(info, button);
-      card.append(file);
-    }
-    assignmentList.append(card);
+  theoryExams.forEach((exam) => {
+    const card = node('article', 'exam-flow-file');
+    const info = node('div', 'exam-flow-file-info');
+    const fileName = exam.fileName || 'examen-teorie.pdf';
+    const title = exam.title || fileName;
+    info.append(node('h2', '', title));
+    const fileType = exam.fileType === 'application/pdf' ? 'PDF' : exam.fileType;
+    const details = [fileName !== title ? fileName : '', fileType].filter(Boolean).join(' · ');
+    if (details) info.append(node('p', '', details));
+    const button = node('button', 'exam-flow-download', words().download);
+    button.type = 'button';
+    button.dataset.examId = exam.id;
+    button.setAttribute('aria-label', `${words().download}: ${title}`);
+    card.append(info, button);
+    fileList.append(card);
   });
 }
 
-async function loadAssignment() {
-  const context = currentContext;
-  if (!context) return;
+async function loadDownloads() {
+  const { course, session, group } = currentContext;
   showStatus(words().loading, 'loading');
-  assignmentList.replaceChildren();
-  supplement.replaceChildren();
-  theoryExams = [];
+  fileList.replaceChildren();
   try {
     const db = getTheoryFirestore(window.MHO_EXAM_FIREBASE_CONFIG);
-    if (context.theory) {
-      const exams = await findTheoryExams(db, context.course, context.session, context.group);
-      renderTheory(context, exams);
-    } else {
-      const assignments = await loadPracticalAssignments(db, context.course, context.item.slug, context.session || context.group);
-      renderPractical(context, assignments);
-    }
-    renderMaterials(context);
-    renderContact(context);
+    theoryExams = await findTheoryExams(db, course, session, group, { requireFile: true });
+    renderDownloads();
     showStatus('', 'ready');
   } catch (error) {
-    console.error('Failed to load examination assignment:', error);
+    console.error('Failed to load exam files:', error);
     showStatus(words().loadError, 'error', true);
   }
 }
 
-assignmentList.addEventListener('click', async (event) => {
+fileList?.addEventListener('click', async (event) => {
   const button = event.target.closest('button[data-exam-id]');
   if (!button || button.disabled) return;
   const exam = theoryExams.find((item) => item.id === button.dataset.examId);
@@ -301,13 +200,25 @@ assignmentList.addEventListener('click', async (event) => {
 async function loadSubmission(context) {
   showStatus('', 'ready');
   byId('examFlowSubmission').hidden = false;
-  byId('examFlowReview').href = contextUrl('exam-assignment.html', context);
-  byId('examFlowReview').textContent = words().review;
+  const review = byId('examFlowReview');
+  review.hidden = context.course === 'Dirijor' && context.discipline === 'dirijor-chp';
+  review.href = context.theory ? contextUrl('exam-assignment.html', context) : dashboardUrl;
+  review.textContent = context.theory ? words().review : words().tasks;
   try {
     if (context.theory) {
       window.MHO_THEORY_PAGE = { course: context.course, courseLabel: context.courseLabel };
-      byId('theoryFormMount').hidden = false;
-      await import('./exam-theory-page.js?v=20261021-flow');
+      const mount = byId('theoryFormMount');
+      mount.hidden = false;
+      if (context.course === 'Dirijor') {
+        mount.addEventListener('change', (event) => {
+          if (event.target.id !== 'theorySession') return;
+          const selection = { ...context, session: event.target.value };
+          renderContext(selection);
+          byId('examFlowBack').href = contextUrl('exam.html', selection);
+          review.href = contextUrl(selection.session ? 'exam-assignment.html' : 'exam.html', selection);
+        });
+      }
+      await import('./exam-theory-page.js?v=20261116-theory-attachments');
     } else {
       window.MHO_EXAM_PAGE = {
         course: context.course, courseLabel: context.courseLabel,
@@ -315,8 +226,9 @@ async function loadSubmission(context) {
         pageTitle: `Examen ${context.courseLabel} - ${context.item.instrument}`,
       };
       byId('examFormMount').hidden = false;
-      await import('./exam-page.js?v=20261021-flow');
+      await import('./exam-page.js?v=chp-upload-1');
     }
+    if (context.course === 'Dirijor') addSubmissionCourseGuide(context.theory);
   } catch (error) {
     console.error('Failed to load examination submission form:', error);
     showStatus(words().submitLoadError, 'error');
@@ -326,13 +238,21 @@ async function loadSubmission(context) {
 function initialize() {
   const context = parseContext();
   currentContext = context;
+  if (context?.theory && context.course === 'Dirijor' && !context.session) {
+    window.location.replace(contextUrl('exam.html', context));
+    return;
+  }
+  if (view === 'download' && context && !context.theory) {
+    window.location.replace(dashboardUrl);
+    return;
+  }
   document.documentElement.lang = window.i18n?.getLanguage?.() === 'ru' ? 'ru' : 'ro';
-  const title = view === 'submit' ? words().submit : words().assignment;
+  const title = view === 'submit' ? words().submit : words().downloads;
   document.title = `${title} - MHO Music Academy`;
   byId('examFlowTitle').textContent = title;
-  byId('examFlowIntro').textContent = view === 'submit' ? words().submitIntro : words().assignmentIntro;
+  if (view === 'submit') byId('examFlowIntro').textContent = words().submitIntro;
   byId('examFlowBack').textContent = `← ${words().back}`;
-  byId('examFlowContext').setAttribute('aria-label', words().assignment);
+  byId('examFlowContext').setAttribute('aria-label', title);
   if (!context) {
     byId('examFlowContext').hidden = true;
     showStatus(words().invalid, 'error');
@@ -342,10 +262,10 @@ function initialize() {
   renderContext(context);
   if (view === 'submit') loadSubmission(context);
   else {
-    byId('examFlowAssignment').hidden = false;
-    byId('examFlowNext').textContent = words().next;
+    byId('examFlowDownloads').hidden = false;
+    byId('examFlowNext').textContent = words().submit;
     byId('examFlowNext').href = contextUrl('exam-submit.html', context);
-    loadAssignment();
+    loadDownloads();
   }
 }
 
