@@ -47,6 +47,25 @@
     header.append(link);
   }
 
+  async function addGuideEditorialShortcut(user, profile) {
+    if (!/(?:\/admin(?:\.html)?\/?)$/i.test(window.location.pathname)) return;
+    const area = document.getElementById('quickAdminTitle')?.closest('.admin-section-heading');
+    if (!area || area.querySelector('[data-guide-editor-shortcut]')) return;
+    const { claims } = await user.getIdTokenResult();
+    const admin = claims.admin === true || profile?.isAdmin === true || profile?.role === 'admin' ||
+      (Array.isArray(profile?.roles) && profile.roles.includes('admin')) ||
+      user.email?.toLowerCase() === 'samymihail2023@gmail.com';
+    if (!admin) return;
+    const link = document.createElement('a');
+    link.href = 'admin-ghid-mho.html';
+    link.className = 'teacher-secondary';
+    link.dataset.guideEditorShortcut = '';
+    const render = () => { link.textContent = document.documentElement.lang === 'ru' ? 'Ответы Гида MHO' : 'Răspunsurile Ghidului MHO'; };
+    render();
+    window.addEventListener('mho:language-change', render);
+    area.append(link);
+  }
+
   function showLoadingState() {
     if (dashboard) {
       dashboard.classList.add('hidden');
@@ -90,6 +109,7 @@
             return;
           }
           showAuthorizedState();
+          void addGuideEditorialShortcut(user, profile).catch(() => {});
           resolveAccessReady?.(true);
         }
       });

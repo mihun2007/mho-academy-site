@@ -676,6 +676,7 @@
     };
     return {
       auth,
+      db,
       onAuthStateChanged: authModule.onAuthStateChanged,
       signOut: authModule.signOut,
       getUserProfile,
@@ -702,10 +703,14 @@
   }
 
   const sharedReady = window.FirebaseSharedReady || createSharedFallback();
+  const resetStudentGuide = addStudentGuide(sharedReady);
+  let authWasObserved = false;
   if (sharedReady) {
     sharedReady
       .then((shared) => {
         shared.onAuthStateChanged(shared.auth, async (user) => {
+          if (authWasObserved && navigationUser?.uid !== user?.uid) resetStudentGuide?.();
+          authWasObserved = true;
           updateAuthUI(user);
           if (!user) {
             refreshAdminLinks(user, shared);
@@ -756,5 +761,109 @@
   } else {
     updateAuthUI(null);
     refreshAdminLinks(null, null);
+  }
+
+  function addStudentGuide(ready) {
+    const pages = new Set([
+      'index.html', 'curs.html', 'dashboard.html', 'profile.html', 'login.html', 'signup.html', 'resetpassword.html',
+      'register.html', 'registration.html', 'materiale.html', 'materiale-curs.html', 'noutati.html', 'galerie.html',
+      'exam.html', 'examene.html', 'exam-muzical.html', 'exam-assignment.html', 'exam-submit.html',
+      'notificari-telegram.html', 'repertoriu-dirijor.html', 'profesori-vocal-dirijor.html',
+    ]);
+    if (!pages.has(pageName.toLowerCase()) && !window.location.pathname.startsWith('/exam/')) return null;
+
+    const launcher = document.createElement('button');
+    launcher.id = 'mhoGuideLauncher';
+    launcher.type = 'button';
+    launcher.className = 'ph-no-capture';
+    launcher.setAttribute('aria-haspopup', 'dialog');
+    launcher.setAttribute('aria-controls', 'mhoGuideDialog');
+    launcher.setAttribute('aria-expanded', 'false');
+    launcher.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-mho-guide-launcher-label></span>';
+    const caption = launcher.querySelector('[data-mho-guide-launcher-label]');
+    const updateLabel = () => { caption.textContent = lang() === 'ru' ? 'Гид MHO' : 'Ghid MHO'; };
+    const getCourse = () => {
+      const picker = document.querySelector('#courseType, #examCenterCourse, #materialsCourse');
+      return courseAliases.get(picker?.value?.trim().toLowerCase()) || currentCourse();
+    };
+    updateLabel();
+    document.body.append(launcher);
+    window.addEventListener('mho:language-change', updateLabel);
+    if (window.visualViewport) {
+      const viewport = window.visualViewport;
+      const updateKeyboard = () => {
+        const keyboardHeight = window.innerHeight - viewport.height - viewport.offsetTop;
+        document.body.classList.toggle('mho-guide-page-keyboard', keyboardHeight > 100);
+      };
+      viewport.addEventListener('resize', updateKeyboard);
+      viewport.addEventListener('scroll', updateKeyboard);
+      updateKeyboard();
+    }
+
+    let instance;
+    let conversation;
+    let dataModule;
+    let refreshPending = false;
+    let loading = false;
+    function refreshGuideAnswers() {
+      if (!conversation || !dataModule || refreshPending) return;
+      refreshPending = true;
+      dataModule.loadEditedGuideAnswers(ready)
+        .then(conversation.setEditedAnswers)
+        .catch(() => {})
+        .finally(() => { refreshPending = false; });
+    }
+    function loadGuideStyles() {
+      const existing = document.querySelector('link[data-mho-guide-styles]');
+      if (existing?.sheet) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = '/ghid-mho.css?v=1';
+        css.dataset.mhoGuideStyles = '';
+        css.onload = resolve;
+        css.onerror = () => { css.remove(); reject(new Error('Guide styles unavailable')); };
+        document.head.append(css);
+      });
+    }
+
+    launcher.addEventListener('click', async () => {
+      if (loading) return;
+      if (instance) {
+        if (launcher.getAttribute('aria-expanded') === 'false') refreshGuideAnswers();
+        instance.toggle();
+        return;
+      }
+      loading = true;
+      launcher.setAttribute('aria-busy', 'true');
+      try {
+        const [widget, core, data] = await Promise.all([
+          import('/ghid-mho-widget.mjs?v=1'),
+          import('/ghid-mho-core.mjs'),
+          import('/ghid-mho-data.mjs?v=1'),
+          loadGuideStyles(),
+        ]);
+        dataModule = data;
+        conversation = core.createGuide({ loadData: data.createGuideDataSource(ready) });
+        refreshGuideAnswers();
+        instance = widget.mountGuide({
+          launcher,
+          answerQuestion: conversation.answerQuestion,
+          starterQuestions: core.starterQuestions,
+          getCourse,
+          getLanguage: lang,
+        });
+      } catch {
+        caption.textContent = lang() === 'ru' ? 'Повторить' : 'Reîncearcă';
+      } finally {
+        loading = false;
+        launcher.removeAttribute('aria-busy');
+      }
+    });
+
+    return () => {
+      conversation?.reset();
+      window.dispatchEvent(new Event('mho:guide-account-change'));
+    };
   }
 })();

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Răspunsurile Ghidului MHO — MHO Music Academy</title>
+    <link rel="icon" href="Logo MHO Academy.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="mobile.css?v=86d8ebced391" />
+    <link rel="stylesheet" href="admin-dashboard.css?v=20261022-phase-2" />
+    <link rel="stylesheet" href="admin-repertoire.css?v=export-alegeri-1" />
+    <style>
+      html:not(.admin-authenticated) .guide-admin-page #adminDashboard,
+      .guide-admin-page [hidden] { display: none !important; }
+      .admin-authenticated .guide-admin-page #adminAccessLoading:not(.hidden) { display: flex !important; }
+      .guide-admin-page .repertoire-shell { max-width: 1050px; }
+      .guide-admin-page .repertoire-header h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+      .guide-denied-copy { margin: .65rem 0; color: var(--rep-muted); }
+      .guide-topic-field { display: grid; gap: .55rem; margin-bottom: 1rem; }
+      .guide-topic-field label { max-width: 650px; min-width: 0; }
+      .guide-admin-page :is(select, textarea) { font-size: 1rem; font-weight: 400; }
+      .guide-admin-page select { max-width: 100%; }
+      .guide-origin { margin: 0; color: var(--rep-muted); font-size: .82rem; }
+      .guide-editor { min-width: 0; margin: 0; padding: 0; border: 0; }
+      .guide-editor-note { margin: 0 0 .85rem; color: var(--rep-muted); font-size: .85rem; }
+      .guide-language { display: grid; align-content: start; gap: .65rem; min-width: 0; }
+      .guide-editor textarea { min-height: 10rem; }
+      .guide-original { padding: .7rem .8rem; border: 1px solid var(--rep-border); border-radius: 8px; background: var(--rep-bg); }
+      .guide-original summary { color: var(--rep-forest); font-size: .82rem; font-weight: 700; cursor: pointer; }
+      .guide-original p { margin: .6rem 0 0; color: var(--rep-muted); font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+      .guide-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
+      .guide-admin-status:not([hidden]) { margin: 1rem 0 0; }
+      .guide-admin-page :is(a, button, select, summary, textarea):focus-visible { outline: 2px solid #507262; outline-offset: 2px; }
+      @media (max-width: 680px) {
+        .guide-topic-field, .guide-editor-grid { grid-template-columns: minmax(0, 1fr); }
+        .guide-admin-page .repertoire-header { padding-right: 0; }
+        .guide-actions button { min-height: 44px; }
+      }
+    </style>
+    <script src="i18n.js?v=20260603-bilingual-membership"></script>
+    <script src="firebase-shared.js?v=portal-20261202"></script>
+  </head>
+  <body class="admin-page repertoire-page guide-admin-page">
+    <div id="adminAccessLoading">
+      <div class="repertoire-access-card" role="status">
+        <h1 id="guideAccessTitle" data-guide-admin-copy="checking">Verificăm accesul</h1>
+        <p id="guideAccessText" data-guide-admin-copy="checkingText">Deschidem panoul de administrare.</p>
+      </div>
+    </div>
+    <div id="adminDashboard" class="hidden">
+      <main id="guideAdminDenied" class="repertoire-shell" hidden>
+        <h1 data-guide-admin-copy="title">Răspunsurile Ghidului MHO</h1>
+        <p class="guide-denied-copy" data-guide-admin-copy="denied">Doar administratorii pot edita răspunsurile ghidului.</p>
+        <a class="repertoire-back" href="admin.html" data-guide-admin-copy="back">Înapoi la administrare</a>
+      </main>
+
+      <main id="guideAdminMain" class="repertoire-shell" hidden>
+        <nav class="repertoire-breadcrumb" aria-label="Navigare" data-guide-admin-aria="navigation">
+          <a href="admin.html" data-guide-admin-copy="administration">Administrare</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" data-guide-admin-copy="title">Răspunsurile Ghidului MHO</span>
+        </nav>
+        <a href="admin.html" class="repertoire-back">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+          <span data-guide-admin-copy="back">Înapoi la administrare</span>
+        </a>
+        <header class="repertoire-header">
+          <div>
+            <h1 data-guide-admin-copy="title">Răspunsurile Ghidului MHO</h1>
+            <p data-guide-admin-copy="description">Alege un subiect și actualizează răspunsul public în română și rusă.</p>
+          </div>
+        </header>
+        <div class="repertoire-panel">
+          <form id="guideEditorForm" class="ph-no-capture">
+            <div class="guide-topic-field repertoire-form-grid">
+              <label>
+                <span data-guide-admin-copy="topic">Subiect</span>
+                <select id="guideAdminTopic" required></select>
+              </label>
+              <p id="guideAdminOrigin" class="guide-origin" hidden></p>
+            </div>
+            <fieldset id="guideAdminEditor" class="guide-editor" hidden disabled>
+              <legend class="guide-editor-note" data-guide-admin-copy="paragraphs">Lasă un rând liber între paragrafe.</legend>
+              <div class="repertoire-form-grid guide-editor-grid">
+                <div class="guide-language">
+                  <label>
+                    <span data-guide-admin-copy="romanian">Răspuns în română</span>
+                    <textarea id="guideTextRo" rows="7" maxlength="2500" lang="ro" required data-ph-no-capture></textarea>
+                  </label>
+                  <details class="guide-original">
+                    <summary data-guide-admin-copy="original">Textul original</summary>
+                    <p id="guideOriginalRo" lang="ro"></p>
+                  </details>
+                </div>
+                <div class="guide-language">
+                  <label>
+                    <span data-guide-admin-copy="russian">Răspuns în rusă</span>
+                    <textarea id="guideTextRu" rows="7" maxlength="2500" lang="ru" required data-ph-no-capture></textarea>
+                  </label>
+                  <details class="guide-original">
+                    <summary data-guide-admin-copy="original">Textul original</summary>
+                    <p id="guideOriginalRu" lang="ru"></p>
+                  </details>
+                </div>
+              </div>
+              <div class="guide-actions">
+                <button id="guideAdminSave" type="submit" class="repertoire-primary" data-guide-admin-copy="save">Salvează răspunsul</button>
+                <button id="guideAdminRestore" type="button" class="repertoire-secondary" data-guide-admin-copy="restore" disabled>Restabilește originalul</button>
+              </div>
+            </fieldset>
+            <div class="guide-actions" id="guideAdminReloadActions" hidden>
+              <button type="button" class="repertoire-secondary" id="guideAdminReload" data-guide-admin-copy="reload">Reîncarcă răspunsul</button>
+            </div>
+          </form>
+          <p id="guideAdminStatus" class="repertoire-notice guide-admin-status" role="status" tabindex="-1" hidden></p>
+        </div>
+      </main>
+    </div>
+    <script src="admin-gate.js"></script>
+    <script src="mobile-menu.js?v=portal-20261202"></script>
+    <script type="module" src="admin-ghid-mho.mjs?v=1"></script>
+  </body>
+</html>

@@ -459,3 +459,49 @@ body.landing-menu-open .mho-mobile-drawer:not([hidden]) {
     transition-duration: .01ms !important;
   }
 }
+
+#mhoGuideLauncher {
+  position: fixed;
+  z-index: 910;
+  right: calc(1.25rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid #d8b98a;
+  border-radius: 999px;
+  background: #122e28;
+  color: #fffefa;
+  font: 700 0.88rem/1.2 Inter, system-ui, sans-serif;
+  box-shadow: 0 7px 21px #122e2840;
+  cursor: pointer;
+}
+
+#mhoGuideLauncher > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  color: #d8b98a;
+}
+
+#mhoGuideLauncher:hover { background: #24473d; }
+#mhoGuideLauncher[aria-busy="true"] { cursor: progress; }
+#mhoGuideLauncher:focus-visible { outline: 2px solid #24473d; outline-offset: 3px; }
+
+body:is(.mho-mobile-nav-open, .landing-menu-open) #mhoGuideLauncher,
+body:has(dialog:modal:not(.mho-guide), #successModal.show, .exam-centered-success:not([hidden]):not(.hidden)) #mhoGuideLauncher {
+  visibility: hidden;
+}
+
+@media (max-width: 767px) {
+  #mhoGuideLauncher {
+    right: calc(0.75rem + env(safe-area-inset-right, 0px));
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.mho-guide-page-keyboard:not(.mho-guide-mobile-open) #mhoGuideLauncher {
+    visibility: hidden;
+  }
+}

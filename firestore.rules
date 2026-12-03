@@ -415,6 +415,19 @@ service cloud.firestore {
       allow delete: if isLegacyStaffOrAdmin() || teacherCanManage(resource.data);
     }
 
+    match /guideAnswers/{topicId} {
+      allow read: if true;
+      allow create, update: if isAdmin() &&
+        topicId.matches('[a-z0-9][a-z0-9-]{0,79}') &&
+        request.resource.data.keys().hasOnly(['roText', 'ruText', 'updatedAt']) &&
+        request.resource.data.roText is string && request.resource.data.roText.size() >= 1 &&
+        request.resource.data.roText.size() <= 2500 &&
+        request.resource.data.ruText is string && request.resource.data.ruText.size() >= 1 &&
+        request.resource.data.ruText.size() <= 2500 &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
     match /teachers/{teacherId} {
       allow read: if isAdmin() || (hasActiveTeacherRecord() && request.auth.token.teacherId == teacherId);
       allow write: if false;
