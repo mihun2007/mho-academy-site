@@ -9,13 +9,22 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
+    function hasUserProfile() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
     function profileHasRole(roleName) {
-      return userProfile().role == roleName ||
-        (userProfile().roles is list && userProfile().roles.hasAny([roleName]));
+      return hasUserProfile() && (
+        (('role' in userProfile()) && userProfile().role == roleName) ||
+        (('roles' in userProfile()) && userProfile().roles is list &&
+          userProfile().roles.hasAny([roleName]))
+      );
     }
 
     function isTeacherEmail() {
-      return isSignedIn() && request.auth.token.email in [
+      return isSignedIn() && ('email' in request.auth.token) &&
+        request.auth.token.email in [
         'pavlik.pirau@mail.ru',
         'nichitapalka@gmail.com',
         'sarkovavita@gmail.com',
@@ -23,136 +32,404 @@ service cloud.firestore {
         'akkordion0404@gmail.com',
         'pavelmanaf0@gmail.com',
         'meradji.ser09@gmail.com',
-        'costas.christina95@gmail.com'
+        'costas.christina95@gmail.com',
+        'sharkov.oleg@internet.ru',
+        'evelino4ka.069@gmail.com',
+        'stefankoalina9@gmail.com',
+        'leshnevskaya.05@mail.ru'
       ];
     }
 
     function isAdmin() {
       return isSignedIn() && (
-        request.auth.token.admin == true ||
-        request.auth.token.teacher == true ||
-        isTeacherEmail() ||
-        userProfile().isAdmin == true ||
-        userProfile().isTeacher == true ||
+        (('admin' in request.auth.token) && request.auth.token.admin == true) ||
+        (('email' in request.auth.token) &&
+          request.auth.token.email == 'samymihail2023@gmail.com') ||
+        (hasUserProfile() && ('isAdmin' in userProfile()) && userProfile().isAdmin == true) ||
         profileHasRole('admin') ||
-        profileHasRole('teacher')
+        (hasUserProfile() && ('roles' in userProfile()) &&
+          userProfile().roles is list && userProfile().roles.hasAny(['admin']))
       );
     }
 
-    function isTokenVerificationRegistrationUpdate() {
-      return resource.data.verificationToken is string &&
-        resource.data.verificationToken.size() > 20 &&
-        resource.data.membershipStatus == 'pending' &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membershipStatus', 'verifiedAt']) &&
-        (request.resource.data.membershipStatus == 'confirmed' ||
-         request.resource.data.membershipStatus == 'rejected');
+    function isLegacyTeacher() {
+      return isTeacherEmail();
     }
 
-    function isPublicMembershipVerificationStatusUpdate() {
-      return resource.data.token is string &&
-        resource.data.token.size() > 20 &&
+    function hasActiveTeacherRecord() {
+      return isSignedIn() &&
+        ('teacher' in request.auth.token) && request.auth.token.teacher == true &&
+        ('teacherId' in request.auth.token) &&
+        request.auth.token.teacherId is string &&
+        exists(/databases/$(database)/documents/teachers/$(request.auth.token.teacherId)) &&
+        get(/databases/$(database)/documents/teachers/$(request.auth.token.teacherId)).data.status == 'active' &&
+        get(/databases/$(database)/documents/teachers/$(request.auth.token.teacherId)).data.uid == request.auth.uid;
+    }
+
+    function teacherHasCourse(courseId) {
+      return hasActiveTeacherRecord() &&
+        get(/databases/$(database)/documents/teachers/$(request.auth.token.teacherId)).data.courses.hasAny([courseId]);
+    }
+
+    function teacherHasCourseScope() {
+      return get(/databases/$(database)/documents/teachers/$(request.auth.token.teacherId)).data.get('accessScope', '') == 'course';
+    }
+
+    function teacherHasSubject(courseId, subjectId) {
+      return teacherHasCourse(courseId) &&
+        courseId in get(/databases/$(database)/documents/teachers/$(request.auth.token.teacherId)).data.subjectsByCourse &&
+        get(/databases/$(database)/documents/teachers/$(request.auth.token.teacherId)).data.subjectsByCourse[courseId].hasAny([subjectId]);
+    }
+
+    function isLegacyStaffOrAdmin() {
+      return isAdmin() || isLegacyTeacher();
+    }
+
+    function canManageDirijorRepertoire() {
+      return isLegacyStaffOrAdmin() || teacherHasCourse('Dirijor');
+    }
+
+    function validRepertoireSong(data) {
+      return data.keys().hasOnly([
+          'course', 'title', 'composer', 'songNumber', 'level', 'defaultCapacity',
+          'scoreUrl', 'scoreFilePath', 'scoreFileName', 'notes',
+          'active', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy'
+        ]) &&
+        data.course == 'Dirijor' &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 180 &&
+        (!('composer' in data) || (data.composer is string && data.composer.size() <= 180)) &&
+        data.songNumber is string && data.songNumber.size() <= 40 &&
+        data.level in ['1', '2', '3', '4', '5', '6', '1-2', '3-4', '5-6'] &&
+        data.defaultCapacity is int && data.defaultCapacity >= 1 && data.defaultCapacity <= 100 &&
+        data.scoreUrl is string && data.scoreUrl.matches('https://.*') &&
+        data.scoreFilePath is string && data.scoreFileName is string &&
+        data.notes is string && data.notes.size() <= 2000 &&
+        data.active is bool &&
+        data.createdAt is timestamp && data.createdBy is string &&
+        data.updatedAt is timestamp && data.updatedBy is string;
+    }
+
+    function teacherCanManage(data) {
+      return hasActiveTeacherRecord() && (teacherHasCourseScope()
+        ? (teacherHasCourse(data.get('course', data.get('courseType', ''))) &&
+          teacherHasCourse(data.get('courseType', data.get('course', ''))))
+        : (
+        ('course' in data && teacherHasCourse(data.course) &&
+          (!('instrumentSlug' in data) ||
+            (('category' in data && data.category == 'teorie') && teacherHasSubject(data.course, 'theory')) ||
+            (('category' in data && data.category == 'solfegiu') && teacherHasSubject(data.course, 'solfegiu')) ||
+            teacherHasSubject(data.course, data.instrumentSlug) ||
+            (data.instrumentSlug is string && data.instrumentSlug.matches('.*-teorie') && teacherHasSubject(data.course, 'theory')) ||
+            (data.instrumentSlug is string && data.instrumentSlug.matches('.*-solfegiu') && teacherHasSubject(data.course, 'solfegiu')) ||
+            false)) ||
+        ('courseType' in data && teacherHasCourse(data.courseType) &&
+          (!('instrumentSlug' in data) || teacherHasSubject(data.courseType, data.instrumentSlug)))
+      ));
+    }
+
+    function isMobileRegistrationId(id) {
+      return id.matches('mobile_.*');
+    }
+
+    function isRegistrationOwner(data) {
+      return isSignedIn() && data.get('userId', '') == request.auth.uid;
+    }
+
+    function hasLegacyRegistrationEmail(data) {
+      return isSignedIn() && request.auth.token.get('email_verified', false) == true &&
+        request.auth.token.get('email', null) is string &&
+        data.get('email', null) == request.auth.token.email;
+    }
+
+    function isMembershipToken(token) {
+      return token is string && token.matches('[A-Za-z0-9_-]{21,160}');
+    }
+
+    function linkedWebRegistrationForTokenCreate(token, verification) {
+      let registrationPath = /databases/$(database)/documents/registrations/$(verification.registrationId);
+      let registration = getAfter(registrationPath).data;
+      return isRegistrationOwner(registration) &&
+        registration.verificationToken == token &&
+        registration.membershipStatus == 'pending' &&
+        registration.isChurchMember == true &&
+        verification.studentFullName == registration.firstName + ' ' + registration.lastName &&
+        verification.courseType == registration.courseType &&
+        verification.instrument == registration.instrument &&
+        verification.instrumentSlug == registration.instrumentSlug &&
+        verification.studentGroup == registration.studentGroup &&
+        verification.churchName == registration.churchName &&
+        verification.pastorName == registration.pastorName &&
+        verification.pastorPhone == registration.pastorPhone;
+    }
+
+    function validWebVerificationCreate(token) {
+      let verification = request.resource.data;
+      return isSignedIn() && isMembershipToken(token) && !isMobileRegistrationId(token) &&
+        verification.keys().hasOnly([
+          'token', 'registrationId', 'studentFullName', 'courseType', 'instrument',
+          'instrumentSlug', 'studentGroup', 'churchName', 'pastorName', 'pastorPhone',
+          'status', 'createdAt'
+        ]) &&
+        verification.token == token && verification.status == 'pending' &&
+        verification.createdAt == request.time &&
+        verification.registrationId is string &&
+        verification.registrationId.matches('[A-Za-z0-9_-]{1,160}') &&
+        !isMobileRegistrationId(verification.registrationId) &&
+        linkedWebRegistrationForTokenCreate(token, verification);
+    }
+
+    function validMembershipDecision(status) {
+      return status == 'confirmed' || status == 'rejected';
+    }
+
+    function matchingVerificationDecision(token, registrationId, nextStatus) {
+      let path = /databases/$(database)/documents/membershipVerifications/$(token);
+      let before = get(path).data;
+      let after = getAfter(path).data;
+      return before.token == token && before.registrationId == registrationId &&
+        before.status == 'pending' && after.status == nextStatus &&
+        after.verifiedAt == request.time;
+    }
+
+    function matchingRegistrationDecision(registrationId, token, nextStatus) {
+      let path = /databases/$(database)/documents/registrations/$(registrationId);
+      let before = get(path).data;
+      let after = getAfter(path).data;
+      return before.verificationToken == token && before.membershipStatus == 'pending' &&
+        after.membershipStatus == nextStatus && after.verifiedAt == request.time;
+    }
+
+    function isTokenVerificationRegistrationUpdate(documentId) {
+      let token = resource.data.get('verificationToken', '');
+      let nextStatus = request.resource.data.get('membershipStatus', '');
+      return isMembershipToken(token) &&
+        resource.data.membershipStatus == 'pending' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membershipStatus', 'verifiedAt']) &&
+        validMembershipDecision(nextStatus) &&
+        request.resource.data.verifiedAt == request.time &&
+        matchingVerificationDecision(token, documentId, nextStatus);
+    }
+
+    function isPublicMembershipVerificationStatusUpdate(token) {
+      let registrationId = resource.data.get('registrationId', '');
+      let nextStatus = request.resource.data.get('status', '');
+      return isMembershipToken(token) && resource.data.token == token &&
+        registrationId is string && registrationId.matches('[A-Za-z0-9_-]{1,160}') &&
         resource.data.status == 'pending' &&
-        request.resource.data.token == resource.data.token &&
-        request.resource.data.registrationId == resource.data.registrationId &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'verifiedAt']) &&
-        (request.resource.data.status == 'confirmed' ||
-         request.resource.data.status == 'rejected');
+        validMembershipDecision(nextStatus) &&
+        request.resource.data.verifiedAt == request.time &&
+        matchingRegistrationDecision(registrationId, token, nextStatus);
+    }
+
+    function validRegistrationSettings(courseId) {
+      return request.resource.data.keys().hasOnly([
+          'courseId', 'mode', 'manuallyClosed', 'startAt', 'endAt', 'timezone', 'updatedAt', 'updatedBy'
+        ]) &&
+        courseId in ['ORNI', 'Coarde', 'Aerofone', 'Dirijor'] &&
+        request.resource.data.courseId == courseId &&
+        request.resource.data.manuallyClosed is bool &&
+        (!('mode' in request.resource.data) || request.resource.data.mode in ['automatic', 'closed']) &&
+        request.resource.data.startAt is timestamp &&
+        request.resource.data.endAt is timestamp &&
+        request.resource.data.endAt > request.resource.data.startAt &&
+        request.resource.data.timezone == 'Europe/Chisinau' &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.updatedBy == request.auth.uid;
     }
 
     match /users/{userId} {
-      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
-      allow create: if isSignedIn() && request.auth.uid == userId;
-      allow update: if isSignedIn() && (request.auth.uid == userId || isAdmin());
-      allow delete: if isAdmin();
+      allow read: if isSignedIn() && (request.auth.uid == userId || isLegacyStaffOrAdmin());
+      allow create: if isSignedIn() && request.auth.uid == userId &&
+        request.resource.data.get('uid', userId) == userId &&
+        request.resource.data.get('isAdmin', false) == false &&
+        request.resource.data.get('isTeacher', false) == false &&
+        request.resource.data.get('role', 'student') == 'student' &&
+        request.resource.data.get('roles', []) is list &&
+        request.resource.data.get('roles', []).hasOnly(['student']) &&
+        !('teacherId' in request.resource.data);
+      allow update: if isAdmin() || (isSignedIn() && request.auth.uid == userId &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isAdmin', 'isTeacher', 'role', 'roles', 'teacherId']));
+      allow delete: if isLegacyStaffOrAdmin();
     }
 
     match /presence/{userId} {
       allow read: if isSignedIn();
       allow create, update: if isSignedIn() && request.auth.uid == userId;
-      allow delete: if isAdmin();
+      allow delete: if isLegacyStaffOrAdmin();
     }
 
     match /gallery/{documentId} {
       allow read: if true;
-      allow write: if isAdmin();
+      // Gallery administration is academy-wide and is intentionally not part
+      // of a course teacher assignment.
+      allow write: if isLegacyStaffOrAdmin();
     }
 
     match /registrations/{documentId} {
-      allow create: if true;
-      allow read: if isAdmin() ||
-        (isSignedIn() && (
-          resource.data.userId == request.auth.uid ||
-          resource.data.email == request.auth.token.email
-        ));
-      allow update: if isAdmin() || isTokenVerificationRegistrationUpdate();
-      allow delete: if isAdmin();
+      // Registration creation runs through the server's duplicate check.
+      allow create: if false;
+      allow read: if isRegistrationOwner(resource.data) || isLegacyStaffOrAdmin() ||
+        teacherCanManage(resource.data) || hasLegacyRegistrationEmail(resource.data);
+      allow update: if isLegacyStaffOrAdmin() ||
+        (teacherCanManage(resource.data) && teacherCanManage(request.resource.data)) ||
+        isTokenVerificationRegistrationUpdate(documentId);
+      allow delete: if isLegacyStaffOrAdmin() || teacherCanManage(resource.data);
+    }
+
+    match /registrationSettings/{courseId} {
+      allow read: if true;
+      allow create, update: if isLegacyStaffOrAdmin() && validRegistrationSettings(courseId);
+      allow delete: if isLegacyStaffOrAdmin();
     }
 
     match /studentDirectory/{documentId} {
-      allow read, write: if isAdmin();
+      allow read, write: if isLegacyStaffOrAdmin();
+    }
+
+    // Conducting repertoire is intentionally isolated from Materials and from
+    // every other course. Students receive no client write access in Step 1.
+    match /repertoireSongs/{songId} {
+      allow read: if canManageDirijorRepertoire();
+      allow create: if canManageDirijorRepertoire() &&
+        validRepertoireSong(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.updatedBy == request.auth.uid;
+      allow update: if canManageDirijorRepertoire() &&
+        resource.data.course == 'Dirijor' &&
+        validRepertoireSong(request.resource.data) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.createdBy == resource.data.createdBy &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.updatedBy == request.auth.uid;
+      // Master songs are permanent. Administrators archive them with active=false.
+      allow delete: if false;
+    }
+
+    match /repertoireSettings/{settingsId} {
+      allow read: if canManageDirijorRepertoire();
+      allow write: if false;
+    }
+
+    match /repertoireEditions/{editionId} {
+      allow read: if canManageDirijorRepertoire();
+      allow write: if false;
+    }
+
+    match /repertoireEditionSongs/{editionSongId} {
+      allow read: if canManageDirijorRepertoire();
+      allow write: if false;
+    }
+
+    // All capacity and reservation writes pass through trusted callable
+    // transactions. This prevents overbooking and duplicate device writes.
+    match /repertoireReservations/{reservationId} {
+      allow read: if canManageDirijorRepertoire() && resource.data.course == 'Dirijor';
+      allow create, update, delete: if false;
+    }
+
+    match /repertoireReservationAudit/{auditId} {
+      allow read: if canManageDirijorRepertoire() && resource.data.course == 'Dirijor';
+      allow write: if false;
     }
 
     match /membershipVerifications/{token} {
-      allow create: if true;
-      allow get: if true;
+      allow create: if validWebVerificationCreate(token);
+      allow get: if isMembershipToken(token);
       allow list: if false;
-      allow update: if isAdmin() || isPublicMembershipVerificationStatusUpdate();
-      allow delete: if isAdmin();
+      allow update: if isLegacyStaffOrAdmin() || isPublicMembershipVerificationStatusUpdate(token);
+      allow delete: if isLegacyStaffOrAdmin();
     }
 
     match /exams/{documentId} {
       allow create: if true;
-      allow read: if isAdmin() ||
+      allow read: if isLegacyStaffOrAdmin() || teacherCanManage(resource.data) ||
         (isSignedIn() && (
           resource.data.userId == request.auth.uid ||
           resource.data.email == request.auth.token.email
         ));
-      allow update, delete: if isAdmin();
+      allow update: if isLegacyStaffOrAdmin() || (teacherCanManage(resource.data) && teacherCanManage(request.resource.data));
+      allow delete: if isLegacyStaffOrAdmin() || teacherCanManage(resource.data);
     }
 
     match /seminars/{documentId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create: if isLegacyStaffOrAdmin() || teacherCanManage(request.resource.data);
+      allow update: if isLegacyStaffOrAdmin() || (teacherCanManage(resource.data) && teacherCanManage(request.resource.data));
+      allow delete: if isLegacyStaffOrAdmin() || teacherCanManage(resource.data);
     }
 
     match /seminarRegistrations/{documentId} {
       allow create: if true;
-      allow read, update, delete: if isAdmin();
+      allow read, delete: if isLegacyStaffOrAdmin() || teacherCanManage(resource.data);
+      allow update: if isLegacyStaffOrAdmin() || (teacherCanManage(resource.data) && teacherCanManage(request.resource.data));
     }
 
     match /theory_exams/{documentId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create: if isLegacyStaffOrAdmin() || teacherCanManage(request.resource.data);
+      allow update: if isLegacyStaffOrAdmin() || (teacherCanManage(resource.data) && teacherCanManage(request.resource.data));
+      allow delete: if isLegacyStaffOrAdmin() || teacherCanManage(resource.data);
     }
 
     match /theory_exam_submissions/{documentId} {
       allow create: if true;
-      allow read, update, delete: if isAdmin();
+      allow read, delete: if isLegacyStaffOrAdmin() || teacherCanManage(resource.data);
+      allow update: if isLegacyStaffOrAdmin() || (teacherCanManage(resource.data) && teacherCanManage(request.resource.data));
     }
 
     match /courseMaterials/{documentId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create: if isLegacyStaffOrAdmin() || teacherCanManage(request.resource.data);
+      allow update: if isLegacyStaffOrAdmin() || (teacherCanManage(resource.data) && teacherCanManage(request.resource.data));
+      allow delete: if isLegacyStaffOrAdmin() || teacherCanManage(resource.data);
     }
 
     match /examAssignments/{documentId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create: if isLegacyStaffOrAdmin() || teacherCanManage(request.resource.data);
+      allow update: if isLegacyStaffOrAdmin() || (teacherCanManage(resource.data) && teacherCanManage(request.resource.data));
+      allow delete: if isLegacyStaffOrAdmin() || teacherCanManage(resource.data);
     }
 
     match /courseAnnouncements/{documentId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create: if isLegacyStaffOrAdmin() || teacherCanManage(request.resource.data);
+      allow update: if isLegacyStaffOrAdmin() || (teacherCanManage(resource.data) && teacherCanManage(request.resource.data));
+      allow delete: if isLegacyStaffOrAdmin() || teacherCanManage(resource.data);
     }
 
     match /announcements/{documentId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create: if isLegacyStaffOrAdmin() || teacherCanManage(request.resource.data);
+      allow update: if isLegacyStaffOrAdmin() || (teacherCanManage(resource.data) && teacherCanManage(request.resource.data));
+      allow delete: if isLegacyStaffOrAdmin() || teacherCanManage(resource.data);
     }
 
     match /examFiles/{documentId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create: if isLegacyStaffOrAdmin() || teacherCanManage(request.resource.data);
+      allow update: if isLegacyStaffOrAdmin() || (teacherCanManage(resource.data) && teacherCanManage(request.resource.data));
+      allow delete: if isLegacyStaffOrAdmin() || teacherCanManage(resource.data);
+    }
+
+    match /teachers/{teacherId} {
+      allow read: if isAdmin() || (hasActiveTeacherRecord() && request.auth.token.teacherId == teacherId);
+      allow write: if false;
+    }
+
+    match /teacherInvitations/{invitationId} {
+      allow read, write: if false;
+    }
+
+    match /teacherApplicationLinks/{linkId} {
+      allow read, write: if false;
+    }
+
+    match /teacherApplications/{applicationId} {
+      allow read, write: if false;
     }
   }
 }
